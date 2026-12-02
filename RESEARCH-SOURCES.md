@@ -1,5 +1,7 @@
 # Fontes Oficiais de Pesquisa & Evolução (`Google-First`)
 
+> **Idioma / Language:** 🇧🇷 **Português (BR)** | [🇺🇸 English](./RESEARCH-SOURCES_EN.md) · [← Voltar ao README](./README_PT.md)
+
 Este hub opera em um ecossistema de desenvolvimento assistido por IA em rápida evolução. Para evitar *drift* normativo, trabalho duplicado (*over-scaffolding*) ou regras baseadas em suposições, **toda pesquisa técnica deve partir exclusivamente de fontes primárias oficiais** — priorizando o ecossistema Google Antigravity e Google Gemini, onde residem as especificações canônicas e notas de lançamento (*release notes* / ELNs).
 
 > **Regra de Evidência:** afirmações sobre capacidades de CLI, IDE, APP Desktop, Hooks, Skills, MCP ou Modelos só viram `OBSERVED` após consulta direta à fonte oficial ou execução local verificada.

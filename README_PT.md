@@ -1,0 +1,93 @@
+# Antigravity World
+
+> **Idioma / Language:** 🇧🇷 **Português (BR)** | [🇺🇸 English](./README.md)
+
+**Hub central de governança, arquitetura, pesquisa oficial e evolução contínua do ecossistema Antigravity Harness.**
+
+![Backlog](https://img.shields.io/badge/Backlog-11%2F11%20Conclu%C3%ADdos-10B981?style=flat-square)
+![Drift Check](https://img.shields.io/badge/Drift%20Check-6%2F6%20PASS-0EA5E9?style=flat-square)
+![CI](https://img.shields.io/badge/GitHub%20Actions-3%2F3%20Green-22C55E?style=flat-square)
+![Context Budget](https://img.shields.io/badge/always__on-21.9%20KB%20%2F%2022%20KB-6366F1?style=flat-square)
+
+---
+
+## 1. Estrutura do Ecossistema
+
+O ecossistema é dividido em **camadas independentes por repositório**, garantindo que o núcleo de segurança funcione de forma autônoma enquanto extensões, benchmarks e governança evoluem sem acoplamento frágil.
+
+![Estrutura do Ecossistema Antigravity](./assets/pt-br/architecture-ecosystem-pt.jpg)
+
+| Repositório | Papel | Branch Ativa | Contrato / Responsabilidade |
+| :--- | :--- | :--- | :--- |
+| [**`antigravity_world`**](https://github.com/nandinhos/antigravity_world) | **Governança & Radar** | `main` | ADRs, matriz de paridade, fontes oficiais e `drift-check.sh` |
+| [**`antigravity-clearer-engineering-harness`**](https://github.com/nandinhos/antigravity-clearer-engineering-harness) | **Core ($H_0$ / Compose)** | `dev` | Núcleo autônomo: Safety Gate, `ceh_core.api v1.0`, rules e testes (`76/76`) |
+| [**`antigravity-harness-enhancements`**](https://github.com/nandinhos/antigravity-harness-enhancements) | **3rd-Party (*Propose*)** | `dev-security-opt-01-p01` | `hooks_dispatcher.py`, economia de tokens (RTK, `context-mode` v2), `EXPERIENCE.md` |
+| **`benchmark-antigravity`** *(privado)* | **Probe (Evals & A/B)** | `dev` | `uv run probe compare`, `probe parity` e isolamento em HOME virtualizado |
+
+---
+
+## 2. Pipeline *Propose → Probe → Compose → Memory*
+
+Toda mudança nasce de uma hipótese mensurável, é contrastada contra o baseline ($H_0$) em ambiente isolado e tem seu desfecho registrado para evitar *over-scaffolding* quando os modelos evoluem.
+
+![Pipeline Propose Probe Compose Memory](./assets/pt-br/pipeline-propose-probe-compose-pt.jpg)
+
+| Etapa | Dono | Entrada | Saída / Critério de Aceite |
+| :--- | :--- | :--- | :--- |
+| **1. Propor (*Propose*)** | `enhancements` | Gargalos de telemetria ou *release notes* oficiais | Manifesto em `proposals/TEMPLATE.md` (hipótese + custo estimado) |
+| **2. Validar (*Probe*)** | `benchmark` | Baseline ($H_0$) vs Candidato ($H_{cand}$) | `manifest.json` + `report.md` (`uv run probe compare` / `probe parity`) |
+| **3. Compor (*Compose*)** | `Core` / `enhancements` | Ganho líquido comprovado sem regressão | Promoção ao Core ($H_0$) ou camada 3rd-party mantendo `always_on <= 22 KB` |
+| **4. Memória (*Memory*)** | `enhancements` / `world` | Resultado aprovado ou rejeitado | Registro em `EXPERIENCE.md` com **gatilho de revisão por versão de modelo** |
+
+---
+
+## 3. Workflow `/swarm`, Quality Gates & CI
+
+Execuções multi-repositório seguem o princípio **1 Repositório = 1 Dono**, com verificação independente somente leitura (`w-verifier`), certificação local pré-push (`test-runner.sh`) e esteiras gratuitas no GitHub Actions.
+
+![Workflow Swarm e CI](./assets/pt-br/workflow-swarm-ci-pt.jpg)
+
+### Comandos Rápidos de Auditoria
+
+```bash
+# Auditoria global somente leitura (repos, hooks, orçamento always_on, MCP e paridade CLI/IDE)
+./scripts/drift-check.sh --json
+
+# Comparação determinística A/B e paridade de superfícies (no repo benchmark-antigravity)
+uv run probe compare --baseline ../clearer-engineering-harness/clearer-engineering --candidate ../clearer-engineering-harness/clearer-engineering
+uv run probe parity
+```
+
+> Para ambientes customizados, defina `ANTIGRAVITY_PROJECTS_DIR` caso os repositórios não estejam em `$HOME/projects`.
+
+---
+
+## 4. Radar de Pesquisa Oficial (`Google-First`)
+
+Como a plataforma Antigravity e os modelos Gemini estão em evolução contínua, **toda investigação e atualização normativa parte exclusivamente de fontes primárias oficiais** — priorizando a documentação oficial da Google, onde residem as especificações de hooks, plugins, MCP, sandbox e *release notes* (ELNs).
+
+![Radar de Pesquisa Oficial Google-First](./assets/pt-br/research-radar-official-pt.jpg)
+
+| Fonte Primária Oficial | O Que Monitorar | Link Direto |
+| :--- | :--- | :--- |
+| **Índice Mestre de Docs (LLM-ready)** | Mapa completo de páginas `.md` da plataforma | [antigravity.google/llms.txt](https://antigravity.google/llms.txt) |
+| **Changelog & Release Notes** | Novidades por superfície (`App`, `CLI`, `IDE`, `SDK`, `Extensions`) | [antigravity.google/docs/changelog.md](https://antigravity.google/docs/changelog.md) |
+| **Hooks, Plugins, Skills, Rules & Sandbox** | Contratos `PreToolUse`/`PostToolUse`, `always_on`, MCP e isolamento | [RESEARCH-SOURCES.md](./RESEARCH-SOURCES.md) |
+| **Antigravity Python SDK** | Orquestração programática, *agent leasing* e ferramentas customizadas | [google-antigravity/antigravity-sdk-python](https://github.com/google-antigravity/antigravity-sdk-python) |
+| **Google Gemini API & Modelos** | Capacidades nativas de modelos, Gemini Decisions API e *tool calling* | [ai.google.dev/gemini-api/docs](https://ai.google.dev/gemini-api/docs) |
+| **Model Context Protocol (MCP)** | Especificação oficial de servidores e schemas de ferramentas | [modelcontextprotocol.io](https://modelcontextprotocol.io/) |
+
+Guia operacional completo de pesquisa e monitoramento contínuo em **[RESEARCH-SOURCES.md](./RESEARCH-SOURCES.md)**.
+
+---
+
+## 5. Navegação Rápida da Documentação
+
+| Categoria | Documento | Resumo |
+| :--- | :--- | :--- |
+| **Pesquisa Oficial** | [RESEARCH-SOURCES.md](./RESEARCH-SOURCES.md) · [English](./RESEARCH-SOURCES_EN.md) | Fontes primárias Google Antigravity, Gemini API, MCP e protocolo de radar contínuo |
+| **Paridade de Superfícies** | [PARITY-MATRIX.md](./PARITY-MATRIX.md) | Matriz `CLI` / `IDE` / `APP Desktop 2.0` + checklist manual do Desktop 2.0 |
+| **Arquitetura & Diagnóstico** | [01-mapa](./01-mapa-componentes-e-dependencias.md) · [02-riscos](./02-diagnostico-riscos-e-evals.md) · [03-arquitetura](./03-arquitetura-alvo-e-pipeline.md) | Mapeamento *Harness²*, diagnóstico de *drift* e pipeline alvo |
+| **Backlog & Execução** | [04-backlog](./04-backlog-evolucao.md) · [05-onda1](./05-plano-cirurgico-swarm.md) · [06-onda2](./06-plano-cirurgico-onda2.md) · [07-onda3](./07-plano-cirurgico-onda3.md) | Roadmap (`11/11` concluídos) e planos cirúrgicos executados via `/swarm` |
+| **Decisões (ADRs)** | [ADR-001](./ADRs/ADR-001-fronteira-evals-vs-benchmark.md) · [ADR-002](./ADRs/ADR-002-contrato-hooks-e-safety-gate.md) · [ADR-003](./ADRs/ADR-003-paridade-app-ide-cli.md) | Fronteira evals/benchmark, contrato Core ↔ 3rd-party e paridade APP/IDE/CLI |
+| **Automação** | [scripts/drift-check.sh](./scripts/drift-check.sh) | Verificação somente leitura `6/6` do ecossistema (saída humana e `--json`) |
