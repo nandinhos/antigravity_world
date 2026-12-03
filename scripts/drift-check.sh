@@ -13,10 +13,10 @@ Usage: drift-check.sh [--json] [--help]
 Executa 6 checagens determinísticas somente leitura do ecossistema Antigravity:
   1. Estado Git dos 3 repositórios principais
   2. Ausência de paths hardcoded quebrados em hooks_dispatcher.py
-  3. Orçamento de bytes always_on (Core + Enhancements <= 22000 bytes)
+  3. Orçamento de bytes always_on nos repos fonte e no runtime instalado (<= 22000 bytes)
   4. Integridade de ~/.gemini/config/hooks.json e wrappers em ~/.gemini/antigravity/bin/
   5. Ausência de symlinks quebrados em ~/.gemini/config/skills/
-  6. Paridade de superfícies (CLI agy, mcp_config.json, ceh_core.api, APP=UNKNOWN)
+  6. Paridade de superfícies (CLI agy, mcp_config.json, ceh_core.api repo/runtime, APP=UNKNOWN)
 
 Exit codes:
   0  Todas as checagens passaram (PASS)
@@ -55,6 +55,9 @@ SKILLS_DIR="${HOME}/.gemini/config/skills"
 MCP_AGY_JSON="${HOME}/.gemini/antigravity/mcp_config.json"
 MCP_CFG_JSON="${HOME}/.gemini/config/mcp_config.json"
 CEH_CORE_API="${CORE_REPO}/clearer-engineering/scripts/ceh_core/api.py"
+RUNTIME_CORE_RULES_DIR="${HOME}/.gemini/config/plugins/clearer-engineering/rules"
+RUNTIME_ENH_RULES_DIR="${HOME}/.gemini/config/rules"
+RUNTIME_CEH_CORE_API="${HOME}/.gemini/config/plugins/clearer-engineering/scripts/ceh_core/api.py"
 BUDGET_LIMIT=22000
 
 OVERALL_STATUS="PASS"
@@ -135,7 +138,18 @@ CORE_BYTES="$(sum_md_bytes "$CORE_RULES_DIR")"
 ENH_BYTES="$(sum_md_bytes "$ENH_RULES_DIR")"
 TOTAL_BYTES=$(( CORE_BYTES + ENH_BYTES ))
 
-if [[ ! -d "$CORE_RULES_DIR" || ! -d "$ENH_RULES_DIR" || "$TOTAL_BYTES" -gt "$BUDGET_LIMIT" ]]; then
+RUNTIME_CORE_BYTES="$(sum_md_bytes "$RUNTIME_CORE_RULES_DIR")"
+RUNTIME_ENH_BYTES="$(sum_md_bytes "$RUNTIME_ENH_RULES_DIR")"
+RUNTIME_TOTAL_BYTES=$(( RUNTIME_CORE_BYTES + RUNTIME_ENH_BYTES ))
+RUNTIME_GUARDRAILS_SYNCED="false"
+if [[ -f "${ENH_RULES_DIR}/guardrails-safety.md" && -f "${RUNTIME_ENH_RULES_DIR}/guardrails-safety.md" ]] && \
+   diff -q "${ENH_RULES_DIR}/guardrails-safety.md" "${RUNTIME_ENH_RULES_DIR}/guardrails-safety.md" >/dev/null 2>&1; then
+  RUNTIME_GUARDRAILS_SYNCED="true"
+fi
+
+if [[ ! -d "$CORE_RULES_DIR" || ! -d "$ENH_RULES_DIR" || "$TOTAL_BYTES" -gt "$BUDGET_LIMIT" || \
+      ! -d "$RUNTIME_CORE_RULES_DIR" || ! -d "$RUNTIME_ENH_RULES_DIR" || "$RUNTIME_TOTAL_BYTES" -gt "$BUDGET_LIMIT" || \
+      "$RUNTIME_GUARDRAILS_SYNCED" != "true" ]]; then
   CHECK3_STATUS="FAIL"
   mark_fail
 fi
@@ -293,6 +307,14 @@ else
   mark_fail
 fi
 
+RUNTIME_CEH_CORE_API_EXISTS="false"
+if [[ -f "$RUNTIME_CEH_CORE_API" ]]; then
+  RUNTIME_CEH_CORE_API_EXISTS="true"
+else
+  CHECK6_STATUS="FAIL"
+  mark_fail
+fi
+
 APP_DESKTOP_STATUS="UNKNOWN"
 
 # ---------------------------------------------------------------------------
@@ -306,12 +328,14 @@ if (( OUTPUT_JSON == 1 )); then
   BROKEN_DATA="$(printf '%s\n' "${BROKEN_SYMLINKS[@]+"${BROKEN_SYMLINKS[@]}"}")"
 
   export OVERALL_STATUS CHECK1_STATUS CHECK2_STATUS CHECK2_EXISTS CHECK3_STATUS \
-    CORE_BYTES ENH_BYTES TOTAL_BYTES BUDGET_LIMIT CHECK4_STATUS HOOKS_JSON \
+    CORE_BYTES ENH_BYTES TOTAL_BYTES RUNTIME_CORE_BYTES RUNTIME_ENH_BYTES \
+    RUNTIME_TOTAL_BYTES RUNTIME_GUARDRAILS_SYNCED BUDGET_LIMIT CHECK4_STATUS HOOKS_JSON \
     HOOKS_JSON_EXISTS HOOKS_JSON_VALID BIN_DIR BIN_DIR_EXISTS RTK_AVAILABLE \
     CHECK5_STATUS SKILLS_DIR SKILLS_DIR_EXISTS DISPATCHER_FILE \
     CHECK6_STATUS AGY_AVAILABLE AGY_BIN_PATH MCP_AGY_JSON MCP_AGY_EXISTS \
     MCP_AGY_VALID MCP_CFG_JSON MCP_CFG_EXISTS MCP_CFG_VALID CEH_CORE_API \
-    CEH_CORE_API_EXISTS APP_DESKTOP_STATUS \
+    CEH_CORE_API_EXISTS RUNTIME_CEH_CORE_API RUNTIME_CEH_CORE_API_EXISTS \
+    APP_DESKTOP_STATUS \
     REPOS_DATA MATCHES_DATA WRAPPERS_DATA LEGACY_HOOKS_DATA BROKEN_DATA
 
   python3 - <<'PYEOF'
@@ -354,6 +378,10 @@ payload = {
             "core_bytes": int(os.environ["CORE_BYTES"]),
             "enhancements_bytes": int(os.environ["ENH_BYTES"]),
             "total_bytes": int(os.environ["TOTAL_BYTES"]),
+            "runtime_core_bytes": int(os.environ["RUNTIME_CORE_BYTES"]),
+            "runtime_enhancements_bytes": int(os.environ["RUNTIME_ENH_BYTES"]),
+            "runtime_total_bytes": int(os.environ["RUNTIME_TOTAL_BYTES"]),
+            "runtime_guardrails_synced": os.environ["RUNTIME_GUARDRAILS_SYNCED"] == "true",
             "limit_bytes": int(os.environ["BUDGET_LIMIT"]),
         },
         "hooks_and_wrappers": {
@@ -399,6 +427,10 @@ payload = {
                 "path": os.environ["CEH_CORE_API"],
                 "exists": os.environ["CEH_CORE_API_EXISTS"] == "true",
             },
+            "runtime_ceh_core_api": {
+                "path": os.environ["RUNTIME_CEH_CORE_API"],
+                "exists": os.environ["RUNTIME_CEH_CORE_API_EXISTS"] == "true",
+            },
             "app_desktop_status": os.environ["APP_DESKTOP_STATUS"],
         },
     },
@@ -436,9 +468,13 @@ fi
 
 echo ""
 echo "[3/6] Orcamento always_on (<= ${BUDGET_LIMIT} bytes): ${CHECK3_STATUS}"
-echo "  - Core bytes:         ${CORE_BYTES}"
-echo "  - Enhancements bytes: ${ENH_BYTES}"
-echo "  - Total bytes:        ${TOTAL_BYTES} / ${BUDGET_LIMIT}"
+echo "  - Repo Core bytes:         ${CORE_BYTES}"
+echo "  - Repo Enhancements bytes: ${ENH_BYTES}"
+echo "  - Repo Total bytes:        ${TOTAL_BYTES} / ${BUDGET_LIMIT}"
+echo "  - Runtime Core bytes:      ${RUNTIME_CORE_BYTES}"
+echo "  - Runtime Enh bytes:       ${RUNTIME_ENH_BYTES}"
+echo "  - Runtime Total bytes:     ${RUNTIME_TOTAL_BYTES} / ${BUDGET_LIMIT}"
+echo "  - guardrails-safety sync:  ${RUNTIME_GUARDRAILS_SYNCED}"
 
 echo ""
 echo "[4/6] Hooks JSON, contrato context-mode, rtk e wrappers bin: ${CHECK4_STATUS}"
@@ -476,7 +512,8 @@ echo "[6/6] Paridade de superficies (surface_parity): ${CHECK6_STATUS}"
 echo "  - CLI agy: available=${AGY_AVAILABLE} path=${AGY_BIN_PATH:-none}"
 echo "  - mcp_config (${MCP_AGY_JSON}): exists=${MCP_AGY_EXISTS} valid_json=${MCP_AGY_VALID}"
 echo "  - mcp_config (${MCP_CFG_JSON}): exists=${MCP_CFG_EXISTS} valid_json=${MCP_CFG_VALID}"
-echo "  - ceh_core.api (${CEH_CORE_API}): exists=${CEH_CORE_API_EXISTS}"
+echo "  - ceh_core.api (repo: ${CEH_CORE_API}): exists=${CEH_CORE_API_EXISTS}"
+echo "  - ceh_core.api (runtime: ${RUNTIME_CEH_CORE_API}): exists=${RUNTIME_CEH_CORE_API_EXISTS}"
 echo "  - APP Desktop 2.0: app_desktop_status=${APP_DESKTOP_STATUS}"
 
 echo ""
