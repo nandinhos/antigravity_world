@@ -35,10 +35,14 @@ Todas as páginas de documentação de `antigravity.google` possuem um espelho e
 
 | Tecnologia | Fonte Oficial | Finalidade no Ecossistema |
 | :--- | :--- | :--- |
-| **Google Gemini API & Modelos** | [`ai.google.dev/gemini-api/docs`](https://ai.google.dev/gemini-api/docs) | Capacidades nativas de modelos Gemini, Gemini Decisions API (`ceh_decisions.py`), tool calling e limites de contexto |
+| **Google Gemini API & Modelos** | [`ai.google.dev/gemini-api/docs`](https://ai.google.dev/gemini-api/docs) *(via MCP `gemini-api-docs`)* | Capacidades nativas (`thinking`, `function-calling`, `structured-outputs`, `context-caching`), Gemini Decisions API (`ceh_decisions.py`) e limites de contexto |
+| **Google DeepMind — Model Cards & Evals** | [`deepmind.google/models/model-cards/`](https://deepmind.google/models/model-cards/) · [`models/gemini/`](https://deepmind.google/models/gemini/) · [`research/evals/`](https://deepmind.google/research/evals/) | Gatilhos de revisão por versão de modelo (`EXPERIENCE.md`), limites de segurança e referência de metodologia de evals (`benchmark-antigravity`) |
+| **Plataforma Gemini (ex-Vertex AI)** | [`docs.cloud.google.com/gemini/platform`](https://docs.cloud.google.com/gemini/platform) | Referência corporativa para Model Garden, avaliação em escala e *tuning* (inexistente na documentação da Gemini API) |
 | **Model Context Protocol (MCP)** | [`modelcontextprotocol.io`](https://modelcontextprotocol.io/) | Especificação oficial de transporte stdio/SSE, schemas de tools e recursos MCP |
 | **Python Packaging (`uv`)** | [`docs.astral.sh/uv`](https://docs.astral.sh/uv/) | Padrão `pyproject.toml`, lockfiles reprodutíveis (`uv.lock`) e execução isolada (`uv run`) |
 | **CI/CD Determinístico** | [`docs.github.com/en/actions`](https://docs.github.com/en/actions) | Workflows Camada 1/2 sem custo de LLM e matriz Ubuntu/macOS |
+
+> **Nota de rotas oficiais:** `ai.google.dev/gemini-api/docs` redireciona para `aistudio.google.com/docs`, e `cloud.google.com/vertex-ai/docs` unificou-se em `docs.cloud.google.com/gemini/platform` (único local oficial para *tuning*; `/tuning` na Gemini API retorna 404).
 
 ---
 

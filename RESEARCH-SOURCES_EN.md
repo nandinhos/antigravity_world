@@ -35,10 +35,14 @@ Every documentation page on `antigravity.google` provides a raw Markdown mirror 
 
 | Technology | Official Source | Purpose in the Ecosystem |
 | :--- | :--- | :--- |
-| **Google Gemini API & Models** | [`ai.google.dev/gemini-api/docs`](https://ai.google.dev/gemini-api/docs) | Native model capabilities, Gemini Decisions API (`ceh_decisions.py`), tool calling, and context limits |
+| **Google Gemini API & Models** | [`ai.google.dev/gemini-api/docs`](https://ai.google.dev/gemini-api/docs) *(via `gemini-api-docs` MCP)* | Native capabilities (`thinking`, `function-calling`, `structured-outputs`, `context-caching`), Gemini Decisions API (`ceh_decisions.py`), and context limits |
+| **Google DeepMind — Model Cards & Evals** | [`deepmind.google/models/model-cards/`](https://deepmind.google/models/model-cards/) · [`models/gemini/`](https://deepmind.google/models/gemini/) · [`research/evals/`](https://deepmind.google/research/evals/) | Model-version review triggers (`EXPERIENCE.md`), safety boundaries, and eval methodology reference (`benchmark-antigravity`) |
+| **Gemini Platform (formerly Vertex AI)** | [`docs.cloud.google.com/gemini/platform`](https://docs.cloud.google.com/gemini/platform) | Enterprise reference for Model Garden, large-scale evaluation, and model tuning (not hosted in Gemini API docs) |
 | **Model Context Protocol (MCP)** | [`modelcontextprotocol.io`](https://modelcontextprotocol.io/) | Official stdio/SSE transport specs, tool schemas, and MCP resources |
 | **Python Packaging (`uv`)** | [`docs.astral.sh/uv`](https://docs.astral.sh/uv/) | `pyproject.toml` standard, reproducible lockfiles (`uv.lock`), and isolated runs (`uv run`) |
 | **Deterministic CI/CD** | [`docs.github.com/en/actions`](https://docs.github.com/en/actions) | Zero-LLM-cost Layer 1/2 workflows and Ubuntu/macOS test matrices |
+
+> **Official routing note:** `ai.google.dev/gemini-api/docs` redirects to `aistudio.google.com/docs`, and `cloud.google.com/vertex-ai/docs` consolidated into `docs.cloud.google.com/gemini/platform` (the sole official home for tuning; `/tuning` under Gemini API docs returns 404).
 
 ---
 

@@ -7,7 +7,7 @@
 ![Backlog](https://img.shields.io/badge/Backlog-11%2F11%20Completed-10B981?style=flat-square)
 ![Drift Check](https://img.shields.io/badge/Drift%20Check-6%2F6%20PASS-0EA5E9?style=flat-square)
 ![CI](https://img.shields.io/badge/GitHub%20Actions-3%2F3%20Green-22C55E?style=flat-square)
-![Context Budget](https://img.shields.io/badge/always__on-21.9%20KB%20%2F%2022%20KB-6366F1?style=flat-square)
+![Context Budget](https://img.shields.io/badge/always__on-20.6%20KB%20%2F%2022%20KB-6366F1?style=flat-square)
 
 ---
 
@@ -91,3 +91,6 @@ See the complete continuous monitoring protocol in **[RESEARCH-SOURCES_EN.md](./
 | **Backlog & Waves** | [04-backlog](./04-backlog-evolucao.md) · [05-wave1](./05-plano-cirurgico-swarm.md) · [06-wave2](./06-plano-cirurgico-onda2.md) · [07-wave3](./07-plano-cirurgico-onda3.md) | Roadmap (`11/11` completed) and surgical `/swarm` wave plans *(PT-BR)* |
 | **Decisions (ADRs)** | [ADR-001](./ADRs/ADR-001-fronteira-evals-vs-benchmark.md) · [ADR-002](./ADRs/ADR-002-contrato-hooks-e-safety-gate.md) · [ADR-003](./ADRs/ADR-003-paridade-app-ide-cli.md) | Evals vs benchmark boundary, Core ↔ 3rd-party contract, and surface parity *(PT-BR)* |
 | **Automation** | [scripts/drift-check.sh](./scripts/drift-check.sh) | Read-only `6/6` ecosystem health and parity check (human & `--json` output) |
+| **Interactive Studio** | [studio/index.html](./studio/index.html) · [presets](./studio/projects/) | Animated CEH Platform / Software Factory diagram with swappable JSON project presets |
+| **CEH Live Dashboard** | [dashboard/server.py](./dashboard/server.py) · [UI](./dashboard/index.html) | Real-time feature tracking dashboard for CEH (`python3 dashboard/server.py`) |
+| **Radar Check (Read-Only)** | [scripts/radar-check.py](./scripts/radar-check.py) · [reports](./reports/radar/index.html) | On-demand read-only Google-First audit generating dated HTML reports in `reports/radar/` |

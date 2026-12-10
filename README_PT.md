@@ -7,7 +7,7 @@
 ![Backlog](https://img.shields.io/badge/Backlog-11%2F11%20Conclu%C3%ADdos-10B981?style=flat-square)
 ![Drift Check](https://img.shields.io/badge/Drift%20Check-6%2F6%20PASS-0EA5E9?style=flat-square)
 ![CI](https://img.shields.io/badge/GitHub%20Actions-3%2F3%20Green-22C55E?style=flat-square)
-![Context Budget](https://img.shields.io/badge/always__on-21.9%20KB%20%2F%2022%20KB-6366F1?style=flat-square)
+![Context Budget](https://img.shields.io/badge/always__on-20.6%20KB%20%2F%2022%20KB-6366F1?style=flat-square)
 
 ---
 
@@ -91,3 +91,6 @@ Guia operacional completo de pesquisa e monitoramento contínuo em **[RESEARCH-S
 | **Backlog & Execução** | [04-backlog](./04-backlog-evolucao.md) · [05-onda1](./05-plano-cirurgico-swarm.md) · [06-onda2](./06-plano-cirurgico-onda2.md) · [07-onda3](./07-plano-cirurgico-onda3.md) | Roadmap (`11/11` concluídos) e planos cirúrgicos executados via `/swarm` |
 | **Decisões (ADRs)** | [ADR-001](./ADRs/ADR-001-fronteira-evals-vs-benchmark.md) · [ADR-002](./ADRs/ADR-002-contrato-hooks-e-safety-gate.md) · [ADR-003](./ADRs/ADR-003-paridade-app-ide-cli.md) | Fronteira evals/benchmark, contrato Core ↔ 3rd-party e paridade APP/IDE/CLI |
 | **Automação** | [scripts/drift-check.sh](./scripts/drift-check.sh) | Verificação somente leitura `6/6` do ecossistema (saída humana e `--json`) |
+| **Visualizador Interativo** | [studio/index.html](./studio/index.html) · [presets](./studio/projects/) | Simulação animada da Plataforma CEH / Fábrica de Software com dados trocáveis em JSON |
+| **Dashboard Operacional CEH** | [dashboard/server.py](./dashboard/server.py) · [UI](./dashboard/index.html) | Painel em tempo real de features no Harness CEH (`python3 dashboard/server.py`) |
+| **Radar Check (Read-Only)** | [scripts/radar-check.py](./scripts/radar-check.py) · [relatórios](./reports/radar/index.html) | Auditoria manual read-only Google-First com relatórios HTML datados em `reports/radar/` |

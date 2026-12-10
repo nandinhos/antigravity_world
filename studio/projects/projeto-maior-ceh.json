@@ -1,0 +1,274 @@
+{
+  "id": "projeto-maior-ceh",
+  "pillTitle": "Plataforma Antigravity · CEH",
+  "urlPath": "antigravity.world/factory/saas-wave-q4",
+  "projectName": "Plataforma SaaS Multi-Tenant · Wave Q4",
+  "closingTitle": "FÁBRICA DE SOFTWARE.",
+  "closingHighlight": "SOFTWARE",
+  "chapters": [
+    {
+      "id": "01",
+      "title": "01 O loop CEH",
+      "subtitle": "Inspect · Plan · Implement · Verify · Learn"
+    },
+    {
+      "id": "02",
+      "title": "02 O harness",
+      "subtitle": "Safety Gate · Graphify · RTK · Done Checks"
+    },
+    {
+      "id": "03",
+      "title": "03 A fábrica /swarm",
+      "subtitle": "1 Módulo = 1 Owner · Juiz Cego · Memória"
+    }
+  ],
+  "loopSteps": [
+    "1 INSPECT & PLAN",
+    "2 IMPLEMENT",
+    "3 TEST & AUDIT",
+    "4 LEARN"
+  ],
+  "queueTitle": "FILA DE PROJETO",
+  "queue": [
+    { "type": "epic", "num": 14, "label": "Auth Multi-Tenant", "status": "ativo" },
+    { "type": "feat", "num": 108, "label": "Billing Stripe Webhook", "status": "fila" },
+    { "type": "bug", "num": 264, "label": "Race condition no lock", "status": "fila" },
+    { "type": "refactor", "num": 32, "label": "Extrair Policy Tenant", "status": "fila" },
+    { "type": "feat", "num": 109, "label": "Auditoria RBAC Export", "status": "fila" },
+    { "type": "bug", "num": 265, "label": "Cache stale em sessão", "status": "fila" },
+    { "type": "wave", "num": 4, "label": "Release HML -> PRD", "status": "fila" }
+  ],
+  "harnessTitle": "O HARNESS · CAMADAS DE CONTROLE",
+  "harnessWalls": [
+    {
+      "tag": "SAFETY GATE",
+      "text": "DEV · HML (2 Alertas) · PRD (DENY)",
+      "tone": "neutral"
+    },
+    {
+      "tag": "FERRAMENTAS",
+      "text": "Graphify AST + RTK + context-mode",
+      "tone": "neutral"
+    },
+    {
+      "tag": "MEMÓRIA",
+      "text": "dev-memory + EXPERIENCE.md",
+      "tone": "neutral"
+    },
+    {
+      "tag": "DONE CHECKS",
+      "text": "Goldfish Audit + CI Verde + always_on ≤ 22 KB",
+      "tone": "blue"
+    }
+  ],
+  "loops": [
+    {
+      "id": "loop-1",
+      "owner": "Worker 1 · API Core",
+      "risk": "MEDIUM",
+      "contextLabel": "context: Graphify + schema + callers",
+      "actLabel": "act: implementar endpoint e policy",
+      "verifyLabel": "verify: Pest + diff-audit.sh",
+      "checks": [
+        { "label": "tests", "pass": true },
+        { "label": "types", "pass": true },
+        { "label": "safety-gate", "pass": true },
+        { "label": "diff-audit", "pass": true }
+      ]
+    },
+    {
+      "id": "loop-2",
+      "owner": "Worker 2 · Frontend UI",
+      "risk": "LOW",
+      "contextLabel": "context: tokens + Livewire + A11y",
+      "actLabel": "act: componente + estados de erro",
+      "verifyLabel": "verify: lint + viewport check",
+      "checks": [
+        { "label": "tests", "pass": true },
+        { "label": "types", "pass": false, "recovers": true },
+        { "label": "safety-gate", "pass": true },
+        { "label": "diff-audit", "pass": true }
+      ]
+    },
+    {
+      "id": "loop-3",
+      "owner": "Worker 3 · Dados & CI",
+      "risk": "HIGH",
+      "contextLabel": "context: migrations + ADR + Goldfish",
+      "actLabel": "act: rollback seguro + índices",
+      "verifyLabel": "verify: w-verifier (juiz cego)",
+      "checks": [
+        { "label": "tests", "pass": true },
+        { "label": "types", "pass": true },
+        { "label": "safety-gate", "pass": false, "recovers": true },
+        { "label": "diff-audit", "pass": true }
+      ]
+    }
+  ],
+  "reviewGate": {
+    "title": "REVIEW GATE → PRODUÇÃO",
+    "readyItems": [
+      { "type": "feat", "num": 107 },
+      { "type": "bug", "num": 263 },
+      { "type": "wave", "num": 3 }
+    ],
+    "decisionTitle": "Nando decide",
+    "criteria": "Checkpoints: Risco HIGH · HML/PRD",
+    "productionTitle": "PRODUÇÃO / RELEASE",
+    "productionSub": "Compose em Core / Projeto",
+    "humanBadge": "HUMANO NO COMANDO",
+    "rejectLabel": "falha / risco HIGH volta"
+  },
+  "brain": {
+    "title": "DEV MEMORY & EXPERIENCE.md",
+    "subtitle": "toda decisão deixa uma lição (learned-lesson)",
+    "startCount": 142,
+    "unit": "lições",
+    "returnNote": "PRÓXIMO LOOP — próximas tarefas já começam mais à frente",
+    "selfHealingNote": "4 LEARN · SELF-HEALING — falhas voltam como novo trabalho"
+  },
+  "ecosystem": [
+    {
+      "repo": "antigravity_world",
+      "role": "Governança & Radar",
+      "detail": "ADRs · Paridade · drift-check 6/6"
+    },
+    {
+      "repo": "clearer-engineering-harness",
+      "role": "Core H₀ (Compose)",
+      "detail": "Safety Gate · ceh_core · 6 agentes"
+    },
+    {
+      "repo": "antigravity-harness-enhancements",
+      "role": "3rd-Party (Propose)",
+      "detail": "Dispatcher · RTK · EXPERIENCE.md"
+    },
+    {
+      "repo": "benchmark-antigravity",
+      "role": "Probe (Evals & A/B)",
+      "detail": "uv run probe compare · HOME isolado"
+    }
+  ],
+  "shift": {
+    "tableTitle": "ANATOMIA DA PLATAFORMA CEH",
+    "columns": [
+      {
+        "step": "01 O LOOP CEH",
+        "title": "Unidade atômica",
+        "body": "Inspect, Plan, Implement, Test e Audit com evidência OBSERVED."
+      },
+      {
+        "step": "02 O HARNESS",
+        "title": "Paredes de segurança",
+        "body": "Safety Gate, Graphify AST, RTK, dev-memory e teto ≤ 22 KB."
+      },
+      {
+        "step": "03 A FÁBRICA /SWARM",
+        "title": "Paralelismo seguro",
+        "body": "1 Módulo = 1 Owner, juiz cego Goldfish e humano no Review Gate."
+      },
+      {
+        "step": "04 MEMÓRIA",
+        "title": "Empresa que aprende",
+        "body": "Lições gravadas em dev-memory e EXPERIENCE.md antes do próximo loop."
+      }
+    ],
+    "compareTitle": "A VIRADA DE ENGENHARIA",
+    "assisted": {
+      "label": "AI-ASSISTED (AD-HOC)",
+      "points": [
+        "1 prompt por vez, sem estado entre sessões",
+        "Contexto explode e regras se perdem no caminho",
+        "Erros repetidos sem critério objetivo de pronto"
+      ]
+    },
+    "native": {
+      "label": "AI-NATIVE COM HARNESS (CEH)",
+      "points": [
+        "Loops paralelos /swarm com escopo e Risk Dial explícito",
+        "Safety Gate + Graphify + RTK controlam risco e tokens",
+        "Cada entrega atualiza dev-memory e acelera a próxima"
+      ]
+    }
+  },
+  "beats": [
+    {
+      "id": "beat-1",
+      "chapterIndex": 0,
+      "title": "Visão Geral da Plataforma",
+      "durationSec": 4,
+      "camera": { "cx": 720, "cy": 410, "scale": 0.96 },
+      "cursor": { "x": 180, "y": 130 },
+      "focusNode": "overview",
+      "caption": {
+        "words": ["PROJETOS", "MAIORES", "RODAM", "EM", "PLATAFORMA."],
+        "highlight": "PLATAFORMA."
+      }
+    },
+    {
+      "id": "beat-2",
+      "chapterIndex": 0,
+      "title": "O Loop CEH em Execução",
+      "durationSec": 8,
+      "camera": { "cx": 655, "cy": 245, "scale": 1.72 },
+      "cursor": { "x": 685, "y": 235 },
+      "focusNode": "loop-1",
+      "caption": {
+        "words": ["CADA", "AGENTE", "OPERA", "EM", "LOOP", "VERIFICÁVEL."],
+        "highlight": "LOOP"
+      }
+    },
+    {
+      "id": "beat-3",
+      "chapterIndex": 1,
+      "title": "As Paredes do Harness",
+      "durationSec": 8,
+      "camera": { "cx": 660, "cy": 385, "scale": 1.38 },
+      "cursor": { "x": 660, "y": 148 },
+      "focusNode": "harness",
+      "caption": {
+        "words": ["O", "HARNESS", "IMPÕE", "SAFETY", "GATE", "E", "EVIDÊNCIA."],
+        "highlight": "HARNESS"
+      }
+    },
+    {
+      "id": "beat-4",
+      "chapterIndex": 1,
+      "title": "Definição & A Virada",
+      "durationSec": 7,
+      "camera": { "cx": 720, "cy": 1030, "scale": 1.05 },
+      "cursor": { "x": 960, "y": 1120 },
+      "focusNode": "shift",
+      "caption": {
+        "words": ["DE", "PROMPTS", "SOLTOS", "PARA", "ENGENHARIA", "AI-NATIVE."],
+        "highlight": "AI-NATIVE."
+      }
+    },
+    {
+      "id": "beat-5",
+      "chapterIndex": 2,
+      "title": "A Fábrica /swarm & Review Gate",
+      "durationSec": 12,
+      "camera": { "cx": 810, "cy": 420, "scale": 1.12 },
+      "cursor": { "x": 1170, "y": 310 },
+      "focusNode": "factory",
+      "caption": {
+        "words": ["MÚLTIPLOS", "WORKERS,", "UM", "HUMANO", "DECIDE."],
+        "highlight": "DECIDE."
+      }
+    },
+    {
+      "id": "beat-6",
+      "chapterIndex": 2,
+      "title": "Memória & Fechamento",
+      "durationSec": 6,
+      "camera": { "cx": 720, "cy": 415, "scale": 0.94 },
+      "cursor": { "x": 660, "y": 635 },
+      "focusNode": "closing",
+      "caption": {
+        "words": ["FÁBRICA", "DE", "SOFTWARE."],
+        "highlight": "SOFTWARE."
+      }
+    }
+  ]
+}

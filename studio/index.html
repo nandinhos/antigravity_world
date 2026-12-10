@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plataforma Antigravity · CEH — Estrutura Gráfica Interativa</title>
+  <style>
+    :root {
+      --paper-bg: #faf8f5;
+      --paper-card: #ffffff;
+      --paper-dot: #e2ddd5;
+      --ink: #18181b;
+      --ink-muted: #52525b;
+      --ink-soft: #71717a;
+      --line: #27272a;
+      --line-soft: #d4d4d8;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --orange: #ea580c;
+      --orange-soft: #fff7ed;
+      --rose: #f43f5e;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #ece8e1;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      padding: 10px;
+      gap: 8px;
+    }
+
+    /* Shell estilo janela de simulação */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+      background: var(--paper-bg);
+      border: 1.5px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(24, 24, 27, 0.12);
+      overflow: hidden;
+    }
+
+    /* CAMADA 1: Barra de navegador + Pílula preta */
+    .browser-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: #f3efe8;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .browser-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .traffic-lights {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .traffic-lights span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(24, 24, 27, 0.25);
+      background: #e4e4e7;
+    }
+
+    .traffic-lights span:nth-child(1) { background: #fca5a5; }
+    .traffic-lights span:nth-child(2) { background: #fcd34d; }
+    .traffic-lights span:nth-child(3) { background: #86efac; }
+
+    .url-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--paper-card);
+      border: 1px solid var(--line-soft);
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 420px;
+    }
+
+    .browser-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn, .select-preset {
+      appearance: none;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--paper-card);
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover, .select-preset:hover {
+      background: #f4f4f5;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible, .select-preset:focus-visible, .chapter-btn:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #27272a;
+    }
+
+    .btn-toggle[data-active="true"] {
+      background: var(--rose);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .top-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px 8px;
+      border-bottom: 1px solid var(--line-soft);
+      background: var(--paper-bg);
+    }
+
+    .title-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 16px;
+      background: var(--ink);
+      color: #ffffff;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      box-shadow: 0 2px 0 rgba(24, 24, 27, 0.2);
+    }
+
+    .project-subline {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 500;
+      text-align: center;
+    }
+
+    /* CAMADA 2: Navegação de capítulos */
+    .chapters-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+      max-width: 980px;
+    }
+
+    .chapter-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 7px 11px;
+      background: var(--paper-card);
+      border: 1.5px solid var(--line-soft);
+      border-radius: 9px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .chapter-btn:hover {
+      border-color: var(--ink);
+    }
+
+    .chapter-btn[data-active="true"] {
+      border-color: var(--ink);
+      background: var(--blue-soft);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .chapter-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .chapter-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
+    /* CAMADA 3: Palco / Canvas do diagrama */
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 460px;
+      overflow: hidden;
+      background-color: var(--paper-bg);
+      background-image: radial-gradient(var(--paper-dot) 1.15px, transparent 1.15px);
+      background-size: 20px 20px;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .stage-wrap.is-dragging {
+      cursor: grabbing;
+    }
+
+    .camera-plane {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1440px;
+      height: 1280px;
+      transform-origin: 0 0;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .stage-wrap.is-dragging .camera-plane,
+    .stage-wrap.instant-cam .camera-plane {
+      transition: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .camera-plane {
+        transition-duration: 0.18s;
+      }
+    }
+
+    .stage-svg {
+      display: block;
+      width: 1440px;
+      height: 1280px;
+    }
+
+    .stage-hud {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 5;
+      background: rgba(250, 248, 245, 0.92);
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      padding: 4px 6px;
+      backdrop-filter: blur(4px);
+    }
+
+    .stage-hud-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      padding: 0 4px;
+    }
+
+    /* CAMADA 5: Legenda sobreposta (terço inferior) */
+    .caption-overlay {
+      position: absolute;
+      left: 50%;
+      bottom: 8%;
+      transform: translateX(-50%);
+      width: min(92%, 1040px);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px 12px;
+      pointer-events: none;
+      z-index: 6;
+      text-align: center;
+      padding: 6px 12px;
+    }
+
+    .caption-overlay[hidden] {
+      display: none;
+    }
+
+    .caption-word {
+      display: inline-block;
+      font-size: clamp(22px, 3.1vw, 42px);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+      text-transform: uppercase;
+      -webkit-text-stroke: 2px #111113;
+      paint-order: stroke fill;
+      text-shadow:
+        0 3px 0 #111113,
+        -2px -2px 0 #111113,
+        2px -2px 0 #111113,
+        -2px 2px 0 #111113,
+        2px 2px 0 #111113;
+      opacity: 0;
+      transform: translateY(6px) scale(0.96);
+      transition: opacity 0.14s ease-out, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .caption-word.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .caption-word.is-highlight {
+      background: var(--rose);
+      padding: 2px 12px 4px;
+      border-radius: 6px;
+      border: 2.5px solid #111113;
+      box-shadow: 0 4px 0 #111113;
+      transform: rotate(-1deg) scale(1);
+    }
+
+    /* CAMADA 4: Controles no rodapé */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 14px;
+      background: #f3efe8;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .controls-buttons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timeline-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .beat-badge {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--paper-card);
+      border: 1px solid var(--line-soft);
+      border-radius: 6px;
+      padding: 3px 8px;
+      white-space: nowrap;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Native range slider seguindo Modern Web Guidance (slider) */
+    input[type="range"].timeline-slider {
+      --slider-track-size: 0.45rem;
+      --slider-thumb-size: 1.05rem;
+      --slider-track-radius: 999px;
+      --slider-thumb-radius: 50%;
+      --slider-track-color: #d4d4d8;
+      --slider-fill-color: #2563eb;
+      --slider-thumb-color: #18181b;
+      --slider-direction: to right;
+
+      --attr-min: attr(min type(<number>), 0);
+      --attr-max: attr(max type(<number>), 100);
+      --control-value: attr(value type(<number>), 0);
+      --slider-progress: calc(
+        progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+      );
+
+      appearance: none;
+      inline-size: 100%;
+      block-size: 2rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    @supports not (opacity: progress(1, 0, 100)) {
+      input[type="range"].timeline-slider {
+        --slider-progress: calc(
+          (var(--control-value) - var(--attr-min)) /
+          (var(--attr-max) - var(--attr-min)) * 100%
+        );
+      }
+    }
+
+    input[type="range"].timeline-slider::-webkit-slider-runnable-track {
+      block-size: var(--slider-track-size);
+      border: 0;
+      border-radius: var(--slider-track-radius);
+      background: linear-gradient(
+        var(--slider-direction),
+        var(--slider-fill-color) var(--slider-progress),
+        var(--slider-track-color) var(--slider-progress)
+      );
+    }
+
+    input[type="range"].timeline-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+      border: 2px solid #ffffff;
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    input[type="range"].timeline-slider::-moz-range-track {
+      block-size: var(--slider-track-size);
+      border: 0;
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-track-color);
+    }
+
+    input[type="range"].timeline-slider::-moz-range-progress {
+      block-size: var(--slider-track-size);
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-fill-color);
+    }
+
+    input[type="range"].timeline-slider::-moz-range-thumb {
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      border: 2px solid #ffffff;
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+    }
+
+    input[type="range"].timeline-slider:focus-visible {
+      outline: 2px solid var(--slider-fill-color);
+      outline-offset: 4px;
+    }
+
+    .time-readout {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* Native <dialog> seguindo Modern Web Guidance (dialog) */
+    dialog#project-dialog {
+      width: min(92vw, 760px);
+      max-height: 86dvh;
+      padding: 0;
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      background: var(--paper-bg);
+      color: var(--ink);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+
+    dialog#project-dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog#project-dialog::backdrop {
+      background: rgba(24, 24, 27, 0.52);
+      backdrop-filter: blur(2px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dialog-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px 18px;
+    }
+
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dialog-head h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .dialog-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .json-editor {
+      width: 100%;
+      min-height: 300px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 10px;
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--ink);
+      resize: vertical;
+    }
+
+    .dialog-error {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--red);
+      min-height: 16px;
+    }
+
+    .dialog-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dialog-actions-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Estilos de texto dentro do SVG (nunca com filtro hand-drawn) */
+    .svg-sec-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      fill: #18181b;
+    }
+
+    .svg-small {
+      font-size: 11px;
+      font-weight: 600;
+      fill: #3f3f46;
+    }
+
+    .svg-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 820px) {
+      .chapters-bar {
+        grid-template-columns: 1fr;
+      }
+      .url-bar {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- CAMADA 1: Topo / Contexto -->
+    <header class="browser-bar">
+      <div class="browser-left">
+        <div class="traffic-lights" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="url-bar" id="url-display">antigravity.world/factory/saas-wave-q4</div>
+      </div>
+
+      <div class="browser-actions">
+        <label for="preset-select" class="sr-only">Selecionar projeto</label>
+        <select id="preset-select" class="select-preset" title="Trocar projeto carregado">
+          <option value="projeto-maior-ceh">Projeto Maior · Plataforma CEH</option>
+          <option value="evolucao-harness">Ecossistema · Propose → Probe → Compose</option>
+        </select>
+
+        <button type="button" class="btn" id="btn-open-json" command="show-modal" commandfor="project-dialog">
+          Projeto JSON
+        </button>
+
+        <button type="button" class="btn btn-toggle" id="btn-captions" data-active="true">
+          Legendas: ON
+        </button>
+      </div>
+    </header>
+
+    <div class="top-header">
+      <div class="title-pill">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 21h18"/>
+          <path d="M5 21V9l5 3V9l5 3V5h4v16"/>
+          <path d="M9 17h2"/>
+          <path d="M14 17h2"/>
+        </svg>
+        <span id="pill-title">Plataforma Antigravity · CEH</span>
+      </div>
+      <div class="project-subline" id="project-subtitle">
+        Plataforma SaaS Multi-Tenant · Wave Q4
+      </div>
+
+      <!-- CAMADA 2: Navegação de Capítulos -->
+      <nav class="chapters-bar" aria-label="Capítulos da arquitetura" id="chapters-nav"></nav>
+    </div>
+
+    <!-- CAMADA 3: Canvas do Diagrama -->
+    <main class="stage-wrap" id="stage-wrap" aria-label="Diagrama interativo da plataforma">
+      <div class="stage-hud" aria-label="Controles de visualização do diagrama">
+        <span class="stage-hud-label" id="zoom-readout">Auto</span>
+        <button type="button" class="btn" id="btn-zoom-out" title="Afastar zoom">-</button>
+        <button type="button" class="btn" id="btn-zoom-in" title="Aproximar zoom">+</button>
+        <button type="button" class="btn" id="btn-zoom-auto" title="Voltar ao enquadramento automático">Auto</button>
+      </div>
+
+      <div class="camera-plane" id="camera-plane">
+        <svg class="stage-svg" id="stage-svg" viewBox="0 0 1440 1280" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Filtro hand-drawn aplicado apenas em caixas e setas -->
+            <filter id="hand-drawn" x="-4%" y="-4%" width="108%" height="108%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="7" result="noise"/>
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.15" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+
+            <marker id="arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#18181b"/>
+            </marker>
+            <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2563eb"/>
+            </marker>
+            <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#dc2626"/>
+            </marker>
+          </defs>
+
+          <!-- Camada de estrutura (desenhada dinamicamente via JS seguro) -->
+          <g id="layer-diagram"></g>
+          <g id="layer-paths"></g>
+          <g id="layer-particles"></g>
+          <g id="layer-shift"></g>
+
+          <!-- Cursor vetorial animado -->
+          <g id="sim-cursor" transform="translate(180, 130)">
+            <path d="M0 0 L0 21 L5.5 16 L10 24 L13 22.5 L8.5 14.5 L15.5 14.5 Z"
+                  fill="#18181b" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- CAMADA 5: Legenda sobreposta -->
+      <div class="caption-overlay" id="caption-overlay" aria-live="off"></div>
+    </main>
+
+    <!-- CAMADA 4: Controles -->
+    <footer class="controls-bar">
+      <div class="controls-buttons">
+        <button type="button" class="btn btn-primary" id="btn-play-pause">Pausar</button>
+        <button type="button" class="btn" id="btn-step">Step</button>
+        <button type="button" class="btn" id="btn-replay">Replay</button>
+      </div>
+
+      <div class="timeline-wrap">
+        <span class="beat-badge" id="beat-badge">1 / 6</span>
+        <label for="timeline-slider" class="sr-only">Linha do tempo da simulação</label>
+        <input
+          type="range"
+          id="timeline-slider"
+          class="timeline-slider"
+          min="0"
+          max="1000"
+          step="1"
+          value="0"
+          aria-valuetext="Beat 1 de 6"
+        >
+        <span class="time-readout" id="time-readout">00:00 / 00:45</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal nativo <dialog> para editar / carregar JSON de projeto -->
+  <dialog id="project-dialog" closedby="any" aria-labelledby="project-dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h1 id="project-dialog-title">Configuração do Projeto (JSON)</h1>
+        <button type="button" class="btn" id="btn-close-dialog" command="close" commandfor="project-dialog">Fechar</button>
+      </div>
+      <p class="dialog-desc">
+        Edite os dados abaixo ou importe um arquivo <code>.json</code> compatível com <code>studio/projects/*.json</code> para atualizar fila, workers <code>/swarm</code>, walls do Harness, gates e lições sem alterar o layout.
+      </p>
+      <textarea id="json-editor" class="json-editor" spellcheck="false" aria-label="Editor JSON do projeto"></textarea>
+      <p id="dialog-error" class="dialog-error" role="status"></p>
+      <div class="dialog-actions">
+        <div class="dialog-actions-group">
+          <label class="btn" for="json-file-input">Importar .json</label>
+          <input type="file" id="json-file-input" accept=".json,application/json" class="sr-only">
+          <button type="button" class="btn" id="btn-download-json">Baixar JSON</button>
+        </div>
+        <div class="dialog-actions-group">
+          <button type="button" class="btn" id="btn-cancel-dialog" command="close" commandfor="project-dialog">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="btn-apply-json">Aplicar no Diagrama</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      const PRESETS = {
+        'projeto-maior-ceh': {
+          id: 'projeto-maior-ceh',
+          pillTitle: 'Plataforma Antigravity · CEH',
+          urlPath: 'antigravity.world/factory/saas-wave-q4',
+          projectName: 'Plataforma SaaS Multi-Tenant · Wave Q4',
+          closingTitle: 'FÁBRICA DE SOFTWARE.',
+          closingHighlight: 'SOFTWARE',
+          chapters: [
+            { id: '01', title: '01 O loop CEH', subtitle: 'Inspect · Plan · Implement · Verify · Learn' },
+            { id: '02', title: '02 O harness', subtitle: 'Safety Gate · Graphify · RTK · Done Checks' },
+            { id: '03', title: '03 A fábrica /swarm', subtitle: '1 Módulo = 1 Owner · Juiz Cego · Memória' }
+          ],
+          loopSteps: ['1 INSPECT & PLAN', '2 IMPLEMENT', '3 TEST & AUDIT', '4 LEARN'],
+          queueTitle: 'FILA DE PROJETO',
+          queue: [
+            { type: 'epic', num: 14, label: 'Auth Multi-Tenant', status: 'ativo' },
+            { type: 'feat', num: 108, label: 'Billing Stripe Webhook', status: 'fila' },
+            { type: 'bug', num: 264, label: 'Race condition no lock', status: 'fila' },
+            { type: 'refactor', num: 32, label: 'Extrair Policy Tenant', status: 'fila' },
+            { type: 'feat', num: 109, label: 'Auditoria RBAC Export', status: 'fila' },
+            { type: 'bug', num: 265, label: 'Cache stale em sessão', status: 'fila' },
+            { type: 'wave', num: 4, label: 'Release HML -> PRD', status: 'fila' }
+          ],
+          harnessTitle: 'O HARNESS · CAMADAS DE CONTROLE',
+          harnessWalls: [
+            { tag: 'SAFETY GATE', text: 'DEV · HML (2 Alertas) · PRD (DENY)', tone: 'neutral' },
+            { tag: 'FERRAMENTAS', text: 'Graphify AST + RTK + context-mode', tone: 'neutral' },
+            { tag: 'MEMÓRIA', text: 'dev-memory + EXPERIENCE.md', tone: 'neutral' },
+            { tag: 'DONE CHECKS', text: 'Goldfish Audit + CI Verde + always_on ≤ 22 KB', tone: 'blue' }
+          ],
+          loops: [
+            {
+              id: 'loop-1',
+              owner: 'Worker 1 · API Core',
+              risk: 'MEDIUM',
+              contextLabel: 'context: Graphify + schema + callers',
+              actLabel: 'act: implementar endpoint e policy',
+              verifyLabel: 'verify: Pest + diff-audit.sh',
+              checks: [
+                { label: 'tests', pass: true },
+                { label: 'types', pass: true },
+                { label: 'safety-gate', pass: true },
+                { label: 'diff-audit', pass: true }
+              ]
+            },
+            {
+              id: 'loop-2',
+              owner: 'Worker 2 · Frontend UI',
+              risk: 'LOW',
+              contextLabel: 'context: tokens + Livewire + A11y',
+              actLabel: 'act: componente + estados de erro',
+              verifyLabel: 'verify: lint + viewport check',
+              checks: [
+                { label: 'tests', pass: true },
+                { label: 'types', pass: false, recovers: true },
+                { label: 'safety-gate', pass: true },
+                { label: 'diff-audit', pass: true }
+              ]
+            },
+            {
+              id: 'loop-3',
+              owner: 'Worker 3 · Dados & CI',
+              risk: 'HIGH',
+              contextLabel: 'context: migrations + ADR + Goldfish',
+              actLabel: 'act: rollback seguro + índices',
+              verifyLabel: 'verify: w-verifier (juiz cego)',
+              checks: [
+                { label: 'tests', pass: true },
+                { label: 'types', pass: true },
+                { label: 'safety-gate', pass: false, recovers: true },
+                { label: 'diff-audit', pass: true }
+              ]
+            }
+          ],
+          reviewGate: {
+            title: 'REVIEW GATE → PRODUÇÃO',
+            readyItems: [
+              { type: 'feat', num: 107 },
+              { type: 'bug', num: 263 },
+              { type: 'wave', num: 3 }
+            ],
+            decisionTitle: 'Nando decide',
+            criteria: 'Checkpoints: Risco HIGH · HML/PRD',
+            productionTitle: 'PRODUÇÃO / RELEASE',
+            productionSub: 'Compose em Core / Projeto',
+            humanBadge: 'HUMANO NO COMANDO',
+            rejectLabel: 'falha / risco HIGH volta'
+          },
+          brain: {
+            title: 'DEV MEMORY & EXPERIENCE.md',
+            subtitle: 'toda decisão deixa uma lição (learned-lesson)',
+            startCount: 142,
+            unit: 'lições',
+            returnNote: 'PRÓXIMO LOOP — próximas tarefas já começam mais à frente',
+            selfHealingNote: '4 LEARN · SELF-HEALING — falhas voltam como novo trabalho'
+          },
+          ecosystem: [
+            { repo: 'antigravity_world', role: 'Governança & Radar', detail: 'ADRs · Paridade · drift-check 6/6' },
+            { repo: 'clearer-engineering-harness', role: 'Core H₀ (Compose)', detail: 'Safety Gate · ceh_core · 6 agentes' },
+            { repo: 'antigravity-harness-enhancements', role: '3rd-Party (Propose)', detail: 'Dispatcher · RTK · EXPERIENCE.md' },
+            { repo: 'benchmark-antigravity', role: 'Probe (Evals & A/B)', detail: 'uv run probe compare · HOME isolado' }
+          ],
+          shift: {
+            tableTitle: 'ANATOMIA DA PLATAFORMA CEH',
+            columns: [
+              { step: '01 O LOOP CEH', title: 'Unidade atômica', body: 'Inspect, Plan, Implement, Test e Audit com evidência OBSERVED.' },
+              { step: '02 O HARNESS', title: 'Paredes de segurança', body: 'Safety Gate, Graphify AST, RTK, dev-memory e teto ≤ 22 KB.' },
+              { step: '03 A FÁBRICA /SWARM', title: 'Paralelismo seguro', body: '1 Módulo = 1 Owner, juiz cego Goldfish e humano no Review Gate.' },
+              { step: '04 MEMÓRIA', title: 'Empresa que aprende', body: 'Lições gravadas em dev-memory e EXPERIENCE.md antes do próximo loop.' }
+            ],
+            compareTitle: 'A VIRADA DE ENGENHARIA',
+            assisted: {
+              label: 'AI-ASSISTED (AD-HOC)',
+              points: [
+                '1 prompt por vez, sem estado entre sessões',
+                'Contexto explode e regras se perdem no caminho',
+                'Erros repetidos sem critério objetivo de pronto'
+              ]
+            },
+            native: {
+              label: 'AI-NATIVE COM HARNESS (CEH)',
+              points: [
+                'Loops paralelos /swarm com escopo e Risk Dial explícito',
+                'Safety Gate + Graphify + RTK controlam risco e tokens',
+                'Cada entrega atualiza dev-memory e acelera a próxima'
+              ]
+            }
+          },
+          beats: [
+            {
+              id: 'beat-1', chapterIndex: 0, title: 'Visão Geral da Plataforma', durationSec: 4,
+              camera: { cx: 720, cy: 410, scale: 0.96 }, cursor: { x: 180, y: 130 }, focusNode: 'overview',
+              caption: { words: ['PROJETOS', 'MAIORES', 'RODAM', 'EM', 'PLATAFORMA.'], highlight: 'PLATAFORMA.' }
+            },
+            {
+              id: 'beat-2', chapterIndex: 0, title: 'O Loop CEH em Execução', durationSec: 8,
+              camera: { cx: 655, cy: 245, scale: 1.72 }, cursor: { x: 685, y: 235 }, focusNode: 'loop-1',
+              caption: { words: ['CADA', 'AGENTE', 'OPERA', 'EM', 'LOOP', 'VERIFICÁVEL.'], highlight: 'LOOP' }
+            },
+            {
+              id: 'beat-3', chapterIndex: 1, title: 'As Paredes do Harness', durationSec: 8,
+              camera: { cx: 660, cy: 385, scale: 1.38 }, cursor: { x: 660, y: 148 }, focusNode: 'harness',
+              caption: { words: ['O', 'HARNESS', 'IMPÕE', 'SAFETY', 'GATE', 'E', 'EVIDÊNCIA.'], highlight: 'HARNESS' }
+            },
+            {
+              id: 'beat-4', chapterIndex: 1, title: 'Definição & A Virada', durationSec: 7,
+              camera: { cx: 720, cy: 1030, scale: 1.05 }, cursor: { x: 960, y: 1120 }, focusNode: 'shift',
+              caption: { words: ['DE', 'PROMPTS', 'SOLTOS', 'PARA', 'ENGENHARIA', 'AI-NATIVE.'], highlight: 'AI-NATIVE.' }
+            },
+            {
+              id: 'beat-5', chapterIndex: 2, title: 'A Fábrica /swarm & Review Gate', durationSec: 12,
+              camera: { cx: 810, cy: 420, scale: 1.12 }, cursor: { x: 1170, y: 310 }, focusNode: 'factory',
+              caption: { words: ['MÚLTIPLOS', 'WORKERS,', 'UM', 'HUMANO', 'DECIDE.'], highlight: 'DECIDE.' }
+            },
+            {
+              id: 'beat-6', chapterIndex: 2, title: 'Memória & Fechamento', durationSec: 6,
+              camera: { cx: 720, cy: 415, scale: 0.94 }, cursor: { x: 660, y: 635 }, focusNode: 'closing',
+              caption: { words: ['FÁBRICA', 'DE', 'SOFTWARE.'], highlight: 'SOFTWARE.' }
+            }
+          ]
+        },
+
+        'evolucao-harness': {
+          id: 'evolucao-harness',
+          pillTitle: 'Ecossistema Antigravity · Harness²',
+          urlPath: 'antigravity.world/pipeline/propose-probe-compose',
+          projectName: 'Evolução Contínua do Harness (Propose → Probe → Compose → Memory)',
+          closingTitle: 'EVOLUÇÃO CONTÍNUA.',
+          closingHighlight: 'CONTÍNUA.',
+          chapters: [
+            { id: '01', title: '01 O pipeline', subtitle: 'Propose · Probe · Compose · Memory' },
+            { id: '02', title: '02 O probe isolado', subtitle: 'H₀ vs Hcand · drift-check 6/6 · ≤ 22 KB' },
+            { id: '03', title: '03 A governança', subtitle: '1 Repo = 1 Owner · EXPERIENCE.md' }
+          ],
+          loopSteps: ['1 PROPOSE', '2 PROBE', '3 COMPOSE', '4 MEMORY'],
+          queueTitle: 'PROPOSTAS / RADAR',
+          queue: [
+            { type: 'prop', num: 19, label: 'Compactar always_on < 22KB', status: 'ativo' },
+            { type: 'eval', num: 42, label: 'Paridade CLI vs IDE vs APP', status: 'fila' },
+            { type: 'fix', num: 88, label: 'Remover sys.path hardcoded', status: 'fila' },
+            { type: 'adr', num: 4, label: 'Contrato Hooks Elo 1-3', status: 'fila' },
+            { type: 'prop', num: 20, label: 'Wrapper RTK + context-mode', status: 'fila' },
+            { type: 'eval', num: 43, label: 'Micro-behavioral Bloco Lat', status: 'fila' },
+            { type: 'wave', num: 3, label: 'Promover ganho para Core H₀', status: 'fila' }
+          ],
+          harnessTitle: 'DONE CHECKS DO ECOSSISTEMA',
+          harnessWalls: [
+            { tag: 'SANDBOX', text: 'HOME virtualizado em benchmark-antigravity', tone: 'neutral' },
+            { tag: 'ORÇAMENTO', text: 'always_on = 21.9 KB / 22.0 KB máx', tone: 'neutral' },
+            { tag: 'PARIDADE', text: 'APP Desktop 2.0 · IDE · CLI (agy)', tone: 'neutral' },
+            { tag: 'GATES', text: 'drift-check.sh --json (6/6) + 76/76 testes', tone: 'blue' }
+          ],
+          loops: [
+            {
+              id: 'loop-1',
+              owner: 'enhancements (Propose)',
+              risk: 'MEDIUM',
+              contextLabel: 'context: telemetria + release notes',
+              actLabel: 'act: proposals/TEMPLATE.md + hook',
+              verifyLabel: 'verify: custo em bytes + contrato',
+              checks: [
+                { label: 'schema', pass: true },
+                { label: 'bytes', pass: true },
+                { label: 'safety-gate', pass: true },
+                { label: 'parity', pass: true }
+              ]
+            },
+            {
+              id: 'loop-2',
+              owner: 'benchmark-antigravity (Probe)',
+              risk: 'MEDIUM',
+              contextLabel: 'context: baseline H₀ vs Hcand',
+              actLabel: 'act: uv run probe compare (N=10)',
+              verifyLabel: 'verify: probe parity + report.md',
+              checks: [
+                { label: 'evals', pass: true },
+                { label: 'tokens', pass: true },
+                { label: 'safety-gate', pass: true },
+                { label: 'parity', pass: false, recovers: true }
+              ]
+            },
+            {
+              id: 'loop-3',
+              owner: 'Core H₀ (Compose)',
+              risk: 'HIGH',
+              contextLabel: 'context: ceh_core.api v1.0',
+              actLabel: 'act: promover regra invariant',
+              verifyLabel: 'verify: 76/76 + drift-check 6/6',
+              checks: [
+                { label: 'tests', pass: true },
+                { label: 'budget', pass: true },
+                { label: 'safety-gate', pass: true },
+                { label: 'ci-green', pass: true }
+              ]
+            }
+          ],
+          reviewGate: {
+            title: 'REVIEW GATE → COMPOSE H₀',
+            readyItems: [
+              { type: 'prop', num: 18 },
+              { type: 'eval', num: 41 },
+              { type: 'adr', num: 3 }
+            ],
+            decisionTitle: 'Nando decide',
+            criteria: 'Ganho líquido provado + 0 regressão',
+            productionTitle: 'CORE H₀ / 3RD-PARTY',
+            productionSub: 'Promovido mantendo ≤ 22 KB',
+            humanBadge: 'CONTROLE DE PROMOÇÃO',
+            rejectLabel: 'hipótese rejeitada volta'
+          },
+          brain: {
+            title: 'EXPERIENCE.md + REVIEW TRIGGER',
+            subtitle: 'aprovado ou rejeitado vira memória por versão de modelo',
+            startCount: 89,
+            unit: 'registros',
+            returnNote: 'PRÓXIMA PROPOSTA — evita over-scaffolding em novos modelos',
+            selfHealingNote: '4 MEMORY · SELF-HEALING — rejeição vira nova hipótese'
+          },
+          ecosystem: [
+            { repo: 'antigravity_world', role: 'Governança & Radar', detail: 'ADRs · PARITY-MATRIX · drift-check' },
+            { repo: 'clearer-engineering-harness', role: 'Core H₀ (Compose)', detail: 'Autônomo · 76/76 · ≤ 22 KB' },
+            { repo: 'antigravity-harness-enhancements', role: '3rd-Party (Propose)', detail: 'Hooks · RTK · EXPERIENCE.md' },
+            { repo: 'benchmark-antigravity', role: 'Probe (Evals & A/B)', detail: 'H₀ vs Hcand · HOME virtualizado' }
+          ],
+          shift: {
+            tableTitle: 'PIPELINE OFICIAL DO ECOSSISTEMA',
+            columns: [
+              { step: '1. PROPOSE', title: 'enhancements', body: 'Gargalos de telemetria ou release notes geram proposals/TEMPLATE.md.' },
+              { step: '2. PROBE', title: 'benchmark', body: 'Baseline H₀ vs Hcand em HOME isolado com manifest.json e report.md.' },
+              { step: '3. COMPOSE', title: 'Core / 3rd-party', body: 'Promove ganho líquido provado mantendo always_on ≤ 22 KB.' },
+              { step: '4. MEMORY', title: 'EXPERIENCE.md', body: 'Registra resultado com gatilho de revisão por versão do modelo.' }
+            ],
+            compareTitle: 'POR QUE SEPARAR EM 4 CAMADAS?',
+            assisted: {
+              label: 'HARNESS MONOLÍTICO',
+              points: [
+                'Regras incham sem medir ganho real',
+                'Hooks acoplados quebram ao atualizar CLI ou IDE',
+                'Sem A/B isolado para podar scaffolding obsoleto'
+              ]
+            },
+            native: {
+              label: 'HARNESS² DESACOPLADO',
+              points: [
+                'Core H₀ autônomo e leve (≤ 22 KB)',
+                'Extensões testadas em A/B antes de virar padrão',
+                '1 Repo = 1 Owner com verificação independente'
+              ]
+            }
+          },
+          beats: [
+            {
+              id: 'beat-1', chapterIndex: 0, title: 'Visão do Ecossistema', durationSec: 4,
+              camera: { cx: 720, cy: 410, scale: 0.96 }, cursor: { x: 180, y: 130 }, focusNode: 'overview',
+              caption: { words: ['EVOLUIR', 'O', 'HARNESS', 'EXIGE', 'MÉTODO.'], highlight: 'HARNESS' }
+            },
+            {
+              id: 'beat-2', chapterIndex: 0, title: 'Propose → Probe → Compose', durationSec: 8,
+              camera: { cx: 655, cy: 245, scale: 1.72 }, cursor: { x: 685, y: 235 }, focusNode: 'loop-1',
+              caption: { words: ['TODA', 'MUDANÇA', 'NASCE', 'DE', 'UMA', 'HIPÓTESE.'], highlight: 'HIPÓTESE.' }
+            },
+            {
+              id: 'beat-3', chapterIndex: 1, title: 'Probe Isolado & Orçamento', durationSec: 8,
+              camera: { cx: 660, cy: 385, scale: 1.38 }, cursor: { x: 660, y: 148 }, focusNode: 'harness',
+              caption: { words: ['ISOLAMENTO', 'PROVADO', 'CONTRA', 'O', 'BASELINE', 'H₀.'], highlight: 'BASELINE' }
+            },
+            {
+              id: 'beat-4', chapterIndex: 1, title: 'Pipeline em 4 Camadas', durationSec: 7,
+              camera: { cx: 720, cy: 1030, scale: 1.05 }, cursor: { x: 960, y: 1120 }, focusNode: 'shift',
+              caption: { words: ['MENOS', 'OVER-SCAFFOLDING,', 'MAIS', 'GANHO', 'LÍQUIDO.'], highlight: 'GANHO' }
+            },
+            {
+              id: 'beat-5', chapterIndex: 2, title: 'Review Gate & Promoção', durationSec: 12,
+              camera: { cx: 810, cy: 420, scale: 1.12 }, cursor: { x: 1170, y: 310 }, focusNode: 'factory',
+              caption: { words: ['ZERO', 'REGRESSÃO', 'ANTES', 'DE', 'PROMOVER.'], highlight: 'PROMOVER.' }
+            },
+            {
+              id: 'beat-6', chapterIndex: 2, title: 'Memória & Fechamento', durationSec: 6,
+              camera: { cx: 720, cy: 415, scale: 0.94 }, cursor: { x: 660, y: 635 }, focusNode: 'closing',
+              caption: { words: ['EVOLUÇÃO', 'CONTÍNUA.'], highlight: 'CONTÍNUA.' }
+            }
+          ]
+        }
+      };
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const state = {
+        data: structuredClone(PRESETS['projeto-maior-ceh']),
+        playing: !prefersReducedMotion,
+        captionsOn: true,
+        elapsedSec: 0,
+        totalDurationSec: 45,
+        currentBeatIndex: 0,
+        manualCamera: null,
+        dragging: false,
+        dragStart: { x: 0, y: 0, cx: 720, cy: 410 },
+        lastFrameTime: null,
+        queueCycleOffset: 0,
+        lastCaptionKey: ''
+      };
+
+      const els = {
+        urlDisplay: document.getElementById('url-display'),
+        presetSelect: document.getElementById('preset-select'),
+        btnCaptions: document.getElementById('btn-captions'),
+        pillTitle: document.getElementById('pill-title'),
+        projectSubtitle: document.getElementById('project-subtitle'),
+        chaptersNav: document.getElementById('chapters-nav'),
+        stageWrap: document.getElementById('stage-wrap'),
+        cameraPlane: document.getElementById('camera-plane'),
+        layerDiagram: document.getElementById('layer-diagram'),
+        layerPaths: document.getElementById('layer-paths'),
+        layerParticles: document.getElementById('layer-particles'),
+        layerShift: document.getElementById('layer-shift'),
+        simCursor: document.getElementById('sim-cursor'),
+        captionOverlay: document.getElementById('caption-overlay'),
+        btnPlayPause: document.getElementById('btn-play-pause'),
+        btnStep: document.getElementById('btn-step'),
+        btnReplay: document.getElementById('btn-replay'),
+        beatBadge: document.getElementById('beat-badge'),
+        timelineSlider: document.getElementById('timeline-slider'),
+        timeReadout: document.getElementById('time-readout'),
+        zoomReadout: document.getElementById('zoom-readout'),
+        btnZoomIn: document.getElementById('btn-zoom-in'),
+        btnZoomOut: document.getElementById('btn-zoom-out'),
+        btnZoomAuto: document.getElementById('btn-zoom-auto'),
+        projectDialog: document.getElementById('project-dialog'),
+        jsonEditor: document.getElementById('json-editor'),
+        dialogError: document.getElementById('dialog-error'),
+        jsonFileInput: document.getElementById('json-file-input'),
+        btnDownloadJson: document.getElementById('btn-download-json'),
+        btnApplyJson: document.getElementById('btn-apply-json'),
+        btnOpenJson: document.getElementById('btn-open-json'),
+        btnCloseDialog: document.getElementById('btn-close-dialog'),
+        btnCancelDialog: document.getElementById('btn-cancel-dialog')
+      };
+
+      const dynamicRefs = {
+        queueRows: [],
+        actBars: [],
+        checkBadges: [],
+        brainCounterText: null,
+        harnessFrame: null,
+        loopCards: [],
+        particles: [],
+        pathElements: {}
+      };
+
+      function svgEl(tag, attrs, parent) {
+        const el = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            if (v !== undefined && v !== null) {
+              el.setAttribute(k, String(v));
+            }
+          }
+        }
+        if (parent) parent.appendChild(el);
+        return el;
+      }
+
+      function svgText(text, attrs, parent) {
+        const el = svgEl('text', attrs, parent);
+        el.textContent = text;
+        return el;
+      }
+
+      function truncateText(str, max) {
+        if (!str) return '';
+        return str.length > max ? str.slice(0, max - 1) + '…' : str;
+      }
+
+      function formatClock(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const mm = String(Math.floor(s / 60)).padStart(2, '0');
+        const ss = String(s % 60).padStart(2, '0');
+        return mm + ':' + ss;
+      }
+
+      function syncSliderCSS() {
+        els.timelineSlider.style.setProperty('--attr-min', els.timelineSlider.min || '0');
+        els.timelineSlider.style.setProperty('--attr-max', els.timelineSlider.max || '1000');
+        els.timelineSlider.style.setProperty('--control-value', els.timelineSlider.value);
+      }
+
+      function computeTotalDuration() {
+        return state.data.beats.reduce((acc, b) => acc + (Number(b.durationSec) || 5), 0);
+      }
+
+      function getBeatAtTime(t) {
+        let acc = 0;
+        for (let i = 0; i < state.data.beats.length; i++) {
+          const beat = state.data.beats[i];
+          const dur = Number(beat.durationSec) || 5;
+          if (t < acc + dur || i === state.data.beats.length - 1) {
+            const local = Math.max(0, Math.min(dur, t - acc));
+            return { index: i, beat, localSec: local, durationSec: dur, progress: dur > 0 ? local / dur : 1 };
+          }
+          acc += dur;
+        }
+        return { index: 0, beat: state.data.beats[0], localSec: 0, durationSec: 5, progress: 0 };
+      }
+
+      function getBeatStartTime(index) {
+        let acc = 0;
+        for (let i = 0; i < index && i < state.data.beats.length; i++) {
+          acc += Number(state.data.beats[i].durationSec) || 5;
+        }
+        return acc;
+      }
+
+      function renderTopAndChapters() {
+        const d = state.data;
+        els.urlDisplay.textContent = d.urlPath || 'antigravity.world/factory';
+        els.pillTitle.textContent = d.pillTitle || 'Plataforma Antigravity · CEH';
+        els.projectSubtitle.textContent = d.projectName || '';
+
+        els.chaptersNav.replaceChildren();
+        (d.chapters || []).forEach((ch, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chapter-btn';
+          btn.dataset.chapterIndex = String(idx);
+          btn.dataset.active = idx === 0 ? 'true' : 'false';
+
+          const t = document.createElement('span');
+          t.className = 'chapter-title';
+          t.textContent = ch.title;
+
+          const s = document.createElement('span');
+          s.className = 'chapter-sub';
+          s.textContent = ch.subtitle;
+
+          btn.append(t, s);
+          btn.addEventListener('click', () => {
+            const targetBeatIdx = d.beats.findIndex((b) => b.chapterIndex === idx);
+            if (targetBeatIdx >= 0) {
+              state.manualCamera = null;
+              state.elapsedSec = getBeatStartTime(targetBeatIdx) + 0.05;
+              updateSimulationFrame();
+            }
+          });
+          els.chaptersNav.appendChild(btn);
+        });
+      }
+
+      function renderDiagram() {
+        const d = state.data;
+        els.layerDiagram.replaceChildren();
+        els.layerPaths.replaceChildren();
+        els.layerParticles.replaceChildren();
+        els.layerShift.replaceChildren();
+
+        dynamicRefs.queueRows = [];
+        dynamicRefs.actBars = [];
+        dynamicRefs.checkBadges = [];
+        dynamicRefs.loopCards = [];
+        dynamicRefs.particles = [];
+        dynamicRefs.pathElements = {};
+
+        // 1. FILA DE PROJETO (Esquerda: x=40..280, y=56..516)
+        svgText(d.queueTitle || 'FILA DE PROJETO', { x: 42, y: 42, class: 'svg-sec-title' }, els.layerDiagram);
+        svgEl('rect', {
+          x: 40, y: 56, width: 240, height: 458, rx: 14,
+          fill: '#ffffff', stroke: '#18181b', 'stroke-width': 2, filter: 'url(#hand-drawn)'
+        }, els.layerDiagram);
+
+        const queueItems = (d.queue || []).slice(0, 7);
+        queueItems.forEach((item, idx) => {
+          const rowY = 74 + idx * 60;
+          const rowG = svgEl('g', { class: 'queue-row' }, els.layerDiagram);
+          const box = svgEl('rect', {
+            x: 54, y: rowY, width: 212, height: 50, rx: 9,
+            fill: idx === 0 ? '#eff6ff' : '#faf8f5',
+            stroke: idx === 0 ? '#2563eb' : '#d4d4d8',
+            'stroke-width': idx === 0 ? 2 : 1.3,
+            filter: 'url(#hand-drawn)'
+          }, rowG);
+
+          const typePill = svgEl('rect', {
+            x: 64, y: rowY + 9, width: 68, height: 18, rx: 5,
+            fill: idx === 0 ? '#2563eb' : '#18181b'
+          }, rowG);
+
+          const typeTxt = svgText(String(item.type).toUpperCase() + ' ' + item.num, {
+            x: 98, y: rowY + 21.5, 'text-anchor': 'middle',
+            fill: '#ffffff', 'font-size': 10, 'font-weight': 800
+          }, rowG);
+
+          const labelTxt = svgText(truncateText(item.label, 25), {
+            x: 64, y: rowY + 41, fill: '#27272a', 'font-size': 11, 'font-weight': 600
+          }, rowG);
+
+          const statusDot = svgEl('circle', {
+            cx: 250, cy: rowY + 18, r: 4.5,
+            fill: idx === 0 ? '#2563eb' : '#a1a1aa'
+          }, rowG);
+
+          dynamicRefs.queueRows.push({ box, typePill, typeTxt, labelTxt, statusDot, baseItem: item });
+        });
+
+        // 2. CENTRO: HARNESS + 3 LOOPS EMPILHADOS (x=330..990, y=56..516)
+        svgText(d.harnessTitle || 'O HARNESS · CAMADAS DE CONTROLE', { x: 332, y: 42, class: 'svg-sec-title' }, els.layerDiagram);
+
+        dynamicRefs.harnessFrame = svgEl('rect', {
+          x: 330, y: 56, width: 660, height: 458, rx: 16,
+          fill: '#ffffff', stroke: '#18181b', 'stroke-width': 2.2, filter: 'url(#hand-drawn)'
+        }, els.layerDiagram);
+
+        // Pílulas numeradas no topo do Harness
+        const stepPills = d.loopSteps || ['1 INSPECT & PLAN', '2 IMPLEMENT', '3 TEST & AUDIT', '4 LEARN'];
+        stepPills.forEach((stepLabel, idx) => {
+          const px = 348 + idx * 158;
+          const isAct = idx === 1;
+          const isVerify = idx === 2;
+          const fill = isVerify ? '#eff6ff' : isAct ? '#fff7ed' : '#f4f4f5';
+          const stroke = isVerify ? '#2563eb' : isAct ? '#ea580c' : '#18181b';
+          svgEl('rect', {
+            x: px, y: 70, width: 148, height: 26, rx: 13,
+            fill, stroke, 'stroke-width': 1.5, filter: 'url(#hand-drawn)'
+          }, els.layerDiagram);
+          svgText(truncateText(stepLabel, 19), {
+            x: px + 74, y: 87, 'text-anchor': 'middle',
+            fill: isVerify ? '#1d4ed8' : isAct ? '#c2410c' : '#18181b',
+            'font-size': 10.5, 'font-weight': 800
+          }, els.layerDiagram);
+        });
+
+        // 4 Muros do Harness (faixa compacta acima dos 3 loops)
+        const walls = (d.harnessWalls || []).slice(0, 4);
+        walls.forEach((w, idx) => {
+          const col = idx % 2;
+          const row = Math.floor(idx / 2);
+          const wx = 348 + col * 316;
+          const wy = 106 + row * 34;
+          const isBlue = w.tone === 'blue';
+          svgEl('rect', {
+            x: wx, y: wy, width: 306, height: 28, rx: 7,
+            fill: isBlue ? '#eff6ff' : '#faf8f5',
+            stroke: isBlue ? '#2563eb' : '#d4d4d8',
+            'stroke-width': 1.3
+          }, els.layerDiagram);
+          svgText(w.tag + ':', {
+            x: wx + 9, y: wy + 18,
+            fill: isBlue ? '#1d4ed8' : '#18181b', 'font-size': 9.5, 'font-weight': 800
+          }, els.layerDiagram);
+          svgText(truncateText(w.text, 50), {
+            x: wx + 86, y: wy + 18,
+            fill: '#3f3f46', 'font-size': 9.2, 'font-weight': 600
+          }, els.layerDiagram);
+        });
+
+        // 3 Loops empilhados (/swarm)
+        const loops = (d.loops || []).slice(0, 3);
+        loops.forEach((loop, idx) => {
+          const ly = 182 + idx * 108;
+          const loopG = svgEl('g', { id: 'loop-card-' + idx }, els.layerDiagram);
+          const cardRect = svgEl('rect', {
+            x: 348, y: ly, width: 624, height: 96, rx: 12,
+            fill: '#faf8f5', stroke: '#18181b', 'stroke-width': 1.8, filter: 'url(#hand-drawn)'
+          }, loopG);
+          dynamicRefs.loopCards.push(cardRect);
+
+          // Cabeçalho do worker + Risk Dial
+          svgText(truncateText(loop.owner, 34), {
+            x: 364, y: ly + 20, fill: '#18181b', 'font-size': 12, 'font-weight': 800
+          }, loopG);
+
+          const riskColor = loop.risk === 'HIGH' ? '#dc2626' : loop.risk === 'LOW' ? '#16a34a' : '#2563eb';
+          const riskBg = loop.risk === 'HIGH' ? '#fef2f2' : loop.risk === 'LOW' ? '#f0fdf4' : '#eff6ff';
+          svgEl('rect', {
+            x: 866, y: ly + 7, width: 92, height: 19, rx: 9.5,
+            fill: riskBg, stroke: riskColor, 'stroke-width': 1.2
+          }, loopG);
+          svgText('RISCO ' + loop.risk, {
+            x: 912, y: ly + 20, 'text-anchor': 'middle',
+            fill: riskColor, 'font-size': 9.5, 'font-weight': 800
+          }, loopG);
+
+          // Linha 1: Context (○)
+          svgEl('circle', { cx: 372, cy: ly + 39, r: 4.5, fill: 'none', stroke: '#18181b', 'stroke-width': 1.8 }, loopG);
+          svgText(truncateText(loop.contextLabel, 44), {
+            x: 386, y: ly + 43, fill: '#3f3f46', 'font-size': 11, 'font-weight': 600
+          }, loopG);
+
+          // Linha 2: Act (▬ laranja)
+          svgEl('rect', { x: 367, y: ly + 53, width: 12, height: 8, rx: 2, fill: '#ea580c' }, loopG);
+          svgText(truncateText(loop.actLabel, 38), {
+            x: 386, y: ly + 61, fill: '#9a3412', 'font-size': 11, 'font-weight': 700
+          }, loopG);
+
+          // Barra de progresso ACT animada
+          svgEl('rect', { x: 645, y: ly + 52, width: 110, height: 9, rx: 4.5, fill: '#fed7aa' }, loopG);
+          const actFill = svgEl('rect', { x: 645, y: ly + 52, width: 55, height: 9, rx: 4.5, fill: '#ea580c' }, loopG);
+          dynamicRefs.actBars.push(actFill);
+
+          // Linha 3: Verify (✓ azul)
+          svgText('✓', { x: 367, y: ly + 81, fill: '#2563eb', 'font-size': 13, 'font-weight': 900 }, loopG);
+          svgText(truncateText(loop.verifyLabel, 38), {
+            x: 386, y: ly + 80, fill: '#1d4ed8', 'font-size': 11, 'font-weight': 700
+          }, loopG);
+
+          // Micro-checks à direita do loop (tests ✓, types ✗, etc.)
+          const checks = (loop.checks || []).slice(0, 4);
+          checks.forEach((ck, cIdx) => {
+            const cx = 772 + (cIdx % 2) * 94;
+            const cy = ly + 36 + Math.floor(cIdx / 2) * 26;
+            const ckRect = svgEl('rect', {
+              x: cx, y: cy, width: 88, height: 21, rx: 5,
+              fill: ck.pass ? '#f0fdf4' : '#fef2f2',
+              stroke: ck.pass ? '#16a34a' : '#dc2626',
+              'stroke-width': 1.2
+            }, loopG);
+            const ckText = svgText((ck.pass ? '✓ ' : '✗ ') + ck.label, {
+              x: cx + 44, y: cy + 14, 'text-anchor': 'middle',
+              fill: ck.pass ? '#15803d' : '#b91c1c', 'font-size': 9.5, 'font-weight': 800
+            }, loopG);
+            dynamicRefs.checkBadges.push({ rect: ckRect, text: ckText, check: ck, loopIdx: idx });
+          });
+        });
+
+        // 3. DIREITA: REVIEW GATE -> PRODUÇÃO (x=1040..1400, y=56..516)
+        const rg = d.reviewGate || {};
+        svgText(rg.title || 'REVIEW GATE → PRODUÇÃO', { x: 1042, y: 42, class: 'svg-sec-title' }, els.layerDiagram);
+        svgEl('rect', {
+          x: 1040, y: 56, width: 360, height: 458, rx: 14,
+          fill: '#ffffff', stroke: '#18181b', 'stroke-width': 2, filter: 'url(#hand-drawn)'
+        }, els.layerDiagram);
+
+        // Itens prontos chegando no gate
+        (rg.readyItems || []).slice(0, 3).forEach((it, idx) => {
+          const ry = 82 + idx * 40;
+          svgEl('rect', {
+            x: 1062, y: ry, width: 106, height: 28, rx: 7,
+            fill: '#eff6ff', stroke: '#2563eb', 'stroke-width': 1.4
+          }, els.layerDiagram);
+          svgText(String(it.type).toUpperCase() + ' ' + it.num, {
+            x: 1115, y: ry + 18, 'text-anchor': 'middle',
+            fill: '#1d4ed8', 'font-size': 11, 'font-weight': 800
+          }, els.layerDiagram);
+        });
+
+        // Losango Humano ("Nando decide")
+        const diamondCx = 1220;
+        const diamondCy = 278;
+        svgEl('polygon', {
+          points: `${diamondCx},${diamondCy - 62} ${diamondCx + 96},${diamondCy} ${diamondCx},${diamondCy + 62} ${diamondCx - 96},${diamondCy}`,
+          fill: '#fff7ed', stroke: '#18181b', 'stroke-width': 2.2, filter: 'url(#hand-drawn)'
+        }, els.layerDiagram);
+
+        // Ícone minimalista de pessoa dentro do losango
+        svgEl('circle', { cx: diamondCx, cy: diamondCy - 26, r: 9, fill: '#18181b' }, els.layerDiagram);
+        svgEl('path', {
+          d: `M${diamondCx - 15} ${diamondCy - 4} C${diamondCx - 15} ${diamondCy - 14}, ${diamondCx + 15} ${diamondCy - 14}, ${diamondCx + 15} ${diamondCy - 4}`,
+          fill: '#18181b'
+        }, els.layerDiagram);
+
+        svgText(rg.decisionTitle || 'Nando decide', {
+          x: diamondCx, y: diamondCy + 11, 'text-anchor': 'middle',
+          fill: '#18181b', 'font-size': 12, 'font-weight': 900
+        }, els.layerDiagram);
+        svgText(truncateText(rg.criteria || 'Risco HIGH · HML/PRD', 40), {
+          x: diamondCx, y: diamondCy + 25, 'text-anchor': 'middle',
+          fill: '#52525b', 'font-size': 8.2, 'font-weight': 700
+        }, els.layerDiagram);
+
+        // Caixa Produção / Release
+        svgEl('rect', {
+          x: 1100, y: 382, width: 240, height: 74, rx: 12,
+          fill: '#f0fdf4', stroke: '#16a34a', 'stroke-width': 2, filter: 'url(#hand-drawn)'
+        }, els.layerDiagram);
+        svgText(rg.productionTitle || 'PRODUÇÃO / RELEASE', {
+          x: 1220, y: 410, 'text-anchor': 'middle',
+          fill: '#15803d', 'font-size': 12.5, 'font-weight': 900
+        }, els.layerDiagram);
+        svgText(truncateText(rg.productionSub || '', 32), {
+          x: 1220, y: 429, 'text-anchor': 'middle',
+          fill: '#166534', 'font-size': 10.5, 'font-weight': 600
+        }, els.layerDiagram);
+
+        // Selo "HUMANO NO COMANDO"
+        svgEl('rect', {
+          x: 1126, y: 472, width: 188, height: 26, rx: 13,
+          fill: '#18181b'
+        }, els.layerDiagram);
+        svgText(rg.humanBadge || 'HUMANO NO COMANDO', {
+          x: 1220, y: 489, 'text-anchor': 'middle',
+          fill: '#ffffff', 'font-size': 10.5, 'font-weight': 800
+        }, els.layerDiagram);
+
+        // 4. RETORNO INFERIOR: DEV MEMORY & EXPERIENCE.md (y=556..668)
+        const br = d.brain || {};
+        svgEl('rect', {
+          x: 385, y: 556, width: 550, height: 102, rx: 14,
+          fill: '#ffffff', stroke: '#18181b', 'stroke-width': 2, filter: 'url(#hand-drawn)'
+        }, els.layerDiagram);
+
+        svgText(br.title || 'DEV MEMORY & EXPERIENCE.md', {
+          x: 410, y: 584, fill: '#18181b', 'font-size': 13.5, 'font-weight': 900
+        }, els.layerDiagram);
+        svgText(truncateText(br.subtitle || '', 54), {
+          x: 410, y: 604, fill: '#52525b', 'font-size': 11, 'font-weight': 600
+        }, els.layerDiagram);
+
+        // Contador ao vivo
+        svgEl('rect', {
+          x: 765, y: 572, width: 150, height: 42, rx: 10,
+          fill: '#eff6ff', stroke: '#2563eb', 'stroke-width': 1.8
+        }, els.layerDiagram);
+        dynamicRefs.brainCounterText = svgText(String(br.startCount || 142) + ' ' + (br.unit || 'lições'), {
+          x: 840, y: 598, 'text-anchor': 'middle',
+          fill: '#1d4ed8', 'font-size': 15, 'font-weight': 900
+        }, els.layerDiagram);
+
+        svgText(truncateText(br.returnNote || '', 66), {
+          x: 410, y: 628, fill: '#18181b', 'font-size': 10.5, 'font-weight': 700
+        }, els.layerDiagram);
+        svgText(truncateText(br.selfHealingNote || '', 66), {
+          x: 410, y: 645, fill: '#dc2626', 'font-size': 10.5, 'font-weight': 700
+        }, els.layerDiagram);
+
+        // 5. FAIXA DOS 4 REPOSITÓRIOS DO ECOSSISTEMA (y=684..774)
+        svgText('BASE DA PLATAFORMA · 4 REPOSITÓRIOS DESACOPLADOS', {
+          x: 42, y: 682, class: 'svg-sec-title'
+        }, els.layerDiagram);
+        (d.ecosystem || []).slice(0, 4).forEach((ec, idx) => {
+          const ex = 40 + idx * 344;
+          svgEl('rect', {
+            x: ex, y: 694, width: 328, height: 74, rx: 11,
+            fill: '#ffffff', stroke: '#18181b', 'stroke-width': 1.6, filter: 'url(#hand-drawn)'
+          }, els.layerDiagram);
+          svgText(ec.repo, {
+            x: ex + 14, y: 716, fill: '#18181b', 'font-size': 12, 'font-weight': 800
+          }, els.layerDiagram);
+          svgText(ec.role, {
+            x: ex + 14, y: 735, fill: '#2563eb', 'font-size': 11, 'font-weight': 800
+          }, els.layerDiagram);
+          svgText(truncateText(ec.detail, 42), {
+            x: ex + 14, y: 754, fill: '#52525b', 'font-size': 10.5, 'font-weight': 600
+          }, els.layerDiagram);
+        });
+
+        // SETAS & CAMINHOS ANIMADOS
+        const pQueueToLoops = svgEl('path', {
+          d: 'M 280 280 L 346 280',
+          fill: 'none', stroke: '#2563eb', 'stroke-width': 2.2,
+          'marker-end': 'url(#arrow-blue)', filter: 'url(#hand-drawn)'
+        }, els.layerPaths);
+
+        const pLoopsToGate = svgEl('path', {
+          d: 'M 974 278 L 1134 278',
+          fill: 'none', stroke: '#18181b', 'stroke-width': 2.2,
+          'marker-end': 'url(#arrow-ink)', filter: 'url(#hand-drawn)'
+        }, els.layerPaths);
+
+        const pGateToProd = svgEl('path', {
+          d: 'M 1220 338 L 1220 378',
+          fill: 'none', stroke: '#16a34a', 'stroke-width': 2.2,
+          'marker-end': 'url(#arrow-ink)'
+        }, els.layerPaths);
+
+        // Retorno tracejado por baixo (Review Gate / Self-Healing -> Brain -> Fila)
+        const pReturnLoop = svgEl('path', {
+          d: 'M 1318 278 L 1378 278 L 1378 608 L 938 608',
+          fill: 'none', stroke: '#dc2626', 'stroke-width': 2,
+          'stroke-dasharray': '7 5', 'marker-end': 'url(#arrow-red)', filter: 'url(#hand-drawn)'
+        }, els.layerPaths);
+        svgText(rg.rejectLabel || 'falha volta', {
+          x: 1370, y: 546, 'text-anchor': 'end', fill: '#dc2626', 'font-size': 10, 'font-weight': 800
+        }, els.layerPaths);
+
+        const pBrainToQueue = svgEl('path', {
+          d: 'M 384 608 L 160 608 L 160 520',
+          fill: 'none', stroke: '#18181b', 'stroke-width': 2.2,
+          'stroke-dasharray': '7 5', 'marker-end': 'url(#arrow-ink)', filter: 'url(#hand-drawn)'
+        }, els.layerPaths);
+
+        dynamicRefs.pathElements = {
+          q2l: pQueueToLoops,
+          l2g: pLoopsToGate,
+          g2p: pGateToProd,
+          ret: pReturnLoop,
+          b2q: pBrainToQueue
+        };
+
+        // Partículas correndo nas setas
+        const particleSpecs = [
+          { pathKey: 'q2l', color: '#2563eb', speed: 0.55, offset: 0.0 },
+          { pathKey: 'l2g', color: '#ea580c', speed: 0.48, offset: 0.25 },
+          { pathKey: 'g2p', color: '#16a34a', speed: 0.70, offset: 0.5 },
+          { pathKey: 'ret', color: '#dc2626', speed: 0.26, offset: 0.1 },
+          { pathKey: 'b2q', color: '#18181b', speed: 0.30, offset: 0.6 }
+        ];
+        particleSpecs.forEach((spec) => {
+          const dot = svgEl('circle', {
+            r: 5, fill: spec.color, stroke: '#ffffff', 'stroke-width': 1.5
+          }, els.layerParticles);
+          dynamicRefs.particles.push({ ...spec, dot });
+        });
+
+        // 6. SEÇÃO INFERIOR (y=830..1240): DEFINIÇÃO + A VIRADA
+        const sh = d.shift || {};
+        svgEl('line', {
+          x1: 40, y1: 810, x2: 1400, y2: 810,
+          stroke: '#d4d4d8', 'stroke-width': 1.5, 'stroke-dasharray': '8 6'
+        }, els.layerShift);
+
+        svgText(sh.tableTitle || 'ANATOMIA DA PLATAFORMA CEH', {
+          x: 42, y: 846, class: 'svg-sec-title'
+        }, els.layerShift);
+
+        (sh.columns || []).slice(0, 4).forEach((col, idx) => {
+          const cx = 40 + idx * 344;
+          svgEl('rect', {
+            x: cx, y: 860, width: 328, height: 126, rx: 12,
+            fill: '#ffffff', stroke: '#18181b', 'stroke-width': 1.8, filter: 'url(#hand-drawn)'
+          }, els.layerShift);
+          svgEl('rect', {
+            x: cx + 14, y: 874, width: 152, height: 22, rx: 6,
+            fill: idx === 1 ? '#fff7ed' : idx === 2 ? '#eff6ff' : '#18181b'
+          }, els.layerShift);
+          svgText(col.step, {
+            x: cx + 90, y: 889, 'text-anchor': 'middle',
+            fill: idx === 1 ? '#c2410c' : idx === 2 ? '#1d4ed8' : '#ffffff',
+            'font-size': 10.5, 'font-weight': 800
+          }, els.layerShift);
+          svgText(col.title, {
+            x: cx + 14, y: 918, fill: '#18181b', 'font-size': 13.5, 'font-weight': 800
+          }, els.layerShift);
+
+          // Quebrar texto curto em 2 linhas
+          const words = String(col.body || '').split(' ');
+          const mid = Math.ceil(words.length / 2);
+          svgText(words.slice(0, mid).join(' '), {
+            x: cx + 14, y: 942, fill: '#3f3f46', 'font-size': 11, 'font-weight': 500
+          }, els.layerShift);
+          svgText(words.slice(mid).join(' '), {
+            x: cx + 14, y: 960, fill: '#3f3f46', 'font-size': 11, 'font-weight': 500
+          }, els.layerShift);
+        });
+
+        svgText(sh.compareTitle || 'A VIRADA DE ENGENHARIA', {
+          x: 42, y: 1020, class: 'svg-sec-title'
+        }, els.layerShift);
+
+        // AI-ASSISTED
+        const assisted = sh.assisted || { label: 'AI-ASSISTED', points: [] };
+        svgEl('rect', {
+          x: 40, y: 1034, width: 660, height: 176, rx: 14,
+          fill: '#fef2f2', stroke: '#dc2626', 'stroke-width': 1.8, filter: 'url(#hand-drawn)'
+        }, els.layerShift);
+        svgText(assisted.label, {
+          x: 64, y: 1066, fill: '#b91c1c', 'font-size': 14, 'font-weight': 900
+        }, els.layerShift);
+        (assisted.points || []).slice(0, 3).forEach((pt, idx) => {
+          svgText('✗  ' + truncateText(pt, 62), {
+            x: 64, y: 1102 + idx * 32, fill: '#7f1d1d', 'font-size': 12.5, 'font-weight': 600
+          }, els.layerShift);
+        });
+
+        // AI-NATIVE COM HARNESS
+        const nat = sh.native || { label: 'AI-NATIVE COM HARNESS', points: [] };
+        svgEl('rect', {
+          x: 740, y: 1034, width: 660, height: 176, rx: 14,
+          fill: '#eff6ff', stroke: '#2563eb', 'stroke-width': 2.2, filter: 'url(#hand-drawn)'
+        }, els.layerShift);
+        svgText(nat.label, {
+          x: 764, y: 1066, fill: '#1d4ed8', 'font-size': 14, 'font-weight': 900
+        }, els.layerShift);
+        (nat.points || []).slice(0, 3).forEach((pt, idx) => {
+          svgText('✓  ' + truncateText(pt, 62), {
+            x: 764, y: 1102 + idx * 32, fill: '#1e3a8a', 'font-size': 12.5, 'font-weight': 700
+          }, els.layerShift);
+        });
+      }
+
+      function applyCamera(cam) {
+        const rect = els.stageWrap.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const baseFit = Math.min(rect.width / 1440, rect.height / 790);
+        const s = baseFit * (cam.scale || 1);
+        const tx = rect.width / 2 - cam.cx * s;
+        const ty = rect.height / 2 - cam.cy * s;
+        els.cameraPlane.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${s.toFixed(4)})`;
+      }
+
+      function updateCaptions(beat, progress) {
+        if (!state.captionsOn || !beat || !beat.caption) {
+          els.captionOverlay.hidden = true;
+          return;
+        }
+        els.captionOverlay.hidden = false;
+        const words = beat.caption.words || [];
+        const highlight = beat.caption.highlight || '';
+        const key = beat.id + ':' + words.join('|');
+
+        if (state.lastCaptionKey !== key) {
+          state.lastCaptionKey = key;
+          els.captionOverlay.replaceChildren();
+          words.forEach((w) => {
+            const span = document.createElement('span');
+            span.className = 'caption-word';
+            if (w === highlight) {
+              span.classList.add('is-highlight');
+            }
+            span.textContent = w;
+            els.captionOverlay.appendChild(span);
+          });
+        }
+
+        const visibleCount = prefersReducedMotion
+          ? words.length
+          : Math.max(1, Math.min(words.length, Math.ceil((progress + 0.14) * words.length * 1.15)));
+
+        const children = els.captionOverlay.children;
+        for (let i = 0; i < children.length; i++) {
+          children[i].classList.toggle('is-visible', i < visibleCount);
+        }
+      }
+
+      function updateDynamicElements(info) {
+        const d = state.data;
+        const t = state.elapsedSec;
+
+        // Ciclar fila de trabalho
+        const cycleShift = Math.floor(t / 4) % Math.max(1, (d.queue || []).length);
+        dynamicRefs.queueRows.forEach((row, idx) => {
+          const item = d.queue[(idx + cycleShift) % d.queue.length];
+          if (!item) return;
+          const isActive = idx === 0;
+          row.box.setAttribute('fill', isActive ? '#eff6ff' : '#faf8f5');
+          row.box.setAttribute('stroke', isActive ? '#2563eb' : '#d4d4d8');
+          row.box.setAttribute('stroke-width', isActive ? '2' : '1.3');
+          row.typePill.setAttribute('fill', isActive ? '#2563eb' : '#18181b');
+          row.typeTxt.textContent = String(item.type).toUpperCase() + ' ' + item.num;
+          row.labelTxt.textContent = truncateText(item.label, 25);
+          row.statusDot.setAttribute('fill', isActive ? '#2563eb' : '#a1a1aa');
+        });
+
+        // Animar barras ACT e recuperação de checks ✗ -> ✓
+        dynamicRefs.actBars.forEach((bar, idx) => {
+          const phase = prefersReducedMotion ? 0.85 : ((t * 0.45 + idx * 0.28) % 1);
+          bar.setAttribute('width', String((20 + phase * 90).toFixed(1)));
+        });
+
+        dynamicRefs.checkBadges.forEach((item) => {
+          if (!item.check.recovers) return;
+          const recovered = info.index >= 4 || (info.index === 2 && info.progress > 0.55);
+          item.rect.setAttribute('fill', recovered ? '#f0fdf4' : '#fef2f2');
+          item.rect.setAttribute('stroke', recovered ? '#16a34a' : '#dc2626');
+          item.text.setAttribute('fill', recovered ? '#15803d' : '#b91c1c');
+          item.text.textContent = (recovered ? '✓ ' : '✗ ') + item.check.label;
+        });
+
+        // Contador do Brain subindo ao vivo
+        if (dynamicRefs.brainCounterText) {
+          const base = Number((d.brain && d.brain.startCount) || 142);
+          const inc = Math.floor((t / Math.max(1, state.totalDurationSec)) * 9);
+          dynamicRefs.brainCounterText.textContent = String(base + inc) + ' ' + ((d.brain && d.brain.unit) || 'lições');
+        }
+
+        // Realce no Harness ou Loop focado
+        if (dynamicRefs.harnessFrame) {
+          const focusHarness = info.beat.focusNode === 'harness';
+          dynamicRefs.harnessFrame.setAttribute('stroke', focusHarness ? '#2563eb' : '#18181b');
+          dynamicRefs.harnessFrame.setAttribute('stroke-width', focusHarness ? '3.2' : '2.2');
+        }
+        dynamicRefs.loopCards.forEach((card, idx) => {
+          const isFocused = info.beat.focusNode === 'loop-' + (idx + 1);
+          card.setAttribute('stroke', isFocused ? '#ea580c' : '#18181b');
+          card.setAttribute('stroke-width', isFocused ? '2.8' : '1.8');
+        });
+
+        // Partículas nas setas
+        dynamicRefs.particles.forEach((p) => {
+          const path = dynamicRefs.pathElements[p.pathKey];
+          if (!path || typeof path.getTotalLength !== 'function') return;
+          const len = path.getTotalLength();
+          if (!len) return;
+          const frac = prefersReducedMotion ? 0.5 : ((t * p.speed + p.offset) % 1);
+          const pt = path.getPointAtLength(frac * len);
+          p.dot.setAttribute('cx', pt.x.toFixed(1));
+          p.dot.setAttribute('cy', pt.y.toFixed(1));
+        });
+
+        // Cursor vetorial
+        if (info.beat.cursor) {
+          els.simCursor.setAttribute('transform', `translate(${info.beat.cursor.x}, ${info.beat.cursor.y})`);
+        }
+      }
+
+      function updateSimulationFrame() {
+        const info = getBeatAtTime(state.elapsedSec);
+        state.currentBeatIndex = info.index;
+
+        // Atualizar capítulos ativos
+        const chButtons = els.chaptersNav.querySelectorAll('.chapter-btn');
+        chButtons.forEach((btn, idx) => {
+          btn.dataset.active = idx === info.beat.chapterIndex ? 'true' : 'false';
+        });
+
+        // Atualizar timeline & badges
+        const sliderVal = Math.round((state.elapsedSec / Math.max(0.01, state.totalDurationSec)) * 1000);
+        els.timelineSlider.value = String(Math.min(1000, Math.max(0, sliderVal)));
+        els.timelineSlider.setAttribute('aria-valuetext', `Beat ${info.index + 1} de ${state.data.beats.length}: ${info.beat.title}`);
+        syncSliderCSS();
+
+        els.beatBadge.textContent = `${info.index + 1} / ${state.data.beats.length} · ${info.beat.title}`;
+        els.timeReadout.textContent = `${formatClock(state.elapsedSec)} / ${formatClock(state.totalDurationSec)}`;
+
+        // Câmera (automática ou manual)
+        if (state.manualCamera) {
+          applyCamera(state.manualCamera);
+          els.zoomReadout.textContent = `${Math.round(state.manualCamera.scale * 100)}%`;
+        } else {
+          applyCamera(info.beat.camera);
+          els.zoomReadout.textContent = 'Auto';
+        }
+
+        updateDynamicElements(info);
+        updateCaptions(info.beat, info.progress);
+      }
+
+      function tick(now) {
+        if (state.lastFrameTime === null) {
+          state.lastFrameTime = now;
+        }
+        const dt = Math.min(0.1, (now - state.lastFrameTime) / 1000);
+        state.lastFrameTime = now;
+
+        if (state.playing && !state.dragging) {
+          state.elapsedSec += dt;
+          if (state.elapsedSec >= state.totalDurationSec) {
+            state.elapsedSec = 0;
+          }
+          updateSimulationFrame();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function loadProjectData(newData) {
+        state.data = structuredClone(newData);
+        state.totalDurationSec = computeTotalDuration();
+        state.elapsedSec = 0;
+        state.manualCamera = null;
+        state.lastCaptionKey = '';
+        renderTopAndChapters();
+        renderDiagram();
+        updateSimulationFrame();
+      }
+
+      // Controles principais
+      els.btnPlayPause.addEventListener('click', () => {
+        state.playing = !state.playing;
+        els.btnPlayPause.textContent = state.playing ? 'Pausar' : 'Reproduzir';
+      });
+
+      els.btnStep.addEventListener('click', () => {
+        state.manualCamera = null;
+        const nextIdx = (state.currentBeatIndex + 1) % state.data.beats.length;
+        state.elapsedSec = getBeatStartTime(nextIdx) + 0.05;
+        updateSimulationFrame();
+      });
+
+      els.btnReplay.addEventListener('click', () => {
+        state.manualCamera = null;
+        state.elapsedSec = 0;
+        state.playing = true;
+        els.btnPlayPause.textContent = 'Pausar';
+        updateSimulationFrame();
+      });
+
+      els.timelineSlider.addEventListener('input', () => {
+        state.manualCamera = null;
+        const frac = Number(els.timelineSlider.value) / 1000;
+        state.elapsedSec = frac * state.totalDurationSec;
+        updateSimulationFrame();
+      });
+
+      els.btnCaptions.addEventListener('click', () => {
+        state.captionsOn = !state.captionsOn;
+        els.btnCaptions.dataset.active = state.captionsOn ? 'true' : 'false';
+        els.btnCaptions.textContent = state.captionsOn ? 'Legendas: ON' : 'Legendas: OFF';
+        updateSimulationFrame();
+      });
+
+      els.presetSelect.addEventListener('change', () => {
+        const preset = PRESETS[els.presetSelect.value];
+        if (preset) {
+          loadProjectData(preset);
+        }
+      });
+
+      // Zoom & Pan manual no palco
+      function ensureManualCamera() {
+        if (!state.manualCamera) {
+          const info = getBeatAtTime(state.elapsedSec);
+          state.manualCamera = { ...info.beat.camera };
+        }
+      }
+
+      els.btnZoomIn.addEventListener('click', () => {
+        ensureManualCamera();
+        state.manualCamera.scale = Math.min(2.6, state.manualCamera.scale * 1.18);
+        updateSimulationFrame();
+      });
+
+      els.btnZoomOut.addEventListener('click', () => {
+        ensureManualCamera();
+        state.manualCamera.scale = Math.max(0.55, state.manualCamera.scale / 1.18);
+        updateSimulationFrame();
+      });
+
+      els.btnZoomAuto.addEventListener('click', () => {
+        state.manualCamera = null;
+        updateSimulationFrame();
+      });
+
+      els.stageWrap.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.stage-hud')) return;
+        ensureManualCamera();
+        state.dragging = true;
+        els.stageWrap.classList.add('is-dragging');
+        state.dragStart = {
+          x: e.clientX,
+          y: e.clientY,
+          cx: state.manualCamera.cx,
+          cy: state.manualCamera.cy
+        };
+        els.stageWrap.setPointerCapture(e.pointerId);
+      });
+
+      els.stageWrap.addEventListener('pointermove', (e) => {
+        if (!state.dragging || !state.manualCamera) return;
+        const rect = els.stageWrap.getBoundingClientRect();
+        const baseFit = Math.min(rect.width / 1440, rect.height / 790);
+        const effScale = baseFit * state.manualCamera.scale;
+        state.manualCamera.cx = state.dragStart.cx - (e.clientX - state.dragStart.x) / effScale;
+        state.manualCamera.cy = state.dragStart.cy - (e.clientY - state.dragStart.y) / effScale;
+        updateSimulationFrame();
+      });
+
+      function endDrag() {
+        if (!state.dragging) return;
+        state.dragging = false;
+        els.stageWrap.classList.remove('is-dragging');
+      }
+
+      els.stageWrap.addEventListener('pointerup', endDrag);
+      els.stageWrap.addEventListener('pointercancel', endDrag);
+
+      // Modal <dialog> JSON + fallback para Invoker Commands e closedby="any"
+      function openProjectDialog() {
+        els.dialogError.textContent = '';
+        els.jsonEditor.value = JSON.stringify(state.data, null, 2);
+        if (!els.projectDialog.open) {
+          els.projectDialog.showModal();
+        }
+      }
+
+      if (!('commandForElement' in HTMLButtonElement.prototype)) {
+        els.btnOpenJson.addEventListener('click', openProjectDialog);
+        els.btnCloseDialog.addEventListener('click', () => els.projectDialog.close());
+        els.btnCancelDialog.addEventListener('click', () => els.projectDialog.close());
+      } else {
+        els.btnOpenJson.addEventListener('click', () => {
+          els.dialogError.textContent = '';
+          els.jsonEditor.value = JSON.stringify(state.data, null, 2);
+        });
+      }
+
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e, dialog) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        els.projectDialog.addEventListener('pointerdown', (e) => {
+          pressedOutside = outside(e, els.projectDialog);
+        });
+        els.projectDialog.addEventListener('pointerup', (e) => {
+          if (pressedOutside && outside(e, els.projectDialog)) {
+            els.projectDialog.close();
+          }
+        });
+      }
+
+      els.jsonFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          els.jsonEditor.value = text;
+          els.dialogError.textContent = '';
+        } catch (err) {
+          els.dialogError.textContent = 'Não foi possível ler o arquivo selecionado.';
+        }
+      });
+
+      els.btnDownloadJson.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = (state.data.id || 'projeto-ceh') + '.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      els.btnApplyJson.addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(els.jsonEditor.value);
+          if (!parsed || !Array.isArray(parsed.beats) || parsed.beats.length === 0 || !Array.isArray(parsed.loops)) {
+            els.dialogError.textContent = 'JSON inválido: são obrigatórios os arrays "beats" e "loops".';
+            return;
+          }
+          loadProjectData(parsed);
+          els.projectDialog.close();
+        } catch (err) {
+          els.dialogError.textContent = 'Erro de sintaxe JSON: ' + err.message;
+        }
+      });
+
+      // Atalhos de teclado
+      document.addEventListener('keydown', (e) => {
+        if (els.projectDialog.open) return;
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          els.btnPlayPause.click();
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          els.btnStep.click();
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          state.manualCamera = null;
+          const prevIdx = (state.currentBeatIndex - 1 + state.data.beats.length) % state.data.beats.length;
+          state.elapsedSec = getBeatStartTime(prevIdx) + 0.05;
+          updateSimulationFrame();
+        } else if (e.key === 'r' || e.key === 'R') {
+          els.btnReplay.click();
+        } else if (e.key === 'c' || e.key === 'C') {
+          els.btnCaptions.click();
+        }
+      });
+
+      // ResizeObserver para manter enquadramento preciso
+      const ro = new ResizeObserver(() => {
+        els.stageWrap.classList.add('instant-cam');
+        updateSimulationFrame();
+        requestAnimationFrame(() => els.stageWrap.classList.remove('instant-cam'));
+      });
+      ro.observe(els.stageWrap);
+
+      // Inicialização
+      if (prefersReducedMotion) {
+        els.btnPlayPause.textContent = 'Reproduzir';
+      }
+      loadProjectData(PRESETS['projeto-maior-ceh']);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1131 @@
+#!/usr/bin/env python3
+"""Radar Check (Read-Only) — Auditoria deterministica de novidades Google-First,
+saude do ecossistema e telemetria local, com relatorios HTML premium datados.
+
+Garantia: NUNCA modifica o Core, Enhancements, Benchmark, rules/, hooks.json
+ou EXPERIENCE.md. Escreve apenas relatorios em reports/radar/ e, quando
+explicitamente solicitado (--save-baseline), o ponteiro .ceh/radar-baseline.json.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import html
+import json
+import math
+import os
+import re
+import subprocess
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+CHANGELOG_URL = "https://antigravity.google/docs/changelog.md"
+LLMS_TXT_URL = "https://antigravity.google/llms.txt"
+USER_AGENT = "AntigravityWorld-RadarCheck/1.0 (+read-only)"
+
+HARNESS_KEYWORDS = (
+    "hook",
+    "hooks.json",
+    "plugin",
+    "skill",
+    "rule",
+    "always_on",
+    "mcp",
+    "sandbox",
+    "permission",
+    "opentelemetry",
+    "telemetry",
+    "swarm",
+    "worktree",
+    "subagent",
+    "sdk",
+    "browser",
+    "fork",
+    "gemini api",
+    "cli",
+)
+
+SURFACE_RE = re.compile(r"^##\s+(.+?)\s*$")
+VERSION_RE = re.compile(r"^###\s+\[([^\]]+)\]\(([^)\s]+)")
+DATE_RE = re.compile(
+    r"^(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}$"
+)
+MD_URL_RE = re.compile(r"\]\((https?://[^)\s]+)\)")
+LLMS_URL_RE = re.compile(r"https?://[^\s)\]>\"']+")
+EXP_HEADING_RE = re.compile(r"^###\s+`([^`]+)`\s+[—–-]\s+(.+)$")
+EXP_TRIGGER_RE = re.compile(r"^\-\s+\*\*Gatilho de revis[aã]o:\*\*\s*(.+)$", re.IGNORECASE)
+
+
+def utc_now() -> datetime.datetime:
+    return datetime.datetime.now(datetime.timezone.utc)
+
+
+def fetch_text(url: str, timeout: float = 10.0) -> tuple[int, str, str]:
+    """Retorna (status_code, final_url, body_text)."""
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            status = getattr(resp, "status", 200)
+            final_url = resp.geturl()
+            data = resp.read().decode("utf-8", errors="replace")
+            return int(status), str(final_url), data
+    except urllib.error.HTTPError as exc:
+        return int(exc.code), str(exc.geturl() or url), ""
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return 0, url, ""
+
+
+def check_url_status(url: str, timeout: float = 6.0) -> dict[str, Any]:
+    """Verifica status HTTP final e redirecionamento (HEAD com fallback GET)."""
+    for method in ("HEAD", "GET"):
+        req = urllib.request.Request(url, method=method, headers={"User-Agent": USER_AGENT})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                code = int(getattr(resp, "status", 200))
+                final_url = str(resp.geturl())
+                return {
+                    "url": url,
+                    "status": code,
+                    "ok": 200 <= code < 400,
+                    "redirected": final_url.rstrip("/") != url.rstrip("/"),
+                    "final_url": final_url,
+                }
+        except urllib.error.HTTPError as exc:
+            if method == "HEAD" and exc.code in (403, 405):
+                continue
+            code = int(exc.code)
+            final_url = str(exc.geturl() or url)
+            return {
+                "url": url,
+                "status": code,
+                "ok": False,
+                "redirected": final_url.rstrip("/") != url.rstrip("/"),
+                "final_url": final_url,
+            }
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            return {
+                "url": url,
+                "status": 0,
+                "ok": False,
+                "redirected": False,
+                "final_url": url,
+                "error": str(exc),
+            }
+    return {"url": url, "status": 0, "ok": False, "redirected": False, "final_url": url}
+
+
+def parse_changelog(markdown_text: str, max_releases_per_surface: int = 2) -> dict[str, Any]:
+    """Parseia changelog.md por superficie e filtra bullets relevantes ao Harness2."""
+    surfaces: dict[str, list[dict[str, Any]]] = {}
+    current_surface: str | None = None
+    current_release: dict[str, Any] | None = None
+
+    for raw_line in markdown_text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+
+        surf_m = SURFACE_RE.match(line)
+        if surf_m:
+            current_surface = surf_m.group(1).strip()
+            surfaces.setdefault(current_surface, [])
+            current_release = None
+            continue
+
+        if current_surface is None:
+            continue
+
+        ver_m = VERSION_RE.match(line)
+        if ver_m:
+            if len(surfaces[current_surface]) >= max_releases_per_surface:
+                current_release = None
+                continue
+            current_release = {
+                "version": ver_m.group(1).strip(),
+                "release_path": ver_m.group(2).strip(),
+                "date": "UNKNOWN",
+                "headline": "",
+                "total_bullets": 0,
+                "relevant_bullets": [],
+            }
+            surfaces[current_surface].append(current_release)
+            continue
+
+        if current_release is None:
+            continue
+
+        if current_release["date"] == "UNKNOWN" and DATE_RE.match(line):
+            current_release["date"] = line
+            continue
+
+        if line.startswith("### ") and not current_release["headline"]:
+            current_release["headline"] = line[4:].strip()
+            continue
+
+        if line.startswith("* ") or line.startswith("- ") or line.startswith("*   "):
+            bullet = re.sub(r"^[\*\-]\s+", "", line).strip()
+            current_release["total_bullets"] += 1
+            low = bullet.lower()
+            matched_kw = [kw for kw in HARNESS_KEYWORDS if kw in low]
+            if matched_kw:
+                current_release["relevant_bullets"].append(
+                    {"text": bullet, "keywords": sorted(set(matched_kw))}
+                )
+
+    filtered_text_bytes = sum(
+        len(b["text"].encode("utf-8"))
+        for rels in surfaces.values()
+        for rel in rels
+        for b in rel["relevant_bullets"]
+    )
+    raw_bytes = len(markdown_text.encode("utf-8"))
+    compression_pct = (
+        round((1.0 - (filtered_text_bytes / raw_bytes)) * 100.0, 2) if raw_bytes > 0 else 0.0
+    )
+
+    return {
+        "raw_bytes": raw_bytes,
+        "filtered_bytes": filtered_text_bytes,
+        "compression_pct": compression_pct,
+        "surfaces": surfaces,
+    }
+
+
+def extract_llms_urls(llms_text: str) -> list[str]:
+    urls = sorted(set(LLMS_URL_RE.findall(llms_text)))
+    return urls
+
+
+def extract_research_urls(research_md_path: Path) -> list[str]:
+    if not research_md_path.is_file():
+        return []
+    text = research_md_path.read_text(encoding="utf-8", errors="replace")
+    seen: list[str] = []
+    for u in MD_URL_RE.findall(text):
+        clean = u.rstrip(".,;")
+        if clean not in seen:
+            seen.append(clean)
+    return seen
+
+
+def run_drift_check(repo_root: Path) -> dict[str, Any]:
+    script = repo_root / "scripts" / "drift-check.sh"
+    if not script.is_file():
+        return {"available": False, "status": "NOT_FOUND", "checks": {}}
+    try:
+        res = subprocess.run(
+            [str(script), "--json"],
+            shell=False,
+            capture_output=True,
+            text=True,
+            timeout=15.0,
+            cwd=str(repo_root),
+        )
+        data = json.loads(res.stdout)
+        data["available"] = True
+        data["exit_code"] = res.returncode
+        return data
+    except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
+        return {"available": False, "status": "ERROR", "error": str(exc), "checks": {}}
+
+
+def aggregate_telemetry(enhancements_dir: Path, days: int = 7) -> dict[str, Any]:
+    runs_dir = enhancements_dir / "telemetry" / "runs"
+    if not runs_dir.is_dir():
+        return {
+            "available": False,
+            "days": days,
+            "files_count": 0,
+            "total": 0,
+            "allow": 0,
+            "deny": 0,
+            "overwrite": 0,
+            "avg_latency_ms": 0.0,
+            "p95_latency_ms": 0.0,
+            "stages": {},
+            "top_rules": [],
+        }
+
+    cutoff = utc_now() - datetime.timedelta(days=days)
+    files = sorted(runs_dir.glob("*.jsonl"))
+    recent_files = [
+        p
+        for p in files
+        if datetime.datetime.fromtimestamp(p.stat().st_mtime, tz=datetime.timezone.utc) >= cutoff
+    ]
+    if not recent_files and files:
+        recent_files = files[-3:]
+
+    total = 0
+    allow = 0
+    deny = 0
+    overwrite = 0
+    latencies: list[float] = []
+    stages: dict[str, int] = {}
+    rules: dict[str, int] = {}
+
+    for fpath in recent_files:
+        try:
+            lines = fpath.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                ev = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if not isinstance(ev, dict):
+                continue
+            total += 1
+            dec = str(ev.get("decision") or "").lower()
+            if dec == "allow":
+                allow += 1
+            elif dec == "deny":
+                deny += 1
+            elif "overwrite" in dec:
+                overwrite += 1
+
+            lat = ev.get("latency_ms")
+            if isinstance(lat, (int, float)):
+                latencies.append(float(lat))
+
+            st = str(ev.get("stage") or "unknown")
+            stages[st] = stages.get(st, 0) + 1
+
+            rule = ev.get("rule")
+            if rule:
+                rk = str(rule)
+                rules[rk] = rules.get(rk, 0) + 1
+
+    avg_lat = round(sum(latencies) / len(latencies), 2) if latencies else 0.0
+    p95_lat = 0.0
+    if latencies:
+        s_lat = sorted(latencies)
+        idx = min(len(s_lat) - 1, max(0, math.ceil(0.95 * len(s_lat)) - 1))
+        p95_lat = round(s_lat[idx], 2)
+
+    top_rules = sorted(rules.items(), key=lambda kv: kv[1], reverse=True)[:8]
+    return {
+        "available": True,
+        "days": days,
+        "files_count": len(recent_files),
+        "total": total,
+        "allow": allow,
+        "deny": deny,
+        "overwrite": overwrite,
+        "avg_latency_ms": avg_lat,
+        "p95_latency_ms": p95_lat,
+        "stages": dict(sorted(stages.items(), key=lambda kv: kv[1], reverse=True)),
+        "top_rules": [{"rule": k, "count": v} for k, v in top_rules],
+    }
+
+
+def parse_experience_triggers(enhancements_dir: Path) -> list[dict[str, str]]:
+    exp_path = enhancements_dir / "EXPERIENCE.md"
+    if not exp_path.is_file():
+        return []
+    entries: list[dict[str, str]] = []
+    current: dict[str, str] | None = None
+    try:
+        lines = exp_path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+
+    for raw in lines:
+        line = raw.strip()
+        hm = EXP_HEADING_RE.match(line)
+        if hm:
+            current = {"id": hm.group(1).strip(), "title": hm.group(2).strip(), "trigger": "Nao especificado"}
+            entries.append(current)
+            continue
+        if current is not None:
+            tm = EXP_TRIGGER_RE.match(line)
+            if tm:
+                current["trigger"] = tm.group(1).strip()
+    return entries
+
+
+def load_baseline(baseline_path: Path) -> dict[str, Any]:
+    if not baseline_path.is_file():
+        return {}
+    try:
+        data = json.loads(baseline_path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def save_baseline(baseline_path: Path, report: dict[str, Any]) -> None:
+    baseline_path.parent.mkdir(parents=True, exist_ok=True)
+    latest_versions: dict[str, str] = {}
+    for surf, rels in report.get("changelog", {}).get("surfaces", {}).items():
+        if rels:
+            latest_versions[surf] = rels[0]["version"]
+    payload = {
+        "saved_at": report["timestamp_utc"],
+        "latest_versions": latest_versions,
+        "llms_urls": report.get("llms", {}).get("urls", []),
+    }
+    tmp = baseline_path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(tmp, baseline_path)
+
+
+def build_findings(
+    changelog: dict[str, Any],
+    surface_deltas: dict[str, str],
+    llms_diff: dict[str, Any],
+    link_checks: list[dict[str, Any]],
+    drift: dict[str, Any],
+    telemetry: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """Motor deterministico de beneficios, evidencias e recomendacoes (espaco fechado)."""
+    findings: list[dict[str, Any]] = []
+    fid = 1
+
+    def add_finding(
+        severity: str,
+        category: str,
+        title: str,
+        evidence_detail: str,
+        evidence_url: str,
+        expected_benefit: str,
+        cost_and_risk: str,
+        recommended_action: str,
+        next_step: str,
+    ) -> None:
+        nonlocal fid
+        findings.append(
+            {
+                "id": f"RADAR-{fid:02d}",
+                "severity": severity,
+                "category": category,
+                "title": title,
+                "evidence_status": "OBSERVED",
+                "evidence_detail": evidence_detail,
+                "evidence_url": evidence_url,
+                "expected_benefit": expected_benefit,
+                "cost_and_risk": cost_and_risk,
+                "recommended_action": recommended_action,
+                "next_step": next_step,
+            }
+        )
+        fid += 1
+
+    # 1. Drift & Orcamento always_on
+    if drift.get("available") and drift.get("status") != "PASS":
+        add_finding(
+            severity="ALTA",
+            category="SAUDE_LOCAL_DRIFT",
+            title="Drift detectado no ecossistema local (drift-check.sh != PASS)",
+            evidence_detail=f"scripts/drift-check.sh --json retornou status={drift.get('status')}",
+            evidence_url="./scripts/drift-check.sh",
+            expected_benefit="Restaurar invariante 6/6 antes de qualquer nova mudanca no harness.",
+            cost_and_risk="Custo 0 B always_on; risco alto se ignorado (regressao silenciosa).",
+            recommended_action="CORRIGIR_DRIFT",
+            next_step="Executar ./scripts/drift-check.sh e corrigir checks com status FAIL.",
+        )
+
+    budget = drift.get("checks", {}).get("always_on_budget", {})
+    if budget:
+        total_b = int(budget.get("total_bytes") or 0)
+        limit_b = int(budget.get("limit_bytes") or 22000)
+        if limit_b > 0 and (total_b / limit_b) >= 0.95:
+            margin = limit_b - total_b
+            add_finding(
+                severity="MEDIA",
+                category="SAUDE_LOCAL_DRIFT",
+                title=f"Orcamento always_on no limite ({total_b}/{limit_b} B — folga de {margin} B)",
+                evidence_detail=f"core={budget.get('core_bytes')} B + enhancements={budget.get('enhancements_bytes')} B = {total_b} B",
+                evidence_url="./scripts/drift-check.sh",
+                expected_benefit="Evitar bloqueio de novas regras essenciais mantendo compactacao preventiva.",
+                cost_and_risk="Qualquer nova regra always_on > 90 B exige compactacao equivalente antes.",
+                recommended_action="AVALIAR_APOSENTADORIA",
+                next_step="Revisar rules/*.md em busca de redundancias ou regras ja cobertas nativamente pelo modelo.",
+            )
+
+    # 2. Analise deterministica das releases mais recentes do changelog
+    app_rels = changelog.get("surfaces", {}).get("Antigravity App", [])
+    if app_rels:
+        latest_app = app_rels[0]
+        all_text = " ".join(b["text"].lower() for b in latest_app.get("relevant_bullets", []))
+        if "hooks.json" in all_text or "agent plugins 1.1.0" in all_text:
+            add_finding(
+                severity="ALTA",
+                category="PARIDADE_SUPERFICIE",
+                title=f"Antigravity App {latest_app['version']} habilita Agent Plugins 1.1.0 + hooks.json portaveis",
+                evidence_detail=f"Antigravity App {latest_app['version']} ({latest_app['date']}): suporte a hooks.json e MCP 1.1.0 no Desktop App; PARITY-MATRIX hoje marca APP Desktop 2.0 como UNKNOWN.",
+                evidence_url=CHANGELOG_URL,
+                expected_benefit="Fechar a maior lacuna de paridade do ecossistema (APP Desktop 2.0: UNKNOWN -> OBSERVED) e reduzir divergencia com bootstrap imperativo.",
+                cost_and_risk="0 B em always_on; requer validacao isolada via probe parity antes de alterar Empacotamento.",
+                recommended_action="ATUALIZAR_PARIDADE",
+                next_step="Testar plugin CEH no Antigravity Desktop App e atualizar PARITY-MATRIX.md + ADR-003.",
+            )
+
+        if "opentelemetry" in all_text:
+            add_finding(
+                severity="MEDIA",
+                category="OPORTUNIDADE_ANTI_OVER_SCAFFOLDING",
+                title=f"Exportacao nativa de OpenTelemetry em {latest_app['version']} (tokens, latencia e erros)",
+                evidence_detail=f"Antigravity App {latest_app['version']} ({latest_app['date']}) adiciona exportacao nativa de traces/logs OTel para uso de tokens, latencia e erros.",
+                evidence_url=CHANGELOG_URL,
+                expected_benefit="Potencial simplificacao/aposentadoria parcial de scripts customizados de telemetria em enhancements (anti-over-scaffolding).",
+                cost_and_risk="Exige verificar se OTel cobre tambem CLI agy e se o formato substitui telemetry/runs/*.jsonl sem perda de granularidade por Elo.",
+                recommended_action="AVALIAR_APOSENTADORIA",
+                next_step="Abrir proposta opcional em enhancements/proposals/TEMPLATE.md apenas se quiser migrar telemetria.",
+            )
+
+        if "permission" in all_text and "sandbox" in all_text:
+            add_finding(
+                severity="MEDIA",
+                category="SEGURANCA_GUARDRAILS",
+                title=f"Consolidacao de presets de permissao e sandbox em {latest_app['version']}",
+                evidence_detail=f"Antigravity App {latest_app['version']} ({latest_app['date']}) consolidou presets Default/Request Review com execucao no terminal sandbox.",
+                evidence_url=CHANGELOG_URL,
+                expected_benefit="Confirmar que Safety Gate (Elo 1) e Scoped Guard (Elo 2) nao geram duplo prompt desnecessario ou conflito com o sandbox nativo.",
+                cost_and_risk="0 B em always_on; risco medio de atrito UX se nao aferido.",
+                recommended_action="ABRIR_PROPOSTA_PROPOSE",
+                next_step="Rodar bateria micro-behavioral de seguranca em benchmark-antigravity (uv run probe compare).",
+            )
+
+    # Novas releases detectadas contra baseline em qualquer superficie
+    new_surfaces = [s for s, st in surface_deltas.items() if st == "NOVA_RELEASE"]
+    if new_surfaces:
+        add_finding(
+            severity="MEDIA",
+            category="PARIDADE_SUPERFICIE",
+            title=f"Novas versoes detectadas desde o baseline: {', '.join(new_surfaces)}",
+            evidence_detail="Comparacao de versoes de topo contra .ceh/radar-baseline.json",
+            evidence_url=CHANGELOG_URL,
+            expected_benefit="Manter o harness sincronizado com releases oficiais antes que surja drift.",
+            cost_and_risk="Baixo (somente leitura ate voce decidir abrir proposta).",
+            recommended_action="MONITORAR",
+            next_step="Revisar bullets filtrados abaixo e atualizar baseline com --save-baseline apos triagem.",
+        )
+
+    # 3. Link Rot em RESEARCH-SOURCES.md
+    broken_links = [lk for lk in link_checks if not lk.get("ok")]
+    if broken_links:
+        urls_str = ", ".join(f"{b['url']} ({b['status']})" for b in broken_links[:4])
+        add_finding(
+            severity="ALTA",
+            category="LINK_ROT",
+            title=f"{len(broken_links)} link(s) oficial(is) com falha HTTP em RESEARCH-SOURCES.md",
+            evidence_detail=urls_str,
+            evidence_url="./RESEARCH-SOURCES.md",
+            expected_benefit="Evitar agentes consultando URLs quebradas ou desatualizadas.",
+            cost_and_risk="0 B em always_on; correcao cirurgica de documentacao.",
+            recommended_action="CORRIGIR_DRIFT",
+            next_step="Atualizar URLs afetadas em RESEARCH-SOURCES.md e RESEARCH-SOURCES_EN.md.",
+        )
+
+    # 4. Diff em llms.txt
+    added_llms = llms_diff.get("added", [])
+    if added_llms:
+        add_finding(
+            severity="BAIXA",
+            category="PARIDADE_SUPERFICIE",
+            title=f"{len(added_llms)} nova(s) pagina(s) oficial(is) em antigravity.google/llms.txt",
+            evidence_detail=", ".join(added_llms[:5]),
+            evidence_url=LLMS_TXT_URL,
+            expected_benefit="Descobrir novas especificacoes oficiais (hooks, plugins, SDK ou MCP) assim que publicadas.",
+            cost_and_risk="0 B em always_on.",
+            recommended_action="MONITORAR",
+            next_step="Inspecionar novas URLs e incluir em RESEARCH-SOURCES.md apenas se impactarem o Harness².",
+        )
+
+    # 5. Telemetria local 7d
+    if telemetry.get("available") and telemetry.get("total", 0) > 0:
+        total_ev = telemetry["total"]
+        deny_rate = (telemetry["deny"] / total_ev) * 100.0
+        if deny_rate >= 10.0 or telemetry["p95_latency_ms"] >= 250.0:
+            add_finding(
+                severity="MEDIA",
+                category="OBSERVABILIDADE_TELEMETRIA",
+                title=f"Sinal na telemetria 7d: deny={deny_rate:.1f}% · p95={telemetry['p95_latency_ms']} ms",
+                evidence_detail=f"{total_ev} eventos em {telemetry['files_count']} arquivo(s); allow={telemetry['allow']}, deny={telemetry['deny']}, overwrite={telemetry['overwrite']}",
+                evidence_url="../antigravity-harness-enhancements/telemetry/runs/",
+                expected_benefit="Identificar gargalo de latencia ou falsos bloqueios em hooks_dispatcher.py.",
+                cost_and_risk="Validacao obrigatoria em A/B (uv run probe compare) antes de ajustar hooks.",
+                recommended_action="ABRIR_PROPOSTA_PROPOSE",
+                next_step="Analisar top regras na secao de telemetria e abrir hipotese se houver falso positivo.",
+            )
+
+    if not findings:
+        add_finding(
+            severity="BAIXA",
+            category="SAUDE_LOCAL_DRIFT",
+            title="Nenhum desvio critico ou acao urgente detectada",
+            evidence_detail="Drift 6/6, links saudaveis e sem anomalias criticas na telemetria local.",
+            evidence_url="./scripts/drift-check.sh",
+            expected_benefit="Economia de engenharia: nao mexer no que esta provado e estavel (Ponytail Mode).",
+            cost_and_risk="Zero custo.",
+            recommended_action="MONITORAR",
+            next_step="Nenhuma alteracao necessaria no harness neste ciclo.",
+        )
+
+    return findings
+
+
+def esc(val: Any) -> str:
+    return html.escape(str(val if val is not None else ""), quote=True)
+
+
+def render_html_report(report: dict[str, Any]) -> str:
+    findings = report["findings"]
+    high_cnt = sum(1 for f in findings if f["severity"] == "ALTA")
+    med_cnt = sum(1 for f in findings if f["severity"] == "MEDIA")
+    global_status = "ACAO RECOMENDADA" if high_cnt > 0 else "ATENCAO" if med_cnt > 0 else "SAUDAVEL"
+    status_tone = "red" if high_cnt > 0 else "amber" if med_cnt > 0 else "green"
+
+    drift = report["drift"]
+    budget = drift.get("checks", {}).get("always_on_budget", {})
+    total_b = int(budget.get("total_bytes") or 0)
+    limit_b = int(budget.get("limit_bytes") or 22000)
+    budget_pct = min(100.0, round((total_b / limit_b) * 100.0, 1)) if limit_b > 0 else 0.0
+
+    tel = report["telemetry"]
+    links = report["link_checks"]
+    ok_links = sum(1 for lk in links if lk.get("ok"))
+    cl = report["changelog"]
+
+    finding_cards_html: list[str] = []
+    for f in findings:
+        sev_cls = "sev-high" if f["severity"] == "ALTA" else "sev-med" if f["severity"] == "MEDIA" else "sev-low"
+        url = f["evidence_url"]
+        url_html = (
+            f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(url)}</a>'
+            if url.startswith("http")
+            else f'<code>{esc(url)}</code>'
+        )
+        finding_cards_html.append(
+            f"""
+            <article class="finding-card {sev_cls}">
+              <div class="finding-head">
+                <div class="finding-meta">
+                  <span class="badge {sev_cls}">{esc(f['severity'])}</span>
+                  <span class="badge badge-neutral">{esc(f['id'])} · {esc(f['category'])}</span>
+                  <span class="badge badge-obs">{esc(f['evidence_status'])}</span>
+                </div>
+                <span class="action-pill">{esc(f['recommended_action'])}</span>
+              </div>
+              <h3>{esc(f['title'])}</h3>
+              <dl class="finding-grid">
+                <div><dt>Evidencia Observada</dt><dd>{esc(f['evidence_detail'])}<br>{url_html}</dd></div>
+                <div><dt>Beneficio Esperado</dt><dd>{esc(f['expected_benefit'])}</dd></div>
+                <div><dt>Custo &amp; Risco no Harness</dt><dd>{esc(f['cost_and_risk'])}</dd></div>
+                <div><dt>Proximo Passo (Propose → Probe → Compose)</dt><dd>{esc(f['next_step'])}</dd></div>
+              </dl>
+            </article>
+            """
+        )
+
+    surface_cards_html: list[str] = []
+    for surf, rels in cl.get("surfaces", {}).items():
+        delta_tag = report["surface_deltas"].get(surf, "PRIMEIRA_EXECUCAO")
+        if not rels:
+            surface_cards_html.append(
+                f'<div class="surface-card"><h4>{esc(surf)}</h4><p class="muted">Sem releases parseadas.</p></div>'
+            )
+            continue
+        latest = rels[0]
+        bullets_html = "".join(
+            f'<li><span class="kw-row">{"".join(f"<code>{esc(k)}</code>" for k in b["keywords"][:4])}</span> {esc(b["text"])}</li>'
+            for b in latest.get("relevant_bullets", [])[:6]
+        )
+        if not bullets_html:
+            bullets_html = '<li class="muted">Nenhum bullet com palavras-chave do Harness² nesta release.</li>'
+        surface_cards_html.append(
+            f"""
+            <div class="surface-card">
+              <div class="surface-head">
+                <h4>{esc(surf)}</h4>
+                <span class="badge badge-neutral">{esc(latest['version'])} · {esc(delta_tag)}</span>
+              </div>
+              <div class="surface-sub">{esc(latest['date'])} — {esc(latest['headline'] or 'Release oficial')}</div>
+              <div class="surface-count">Filtrados para Harness²: <strong>{len(latest['relevant_bullets'])}</strong> de {latest['total_bullets']} itens</div>
+              <ul class="bullet-list">{bullets_html}</ul>
+            </div>
+            """
+        )
+
+    stage_rows = "".join(
+        f"<tr><td><code>{esc(k)}</code></td><td class='num'>{v}</td></tr>"
+        for k, v in tel.get("stages", {}).items()
+    ) or "<tr><td colspan='2' class='muted'>Sem dados de telemetria no periodo.</td></tr>"
+
+    link_rows = "".join(
+        f"""<tr>
+          <td><a href="{esc(lk['url'])}" target="_blank" rel="noopener noreferrer">{esc(lk['url'])}</a></td>
+          <td class="num"><span class="badge {'sev-low' if lk['ok'] else 'sev-high'}">{esc(lk['status'])}</span></td>
+          <td>{'Redireciona → ' + esc(lk['final_url']) if lk.get('redirected') else 'Direto'}</td>
+        </tr>"""
+        for lk in links
+    ) or "<tr><td colspan='3' class='muted'>Modo offline — checagem HTTP pulada.</td></tr>"
+
+    exp_rows = "".join(
+        f"<tr><td style='white-space:nowrap'><code>{esc(e['id'])}</code></td><td>{esc(e['title'])}</td><td>{esc(e['trigger'])}</td></tr>"
+        for e in report.get("experience_triggers", [])
+    ) or "<tr><td colspan='3' class='muted'>EXPERIENCE.md nao encontrado.</td></tr>"
+
+    return f"""<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Radar Check CEH — {esc(report['date_label'])}</title>
+  <style>
+    :root {{
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-alt: #faf8f5;
+      --ink: #18181b;
+      --ink-muted: #52525b;
+      --border: #dcd7ce;
+      --border-strong: #18181b;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }}
+    *, *::before, *::after {{ box-sizing: border-box; }}
+    body {{
+      margin: 0;
+      padding: 24px 18px 48px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }}
+    .container {{ max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }}
+    .hero {{
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 22px 26px;
+      box-shadow: 0 10px 30px rgba(24, 24, 27, 0.06);
+    }}
+    .hero-top {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }}
+    .pill-readonly {{
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 13px; border-radius: 999px; background: var(--ink); color: #fff;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 800; letter-spacing: 0.04em;
+    }}
+    .status-pill {{
+      padding: 5px 12px; border-radius: 999px; font-family: var(--font-mono); font-size: 11.5px; font-weight: 800;
+      border: 1.5px solid currentColor;
+    }}
+    .status-green {{ color: var(--green); background: var(--green-soft); }}
+    .status-amber {{ color: var(--amber); background: var(--amber-soft); }}
+    .status-red {{ color: var(--red); background: var(--red-soft); }}
+    h1 {{ margin: 4px 0 6px; font-size: 24px; font-weight: 900; letter-spacing: -0.02em; }}
+    .subtitle {{ margin: 0; color: var(--ink-muted); font-size: 13.5px; }}
+    .kpi-grid {{
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px; margin-top: 18px;
+    }}
+    .kpi {{
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px;
+    }}
+    .kpi-label {{ font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }}
+    .kpi-val {{ font-family: var(--font-mono); font-size: 20px; font-weight: 900; margin-top: 4px; font-variant-numeric: tabular-nums; }}
+    .kpi-sub {{ font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }}
+    .section {{
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 20px 22px;
+    }}
+    .section-head {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }}
+    .section-head h2 {{ margin: 0; font-size: 16px; font-weight: 900; letter-spacing: -0.01em; }}
+    .section-head span {{ font-size: 12px; color: var(--ink-muted); font-family: var(--font-mono); }}
+    .findings-list {{ display: flex; flex-direction: column; gap: 14px; }}
+    .finding-card {{
+      border: 1.5px solid var(--border); border-left-width: 5px; border-radius: 12px;
+      padding: 14px 16px; background: var(--surface-alt);
+    }}
+    .finding-card.sev-high {{ border-left-color: var(--red); }}
+    .finding-card.sev-med {{ border-left-color: var(--amber); }}
+    .finding-card.sev-low {{ border-left-color: var(--green); }}
+    .finding-head {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }}
+    .finding-meta {{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }}
+    .badge {{
+      display: inline-block; padding: 2px 8px; border-radius: 6px;
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 800;
+    }}
+    .badge.sev-high {{ background: var(--red-soft); color: var(--red); border: 1px solid #fecaca; }}
+    .badge.sev-med {{ background: var(--amber-soft); color: var(--amber); border: 1px solid #fde68a; }}
+    .badge.sev-low {{ background: var(--green-soft); color: var(--green); border: 1px solid #bbf7d0; }}
+    .badge-neutral {{ background: #f4f4f5; color: var(--ink); border: 1px solid var(--border); }}
+    .badge-obs {{ background: var(--blue-soft); color: var(--blue); border: 1px solid #bfdbfe; }}
+    .action-pill {{
+      font-family: var(--font-mono); font-size: 11px; font-weight: 800;
+      padding: 3px 9px; border-radius: 6px; background: var(--ink); color: #fff;
+    }}
+    .finding-card h3 {{ margin: 0 0 10px; font-size: 15px; font-weight: 800; }}
+    .finding-grid {{
+      margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px;
+    }}
+    .finding-grid > div {{ background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; }}
+    .finding-grid dt {{ font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 4px; }}
+    .finding-grid dd {{ margin: 0; font-size: 12.5px; word-break: break-word; }}
+    .surfaces-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }}
+    .surface-card {{ border: 1px solid var(--border); border-radius: 11px; padding: 14px; background: var(--surface-alt); }}
+    .surface-head {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }}
+    .surface-head h4 {{ margin: 0; font-size: 14px; font-weight: 900; }}
+    .surface-sub {{ font-size: 12px; font-weight: 600; color: var(--ink-muted); margin-bottom: 6px; }}
+    .surface-count {{ font-size: 11.5px; color: var(--blue); margin-bottom: 8px; }}
+    .bullet-list {{ margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }}
+    .kw-row {{ display: inline-flex; gap: 4px; margin-right: 4px; }}
+    code {{ font-family: var(--font-mono); font-size: 11px; background: #edeae4; padding: 1px 5px; border-radius: 4px; }}
+    .two-col {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }}
+    .progress-track {{ height: 12px; background: #e4e4e7; border-radius: 999px; overflow: hidden; margin: 8px 0 6px; }}
+    .progress-fill {{ height: 100%; background: {'#dc2626' if budget_pct >= 95 else '#2563eb'}; width: {budget_pct}%; }}
+    table {{ width: 100%; border-collapse: collapse; font-size: 12px; }}
+    th, td {{ text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--border); vertical-align: top; }}
+    th {{ font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }}
+    td.num {{ font-family: var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }}
+    a {{ color: var(--blue); text-decoration: none; }}
+    a:hover {{ text-decoration: underline; }}
+    .muted {{ color: var(--ink-muted); }}
+    .footer-box {{
+      background: #18181b; color: #f4f4f5; border-radius: 12px; padding: 16px 20px;
+      font-family: var(--font-mono); font-size: 12px; display: flex; flex-direction: column; gap: 6px;
+    }}
+    .footer-box code {{ background: #27272a; color: #93c5fd; }}
+    @media print {{
+      body {{ background: #fff; padding: 0; }}
+      .hero, .section {{ box-shadow: none; break-inside: avoid; }}
+    }}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="pill-readonly">READ-ONLY · ZERO ALTERACOES NO HARNESS</span>
+        <span class="status-pill status-{status_tone}">STATUS: {global_status}</span>
+      </div>
+      <h1>Relatorio Radar Google-First &amp; Saude do Harness CEH</h1>
+      <p class="subtitle">
+        Execucao: <strong>{esc(report['timestamp_utc'])}</strong> · Modo: <strong>{'OFFLINE' if report['offline'] else 'ONLINE (Fontes Oficiais)'}</strong> ·
+        Compressao de changelog: <strong>{cl['raw_bytes']:,} B → {cl['filtered_bytes']:,} B ({cl['compression_pct']}% reduzido)</strong> ·
+        <a href="./index.html">Ver historico de relatorios</a>
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Achados p/ Decisao</div>
+          <div class="kpi-val">{len(findings)}</div>
+          <div class="kpi-sub">{high_cnt} alta · {med_cnt} media</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Drift Check Local</div>
+          <div class="kpi-val">{esc(drift.get('status', 'N/A'))}</div>
+          <div class="kpi-sub">6 invariantes do ecossistema</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Orcamento always_on</div>
+          <div class="kpi-val">{total_b / 1000:.1f} / {limit_b / 1000:.0f} KB</div>
+          <div class="kpi-sub">{budget_pct}% usado · folga {max(0, limit_b - total_b)} B</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Telemetria ({tel['days']}d)</div>
+          <div class="kpi-val">{tel['total']}</div>
+          <div class="kpi-sub">p95 {tel['p95_latency_ms']} ms · {tel['deny']} deny</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Links Oficiais</div>
+          <div class="kpi-val">{ok_links}/{len(links)}</div>
+          <div class="kpi-sub">RESEARCH-SOURCES.md</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Superficies Upstream</div>
+          <div class="kpi-val">{len(cl.get('surfaces', {}))}</div>
+          <div class="kpi-sub">App · CLI · Ext · SDK · IDE</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>1. Matriz de Beneficios, Evidencias &amp; Decisao Humana</h2>
+        <span>Pipeline: Propose → Probe → Compose → Memory</span>
+      </div>
+      <div class="findings-list">
+        {''.join(finding_cards_html)}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>2. Delta Upstream por Superficie (antigravity.google/docs/changelog.md)</h2>
+        <span>{cl['raw_bytes']:,} B brutos → {cl['filtered_bytes']:,} B relevantes</span>
+      </div>
+      <div class="surfaces-grid">
+        {''.join(surface_cards_html)}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>3. Orcamento always_on &amp; Telemetria Local ({tel['days']} dias)</h2>
+        <span>hooks_dispatcher.py · telemetry/runs/*.jsonl</span>
+      </div>
+      <div class="two-col">
+        <div>
+          <h3>Consumo always_on (Teto 22.000 B)</h3>
+          <div class="progress-track"><div class="progress-fill"></div></div>
+          <p class="subtitle">
+            Core: <code>{budget.get('core_bytes', 0)} B</code> + Enhancements: <code>{budget.get('enhancements_bytes', 0)} B</code> =
+            <strong>{total_b} B</strong> ({budget_pct}% do teto).
+          </p>
+          <p class="subtitle" style="margin-top:8px;">
+            Resumo Telemetria: <code>allow={tel['allow']}</code> · <code>deny={tel['deny']}</code> ·
+            <code>overwrite={tel['overwrite']}</code> · media <code>{tel['avg_latency_ms']} ms</code> · p95 <code>{tel['p95_latency_ms']} ms</code>.
+          </p>
+        </div>
+        <div>
+          <h3>Eventos por Estagio (Elo 1–3)</h3>
+          <table>
+            <thead><tr><th>Estagio</th><th style="text-align:right">Eventos</th></tr></thead>
+            <tbody>{stage_rows}</tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>4. Integridade de Links Oficiais &amp; Gatilhos EXPERIENCE.md</h2>
+        <span>RESEARCH-SOURCES.md + anti-over-scaffolding</span>
+      </div>
+      <div class="two-col">
+        <div>
+          <h3>Status HTTP das Fontes Oficiais</h3>
+          <table>
+            <thead><tr><th>URL</th><th style="text-align:right">HTTP</th><th>Rota</th></tr></thead>
+            <tbody>{link_rows}</tbody>
+          </table>
+        </div>
+        <div>
+          <h3>Gatilhos de Revisao em EXPERIENCE.md</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Otimizacao</th><th>Gatilho de Revisao</th></tr></thead>
+            <tbody>{exp_rows}</tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-box">
+      <div><strong>Contrato Read-Only:</strong> este relatorio nao alterou nenhum arquivo do Core, Enhancements ou Benchmark.</div>
+      <div>Para congelar este ponto como baseline para os proximos deltas: <code>./scripts/radar-check.py --save-baseline</code></div>
+      <div>Se aprovar algum item acima: abra proposta em <code>enhancements/proposals/TEMPLATE.md</code> e prove ganho com <code>uv run probe compare</code>.</div>
+    </footer>
+  </div>
+</body>
+</html>
+"""
+
+
+def update_reports_index(reports_dir: Path) -> Path:
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    files = sorted(
+        [p for p in reports_dir.glob("*-radar-report.html") if p.is_file()],
+        key=lambda p: p.name,
+        reverse=True,
+    )
+    rows = "".join(
+        f"""<tr>
+          <td><a href="./{esc(p.name)}"><strong>{esc(p.name)}</strong></a></td>
+          <td>{esc(p.name[:10])} {esc(p.name[11:13])}:{esc(p.name[13:15])}:{esc(p.name[15:17])} UTC</td>
+          <td style="text-align:right;font-family:monospace">{p.stat().st_size // 1024} KB</td>
+        </tr>"""
+        for p in files
+    ) or "<tr><td colspan='3'>Nenhum relatorio gerado ainda.</td></tr>"
+
+    index_html = f"""<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historico de Relatorios — Radar Check CEH</title>
+  <style>
+    body {{ margin: 0; padding: 28px 18px; background: #f6f4ef; color: #18181b; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }}
+    .wrap {{ max-width: 920px; margin: 0 auto; background: #fff; border: 1.5px solid #18181b; border-radius: 14px; padding: 22px 26px; }}
+    h1 {{ margin: 0 0 6px; font-size: 22px; }}
+    p {{ margin: 0 0 18px; color: #52525b; font-size: 13.5px; }}
+    table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
+    th, td {{ text-align: left; padding: 9px 10px; border-bottom: 1px solid #e4e4e7; }}
+    th {{ font-size: 11px; text-transform: uppercase; color: #52525b; }}
+    a {{ color: #2563eb; text-decoration: none; }}
+    a:hover {{ text-decoration: underline; }}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Historico de Relatorios — Radar Check CEH</h1>
+    <p>Relatorios visuais datados por execucao (camada manual 100% read-only sobre o harness).</p>
+    <table>
+      <thead><tr><th>Relatorio</th><th>Data/Hora</th><th style="text-align:right">Tamanho</th></tr></thead>
+      <tbody>{rows}</tbody>
+    </table>
+  </div>
+</body>
+</html>
+"""
+    idx_path = reports_dir / "index.html"
+    idx_path.write_text(index_html, encoding="utf-8")
+    return idx_path
+
+
+def render_markdown_summary(report: dict[str, Any], html_path: Path | None) -> str:
+    lines = [
+        f"# Radar Check CEH — {report['timestamp_utc']} (Read-Only)",
+        "",
+        f"- **Drift Check:** `{report['drift'].get('status', 'N/A')}`",
+        f"- **Orcamento always_on:** `{report['drift'].get('checks', {}).get('always_on_budget', {}).get('total_bytes', 0)} / 22000 B`",
+        f"- **Changelog comprimido:** `{report['changelog']['raw_bytes']} B -> {report['changelog']['filtered_bytes']} B ({report['changelog']['compression_pct']}%)`",
+        f"- **Telemetria ({report['telemetry']['days']}d):** `{report['telemetry']['total']} eventos · p95 {report['telemetry']['p95_latency_ms']} ms · {report['telemetry']['deny']} deny`",
+    ]
+    if html_path:
+        lines.append(f"- **Relatorio Visual HTML:** `{html_path}`")
+    lines.extend(["", "## Achados & Decisao Humana", ""])
+    for f in report["findings"]:
+        lines.append(
+            f"- **[{f['severity']}] {f['id']} ({f['recommended_action']}):** {f['title']} — *Beneficio:* {f['expected_benefit']}"
+        )
+    return "\n".join(lines)
+
+
+def collect_radar_report(
+    repo_root: Path,
+    projects_dir: Path,
+    offline: bool = False,
+    max_releases: int = 2,
+    days: int = 7,
+) -> dict[str, Any]:
+    now = utc_now()
+    enhancements_dir = projects_dir / "antigravity-harness-enhancements"
+    baseline_path = repo_root / ".ceh" / "radar-baseline.json"
+    baseline = load_baseline(baseline_path)
+
+    changelog_data: dict[str, Any] = {
+        "raw_bytes": 0,
+        "filtered_bytes": 0,
+        "compression_pct": 0.0,
+        "surfaces": {},
+    }
+    llms_urls: list[str] = []
+    link_checks: list[dict[str, Any]] = []
+
+    if not offline:
+        st_cl, _, cl_text = fetch_text(CHANGELOG_URL, timeout=12.0)
+        if st_cl == 200 and cl_text:
+            changelog_data = parse_changelog(cl_text, max_releases_per_surface=max_releases)
+
+        st_llms, _, llms_text = fetch_text(LLMS_TXT_URL, timeout=10.0)
+        if st_llms == 200 and llms_text:
+            llms_urls = extract_llms_urls(llms_text)
+
+        for u in extract_research_urls(repo_root / "RESEARCH-SOURCES.md"):
+            link_checks.append(check_url_status(u, timeout=6.0))
+
+    prev_versions = baseline.get("latest_versions", {}) if isinstance(baseline, dict) else {}
+    surface_deltas: dict[str, str] = {}
+    for surf, rels in changelog_data.get("surfaces", {}).items():
+        if not rels:
+            surface_deltas[surf] = "SEM_DADOS"
+        elif surf not in prev_versions:
+            surface_deltas[surf] = "PRIMEIRA_EXECUCAO"
+        elif rels[0]["version"] != prev_versions[surf]:
+            surface_deltas[surf] = "NOVA_RELEASE"
+        else:
+            surface_deltas[surf] = "SEM_MUDANCA"
+
+    prev_llms = set(baseline.get("llms_urls", [])) if isinstance(baseline, dict) else set()
+    curr_llms = set(llms_urls)
+    llms_diff = {
+        "total": len(llms_urls),
+        "added": sorted(curr_llms - prev_llms) if prev_llms else [],
+        "removed": sorted(prev_llms - curr_llms) if prev_llms else [],
+    }
+
+    drift = run_drift_check(repo_root)
+    telemetry = aggregate_telemetry(enhancements_dir, days=days)
+    experience_triggers = parse_experience_triggers(enhancements_dir)
+    findings = build_findings(changelog_data, surface_deltas, llms_diff, link_checks, drift, telemetry)
+
+    return {
+        "timestamp_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "date_label": now.strftime("%Y-%m-%d_%H%M%S"),
+        "offline": offline,
+        "changelog": changelog_data,
+        "surface_deltas": surface_deltas,
+        "llms": {"urls": llms_urls, "diff": llms_diff},
+        "link_checks": link_checks,
+        "drift": drift,
+        "telemetry": telemetry,
+        "experience_triggers": experience_triggers,
+        "findings": findings,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    repo_root = Path(__file__).resolve().parent.parent
+    default_projects = Path(os.environ.get("ANTIGRAVITY_PROJECTS_DIR", str(Path.home() / "projects")))
+
+    parser = argparse.ArgumentParser(
+        description="Radar Check Read-Only — Relatorio de beneficios e evidencias para o Harness CEH"
+    )
+    parser.add_argument("--projects-dir", default=str(default_projects))
+    parser.add_argument("--reports-dir", default=str(repo_root / "reports" / "radar"))
+    parser.add_argument("--releases", type=int, default=2, help="Releases recentes por superficie")
+    parser.add_argument("--days", type=int, default=7, help="Janela de dias da telemetria local")
+    parser.add_argument("--offline", action="store_true", help="Nao faz chamadas HTTP externas")
+    parser.add_argument("--no-html", action="store_true", help="Nao gera arquivo HTML em reports/radar/")
+    parser.add_argument("--json", action="store_true", help="Imprime o relatorio completo em JSON")
+    parser.add_argument("--save-baseline", action="store_true", help="Salva .ceh/radar-baseline.json")
+    args = parser.parse_args(argv)
+
+    report = collect_radar_report(
+        repo_root=repo_root,
+        projects_dir=Path(args.projects_dir).resolve(),
+        offline=args.offline,
+        max_releases=max(1, args.releases),
+        days=max(1, args.days),
+    )
+
+    html_path: Path | None = None
+    if not args.no_html:
+        reports_dir = Path(args.reports_dir).resolve()
+        reports_dir.mkdir(parents=True, exist_ok=True)
+        html_path = reports_dir / f"{report['date_label']}-radar-report.html"
+        html_path.write_text(render_html_report(report), encoding="utf-8")
+        update_reports_index(reports_dir)
+
+    if args.save_baseline:
+        save_baseline(repo_root / ".ceh" / "radar-baseline.json", report)
+
+    if args.json:
+        out = dict(report)
+        if html_path:
+            out["html_report_path"] = str(html_path)
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+    else:
+        print(render_markdown_summary(report, html_path))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

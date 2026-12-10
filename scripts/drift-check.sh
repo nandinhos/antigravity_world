@@ -116,6 +116,18 @@ CHECK3_STATUS="PASS"
 CORE_BYTES=0
 ENH_BYTES=0
 
+is_always_on_rule() {
+  local file="$1"
+  local first_line
+  first_line="$(head -n 1 "$file" | tr -d '\r')"
+  if [[ "$first_line" != "---" ]]; then
+    return 0
+  fi
+  local trig
+  trig="$(awk 'NR==1{next} /^---[[:space:]]*$/{exit} /^[[:space:]]*trigger[[:space:]]*:/{sub(/^[[:space:]]*trigger[[:space:]]*:[[:space:]]*/, ""); gsub(/["'\''[:space:]]/, ""); print; exit}' "$file")"
+  [[ -z "$trig" || "$trig" == "always_on" ]]
+}
+
 sum_md_bytes() {
   local dir="$1"
   local total=0
@@ -123,7 +135,7 @@ sum_md_bytes() {
     local f
     shopt -s nullglob
     for f in "$dir"/*.md; do
-      if [[ -f "$f" ]]; then
+      if [[ -f "$f" ]] && is_always_on_rule "$f"; then
         local sz
         sz="$(wc -c < "$f" | tr -d '[:space:]')"
         total=$(( total + sz ))

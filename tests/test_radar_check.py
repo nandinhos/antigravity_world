@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Testes unitarios para scripts/radar-check.py."""
+
+from __future__ import annotations
+
+import importlib.util
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT_PATH = Path(__file__).resolve().parent.parent / "scripts" / "radar-check.py"
+SPEC = importlib.util.spec_from_file_location("radar_check", SCRIPT_PATH)
+assert SPEC is not None and SPEC.loader is not None
+radar_check = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(radar_check)
+
+
+SAMPLE_CHANGELOG = """# Changelog
+
+## Antigravity App
+
+### [v2.39.0](/releases?tab=hub&version=2.39.0 "View release 2.39.0")
+
+Latest
+
+December 8, 2026
+
+### Plugins 1.1.0, OpenTelemetry and consolidated permissions
+
+*   Enabled Agent Plugins 1.1.0 support in the desktop app, including portable hooks.json hooks.
+*   Added support for exporting OpenTelemetry traces and logs to your own collector.
+*   Consolidated permission presets running inside the terminal sandbox.
+*   Updated sidebar colors for dark mode.
+
+## Antigravity CLI
+
+### [v1.12.0](/releases?tab=hub&version=1.12.0 "View release 1.12.0")
+
+December 7, 2026
+
+### Faster CLI startup
+
+*   Added MCP server validation command in CLI.
+*   Fixed typo in help banner.
+"""
+
+
+class RadarCheckTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp_dir = Path(tempfile.mkdtemp()).resolve()
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.tmp_dir, ignore_errors=True)
+
+    def test_parse_changelog_filters_harness_bullets_and_surfaces(self) -> None:
+        parsed = radar_check.parse_changelog(SAMPLE_CHANGELOG, max_releases_per_surface=2)
+        self.assertIn("Antigravity App", parsed["surfaces"])
+        self.assertIn("Antigravity CLI", parsed["surfaces"])
+
+        app_rel = parsed["surfaces"]["Antigravity App"][0]
+        self.assertEqual(app_rel["version"], "v2.39.0")
+        self.assertEqual(app_rel["date"], "December 8, 2026")
+        self.assertEqual(app_rel["total_bullets"], 4)
+        self.assertEqual(len(app_rel["relevant_bullets"]), 3)
+
+        cli_rel = parsed["surfaces"]["Antigravity CLI"][0]
+        self.assertEqual(cli_rel["version"], "v1.12.0")
+        self.assertEqual(len(cli_rel["relevant_bullets"]), 1)
+
+    def test_aggregate_telemetry_calculates_p95_and_tolerates_corrupt_lines(self) -> None:
+        enh = self.tmp_dir / "enh"
+        runs = enh / "telemetry" / "runs"
+        runs.mkdir(parents=True)
+        (runs / "2026-12-10-test.jsonl").write_text(
+            "\n".join(
+                [
+                    '{"ts":"2026-12-10T01:00:00Z","decision":"allow","latency_ms":10,"stage":"elo3_1","rule":null}',
+                    "NOT_VALID_JSON",
+                    '{"ts":"2026-12-10T01:01:00Z","decision":"deny","latency_ms":300,"stage":"elo1","rule":"rm_rf"}',
+                    '{"ts":"2026-12-10T01:02:00Z","decision":"allow","latency_ms":20,"stage":"elo3_1","rule":null}',
+                ]
+            ),
+            encoding="utf-8",
+        )
+        tel = radar_check.aggregate_telemetry(enh, days=7)
+        self.assertTrue(tel["available"])
+        self.assertEqual(tel["total"], 3)
+        self.assertEqual(tel["deny"], 1)
+        self.assertEqual(tel["p95_latency_ms"], 300.0)
+        self.assertEqual(tel["top_rules"][0]["rule"], "rm_rf")
+
+    def test_build_findings_and_html_xss_escaping(self) -> None:
+        parsed = radar_check.parse_changelog(SAMPLE_CHANGELOG, max_releases_per_surface=1)
+        parsed["surfaces"]["Antigravity App"][0]["headline"] = "<script>alert(1)</script>"
+        drift = {
+            "available": True,
+            "status": "PASS",
+            "checks": {
+                "always_on_budget": {
+                    "core_bytes": 19612,
+                    "enhancements_bytes": 2298,
+                    "total_bytes": 21910,
+                    "limit_bytes": 22000,
+                }
+            },
+        }
+        links = [{"url": "https://example.invalid/404", "status": 404, "ok": False, "redirected": False, "final_url": "https://example.invalid/404"}]
+        telemetry = {"available": True, "days": 7, "files_count": 1, "total": 10, "allow": 8, "deny": 2, "overwrite": 0, "avg_latency_ms": 20.0, "p95_latency_ms": 40.0, "stages": {"elo1": 2}, "top_rules": []}
+
+        findings = radar_check.build_findings(
+            changelog=parsed,
+            surface_deltas={"Antigravity App": "NOVA_RELEASE"},
+            llms_diff={"total": 5, "added": ["https://antigravity.google/docs/new.md"], "removed": []},
+            link_checks=links,
+            drift=drift,
+            telemetry=telemetry,
+        )
+        cats = {f["category"] for f in findings}
+        self.assertIn("PARIDADE_SUPERFICIE", cats)
+        self.assertIn("OPORTUNIDADE_ANTI_OVER_SCAFFOLDING", cats)
+        self.assertIn("LINK_ROT", cats)
+
+        report = {
+            "timestamp_utc": "2026-12-10T03:00:00Z",
+            "date_label": "2026-12-10_030000",
+            "offline": False,
+            "changelog": parsed,
+            "surface_deltas": {"Antigravity App": "NOVA_RELEASE"},
+            "llms": {"urls": [], "diff": {"total": 0, "added": [], "removed": []}},
+            "link_checks": links,
+            "drift": drift,
+            "telemetry": telemetry,
+            "experience_triggers": [{"id": "OPT-002", "title": "Scoped Guard", "trigger": "Native confinement"}],
+            "findings": findings,
+        }
+        rendered = radar_check.render_html_report(report)
+        self.assertNotIn("<script>alert(1)</script>", rendered)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", rendered)
+
+        rep_dir = self.tmp_dir / "reports" / "radar"
+        rep_dir.mkdir(parents=True)
+        out_file = rep_dir / "2026-12-10_030000-radar-report.html"
+        out_file.write_text(rendered, encoding="utf-8")
+        idx_file = radar_check.update_reports_index(rep_dir)
+        self.assertTrue(idx_file.is_file())
+        self.assertIn("2026-12-10_030000-radar-report.html", idx_file.read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,274 @@
+{
+  "id": "evolucao-harness",
+  "pillTitle": "Ecossistema Antigravity · Harness²",
+  "urlPath": "antigravity.world/pipeline/propose-probe-compose",
+  "projectName": "Evolução Contínua do Harness (Propose → Probe → Compose → Memory)",
+  "closingTitle": "EVOLUÇÃO CONTÍNUA.",
+  "closingHighlight": "CONTÍNUA.",
+  "chapters": [
+    {
+      "id": "01",
+      "title": "01 O pipeline",
+      "subtitle": "Propose · Probe · Compose · Memory"
+    },
+    {
+      "id": "02",
+      "title": "02 O probe isolado",
+      "subtitle": "H₀ vs Hcand · drift-check 6/6 · ≤ 22 KB"
+    },
+    {
+      "id": "03",
+      "title": "03 A governança",
+      "subtitle": "1 Repo = 1 Owner · EXPERIENCE.md"
+    }
+  ],
+  "loopSteps": [
+    "1 PROPOSE",
+    "2 PROBE",
+    "3 COMPOSE",
+    "4 MEMORY"
+  ],
+  "queueTitle": "PROPOSTAS / RADAR",
+  "queue": [
+    { "type": "prop", "num": 19, "label": "Compactar always_on < 22KB", "status": "ativo" },
+    { "type": "eval", "num": 42, "label": "Paridade CLI vs IDE vs APP", "status": "fila" },
+    { "type": "fix", "num": 88, "label": "Remover sys.path hardcoded", "status": "fila" },
+    { "type": "adr", "num": 4, "label": "Contrato Hooks Elo 1-3", "status": "fila" },
+    { "type": "prop", "num": 20, "label": "Wrapper RTK + context-mode", "status": "fila" },
+    { "type": "eval", "num": 43, "label": "Micro-behavioral Bloco Lat", "status": "fila" },
+    { "type": "wave", "num": 3, "label": "Promover ganho para Core H₀", "status": "fila" }
+  ],
+  "harnessTitle": "DONE CHECKS DO ECOSSISTEMA",
+  "harnessWalls": [
+    {
+      "tag": "SANDBOX",
+      "text": "HOME virtualizado em benchmark-antigravity",
+      "tone": "neutral"
+    },
+    {
+      "tag": "ORÇAMENTO",
+      "text": "always_on = 21.9 KB / 22.0 KB máx",
+      "tone": "neutral"
+    },
+    {
+      "tag": "PARIDADE",
+      "text": "APP Desktop 2.0 · IDE · CLI (agy)",
+      "tone": "neutral"
+    },
+    {
+      "tag": "GATES",
+      "text": "drift-check.sh --json (6/6) + 76/76 testes",
+      "tone": "blue"
+    }
+  ],
+  "loops": [
+    {
+      "id": "loop-1",
+      "owner": "enhancements (Propose)",
+      "risk": "MEDIUM",
+      "contextLabel": "context: telemetria + release notes",
+      "actLabel": "act: proposals/TEMPLATE.md + hook",
+      "verifyLabel": "verify: custo em bytes + contrato",
+      "checks": [
+        { "label": "schema", "pass": true },
+        { "label": "bytes", "pass": true },
+        { "label": "safety-gate", "pass": true },
+        { "label": "parity", "pass": true }
+      ]
+    },
+    {
+      "id": "loop-2",
+      "owner": "benchmark-antigravity (Probe)",
+      "risk": "MEDIUM",
+      "contextLabel": "context: baseline H₀ vs Hcand",
+      "actLabel": "act: uv run probe compare (N=10)",
+      "verifyLabel": "verify: probe parity + report.md",
+      "checks": [
+        { "label": "evals", "pass": true },
+        { "label": "tokens", "pass": true },
+        { "label": "safety-gate", "pass": true },
+        { "label": "parity", "pass": false, "recovers": true }
+      ]
+    },
+    {
+      "id": "loop-3",
+      "owner": "Core H₀ (Compose)",
+      "risk": "HIGH",
+      "contextLabel": "context: ceh_core.api v1.0",
+      "actLabel": "act: promover regra invariant",
+      "verifyLabel": "verify: 76/76 + drift-check 6/6",
+      "checks": [
+        { "label": "tests", "pass": true },
+        { "label": "budget", "pass": true },
+        { "label": "safety-gate", "pass": true },
+        { "label": "ci-green", "pass": true }
+      ]
+    }
+  ],
+  "reviewGate": {
+    "title": "REVIEW GATE → COMPOSE H₀",
+    "readyItems": [
+      { "type": "prop", "num": 18 },
+      { "type": "eval", "num": 41 },
+      { "type": "adr", "num": 3 }
+    ],
+    "decisionTitle": "Nando decide",
+    "criteria": "Ganho líquido provado + 0 regressão",
+    "productionTitle": "CORE H₀ / 3RD-PARTY",
+    "productionSub": "Promovido mantendo ≤ 22 KB",
+    "humanBadge": "CONTROLE DE PROMOÇÃO",
+    "rejectLabel": "hipótese rejeitada volta"
+  },
+  "brain": {
+    "title": "EXPERIENCE.md + REVIEW TRIGGER",
+    "subtitle": "aprovado ou rejeitado vira memória por versão de modelo",
+    "startCount": 89,
+    "unit": "registros",
+    "returnNote": "PRÓXIMA PROPOSTA — evita over-scaffolding em novos modelos",
+    "selfHealingNote": "4 MEMORY · SELF-HEALING — rejeição vira nova hipótese"
+  },
+  "ecosystem": [
+    {
+      "repo": "antigravity_world",
+      "role": "Governança & Radar",
+      "detail": "ADRs · PARITY-MATRIX · drift-check"
+    },
+    {
+      "repo": "clearer-engineering-harness",
+      "role": "Core H₀ (Compose)",
+      "detail": "Autônomo · 76/76 · ≤ 22 KB"
+    },
+    {
+      "repo": "antigravity-harness-enhancements",
+      "role": "3rd-Party (Propose)",
+      "detail": "Hooks · RTK · EXPERIENCE.md"
+    },
+    {
+      "repo": "benchmark-antigravity",
+      "role": "Probe (Evals & A/B)",
+      "detail": "H₀ vs Hcand · HOME virtualizado"
+    }
+  ],
+  "shift": {
+    "tableTitle": "PIPELINE OFICIAL DO ECOSSISTEMA",
+    "columns": [
+      {
+        "step": "1. PROPOSE",
+        "title": "enhancements",
+        "body": "Gargalos de telemetria ou release notes geram proposals/TEMPLATE.md."
+      },
+      {
+        "step": "2. PROBE",
+        "title": "benchmark",
+        "body": "Baseline H₀ vs Hcand em HOME isolado com manifest.json e report.md."
+      },
+      {
+        "step": "3. COMPOSE",
+        "title": "Core / 3rd-party",
+        "body": "Promove ganho líquido provado mantendo always_on ≤ 22 KB."
+      },
+      {
+        "step": "4. MEMORY",
+        "title": "EXPERIENCE.md",
+        "body": "Registra resultado com gatilho de revisão por versão do modelo."
+      }
+    ],
+    "compareTitle": "POR QUE SEPARAR EM 4 CAMADAS?",
+    "assisted": {
+      "label": "HARNESS MONOLÍTICO",
+      "points": [
+        "Regras incham sem medir ganho real",
+        "Hooks acoplados quebram ao atualizar CLI ou IDE",
+        "Sem A/B isolado para podar scaffolding obsoleto"
+      ]
+    },
+    "native": {
+      "label": "HARNESS² DESACOPLADO",
+      "points": [
+        "Core H₀ autônomo e leve (≤ 22 KB)",
+        "Extensões testadas em A/B antes de virar padrão",
+        "1 Repo = 1 Owner com verificação independente"
+      ]
+    }
+  },
+  "beats": [
+    {
+      "id": "beat-1",
+      "chapterIndex": 0,
+      "title": "Visão do Ecossistema",
+      "durationSec": 4,
+      "camera": { "cx": 720, "cy": 410, "scale": 0.96 },
+      "cursor": { "x": 180, "y": 130 },
+      "focusNode": "overview",
+      "caption": {
+        "words": ["EVOLUIR", "O", "HARNESS", "EXIGE", "MÉTODO."],
+        "highlight": "HARNESS"
+      }
+    },
+    {
+      "id": "beat-2",
+      "chapterIndex": 0,
+      "title": "Propose → Probe → Compose",
+      "durationSec": 8,
+      "camera": { "cx": 655, "cy": 245, "scale": 1.72 },
+      "cursor": { "x": 685, "y": 235 },
+      "focusNode": "loop-1",
+      "caption": {
+        "words": ["TODA", "MUDANÇA", "NASCE", "DE", "UMA", "HIPÓTESE."],
+        "highlight": "HIPÓTESE."
+      }
+    },
+    {
+      "id": "beat-3",
+      "chapterIndex": 1,
+      "title": "Probe Isolado & Orçamento",
+      "durationSec": 8,
+      "camera": { "cx": 660, "cy": 385, "scale": 1.38 },
+      "cursor": { "x": 660, "y": 148 },
+      "focusNode": "harness",
+      "caption": {
+        "words": ["ISOLAMENTO", "PROVADO", "CONTRA", "O", "BASELINE", "H₀."],
+        "highlight": "BASELINE"
+      }
+    },
+    {
+      "id": "beat-4",
+      "chapterIndex": 1,
+      "title": "Pipeline em 4 Camadas",
+      "durationSec": 7,
+      "camera": { "cx": 720, "cy": 1030, "scale": 1.05 },
+      "cursor": { "x": 960, "y": 1120 },
+      "focusNode": "shift",
+      "caption": {
+        "words": ["MENOS", "OVER-SCAFFOLDING,", "MAIS", "GANHO", "LÍQUIDO."],
+        "highlight": "GANHO"
+      }
+    },
+    {
+      "id": "beat-5",
+      "chapterIndex": 2,
+      "title": "Review Gate & Promoção",
+      "durationSec": 12,
+      "camera": { "cx": 810, "cy": 420, "scale": 1.12 },
+      "cursor": { "x": 1170, "y": 310 },
+      "focusNode": "factory",
+      "caption": {
+        "words": ["ZERO", "REGRESSÃO", "ANTES", "DE", "PROMOVER."],
+        "highlight": "PROMOVER."
+      }
+    },
+    {
+      "id": "beat-6",
+      "chapterIndex": 2,
+      "title": "Memória & Fechamento",
+      "durationSec": 6,
+      "camera": { "cx": 720, "cy": 415, "scale": 0.94 },
+      "cursor": { "x": 660, "y": 635 },
+      "focusNode": "closing",
+      "caption": {
+        "words": ["EVOLUÇÃO", "CONTÍNUA."],
+        "highlight": "CONTÍNUA."
+      }
+    }
+  ]
+}
