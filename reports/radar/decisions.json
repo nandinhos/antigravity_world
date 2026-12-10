@@ -1,0 +1,72 @@
+{
+  "hidden_files": [
+    "2026-12-10_031014-radar-report.html",
+    "2026-12-10_031241-radar-report.html",
+    "2026-12-10_032156-radar-report.html"
+  ],
+  "reports": {
+    "2026-12-10-radar-report.html": {
+      "description": "Ciclo Google-First v2.39.0 — Poda always_on, Paridade APP 2.0, MCP Graphify e Probe de Segurança",
+      "slug": "ciclo-v2-39-paridade-poda-always-on",
+      "date_ptbr": "10/12/2026 00:49",
+      "topics": [
+        {
+          "id": "RADAR-01",
+          "title": "Poda always_on (RULE-OPT-02): macos-symlink-resolution.md -> trigger: glob",
+          "status": "implemented",
+          "status_label": "IMPLEMENTADO",
+          "summary": "Carga fixa caiu de 21.910 B para 20.600 B (-1.310 B, folga de 1.400 B) mantendo 100% da proteção em testes Python.",
+          "evidence": "Commit ae17357 (enhancements) · drift-check 6/6 PASS"
+        },
+        {
+          "id": "RADAR-02-F1",
+          "title": "Paridade APP Desktop 2.0 (hub-2.39.0) + fix permanente graphifyy[mcp]",
+          "status": "implemented",
+          "status_label": "IMPLEMENTADO",
+          "summary": "9/10 componentes promovidos para OBSERVED em PARITY-MATRIX.md; MCP graphify 0.9.129 corrigido e blindado no bootstrap-workstation.sh.",
+          "evidence": "Commits d79532d (world) e 749e23f (enhancements) · MCP graphify verde"
+        },
+        {
+          "id": "RADAR-04",
+          "title": "Permissões consolidadas & Sandbox (App v2.39.0 / CLI v1.5.16)",
+          "status": "implemented",
+          "status_label": "VALIDADO (0 CÓDIGO)",
+          "summary": "Probe determinístico e testes de precedência de segurança provaram zero regressão e zero conflito sem precisar editar hooks.",
+          "evidence": "uv run probe parity PASS · 26/26 pytest · 11/11 Elo 3 OK"
+        },
+        {
+          "id": "RADAR-DOCS",
+          "title": "Filtro Ponytail no Handoff Google-First (RESEARCH-SOURCES EN/PT)",
+          "status": "implemented",
+          "status_label": "IMPLEMENTADO",
+          "summary": "Incluídos apenas DeepMind Model Cards/Evals, raiz da Plataforma Gemini e nota de redirecionamentos verificados via HTTP.",
+          "evidence": "Commit 1cbc4b7 · 22/22 links HTTP 200"
+        },
+        {
+          "id": "RADAR-03",
+          "title": "Migrar telemetria local (.jsonl) para OpenTelemetry Collector nativo",
+          "status": "discarded",
+          "status_label": "DESCARTADO (YAGNI)",
+          "summary": "Exige subir collector próprio, não cobre CLI v1.5.16 e perde granularidade por Elo do hooks_dispatcher.py.",
+          "evidence": "Rejeitado pela Escada Ponytail v5 (evita over-engineering)"
+        },
+        {
+          "id": "RADAR-02-F2",
+          "title": "Migrar empacotamento para Agent Plugins 1.1.0 (Fase 2)",
+          "status": "discarded",
+          "status_label": "NÃO IMPLEMENTADO",
+          "summary": "Adiado até existir necessidade real de distribuir o plugin eliminando o bootstrap-workstation.sh imperativo.",
+          "evidence": "Decisão Ponytail: validar Fase 1 primeiro (concluída)"
+        },
+        {
+          "id": "HANDOFF-EXTRA",
+          "title": "Adicionar 9 sublinks da Gemini API, 4 links de tuning e rota de 5 passos",
+          "status": "discarded",
+          "status_label": "DESCARTADO (YAGNI)",
+          "summary": "Duplicaria o MCP gemini-api-docs já instalado e traria fine-tuning fora do escopo operacional do harness.",
+          "evidence": "Filtrado na revisão de RESEARCH-SOURCES.md"
+        }
+      ]
+    }
+  }
+}

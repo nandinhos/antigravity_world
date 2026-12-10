@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import datetime
 import importlib.util
+import json
 import shutil
 import tempfile
 import unittest
@@ -123,6 +125,8 @@ class RadarCheckTests(unittest.TestCase):
 
         report = {
             "timestamp_utc": "2026-12-10T03:00:00Z",
+            "timestamp_ptbr": "10/12/2026 00:00",
+            "date_slug": "2026-12-10",
             "date_label": "2026-12-10_030000",
             "offline": False,
             "changelog": parsed,
@@ -134,17 +138,49 @@ class RadarCheckTests(unittest.TestCase):
             "experience_triggers": [{"id": "OPT-002", "title": "Scoped Guard", "trigger": "Native confinement"}],
             "findings": findings,
         }
-        rendered = radar_check.render_html_report(report)
+        decision_entry = {
+            "description": "Ciclo Teste PT-BR",
+            "slug": "ciclo-teste",
+            "date_ptbr": "10/12/2026 00:49",
+            "topics": [
+                {"id": "RADAR-01", "title": "Poda OK", "status": "implemented", "status_label": "IMPLEMENTADO", "summary": "OK", "evidence": "commit 1"},
+                {"id": "RADAR-03", "title": "OTel fora", "status": "discarded", "status_label": "DESCARTADO", "summary": "YAGNI", "evidence": "Ponytail"},
+            ],
+        }
+        rendered = radar_check.render_html_report(report, decision_entry=decision_entry)
         self.assertNotIn("<script>alert(1)</script>", rendered)
         self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", rendered)
+        self.assertIn("10/12/2026 00:00", rendered)
+        self.assertIn("topic-implemented", rendered)
+        self.assertIn("topic-discarded", rendered)
 
         rep_dir = self.tmp_dir / "reports" / "radar"
         rep_dir.mkdir(parents=True)
-        out_file = rep_dir / "2026-12-10_030000-radar-report.html"
+        (rep_dir / "2026-12-10_030000-radar-report.html").write_text("<html>old</html>", encoding="utf-8")
+        out_file = rep_dir / "2026-12-10-radar-report.html"
         out_file.write_text(rendered, encoding="utf-8")
+        (rep_dir / "decisions.json").write_text(
+            json.dumps(
+                {
+                    "hidden_files": ["2026-12-10_030000-radar-report.html"],
+                    "reports": {"2026-12-10-radar-report.html": decision_entry},
+                }
+            ),
+            encoding="utf-8",
+        )
         idx_file = radar_check.update_reports_index(rep_dir)
         self.assertTrue(idx_file.is_file())
-        self.assertIn("2026-12-10_030000-radar-report.html", idx_file.read_text(encoding="utf-8"))
+        idx_txt = idx_file.read_text(encoding="utf-8")
+        self.assertIn("2026-12-10-radar-report.html", idx_txt)
+        self.assertNotIn("2026-12-10_030000-radar-report.html", idx_txt)
+        self.assertIn("10/12/2026 00:49", idx_txt)
+        self.assertIn("Ciclo Teste PT-BR", idx_txt)
+        self.assertIn("topic-implemented", idx_txt)
+        self.assertIn("topic-discarded", idx_txt)
+
+    def test_format_ptbr_datetime(self) -> None:
+        dt = datetime.datetime(2026, 12, 10, 0, 49)
+        self.assertEqual(radar_check.format_ptbr_datetime(dt), "10/12/2026 00:49")
 
 
 if __name__ == "__main__":

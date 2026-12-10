@@ -63,6 +63,30 @@ def utc_now() -> datetime.datetime:
     return datetime.datetime.now(datetime.timezone.utc)
 
 
+def local_now() -> datetime.datetime:
+    return datetime.datetime.now().astimezone()
+
+
+def format_ptbr_datetime(dt: datetime.datetime) -> str:
+    return dt.strftime("%d/%m/%Y %H:%M")
+
+
+def load_decisions(reports_dir: Path) -> dict[str, Any]:
+    dec_path = reports_dir / "decisions.json"
+    if not dec_path.is_file():
+        return {"hidden_files": [], "reports": {}}
+    try:
+        data = json.loads(dec_path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            return {"hidden_files": [], "reports": {}}
+        return {
+            "hidden_files": list(data.get("hidden_files") or []),
+            "reports": dict(data.get("reports") or {}),
+        }
+    except (OSError, json.JSONDecodeError):
+        return {"hidden_files": [], "reports": {}}
+
+
 def fetch_text(url: str, timeout: float = 10.0) -> tuple[int, str, str]:
     """Retorna (status_code, final_url, body_text)."""
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
@@ -577,7 +601,10 @@ def esc(val: Any) -> str:
     return html.escape(str(val if val is not None else ""), quote=True)
 
 
-def render_html_report(report: dict[str, Any]) -> str:
+def render_html_report(
+    report: dict[str, Any],
+    decision_entry: dict[str, Any] | None = None,
+) -> str:
     findings = report["findings"]
     high_cnt = sum(1 for f in findings if f["severity"] == "ALTA")
     med_cnt = sum(1 for f in findings if f["severity"] == "MEDIA")
@@ -594,6 +621,42 @@ def render_html_report(report: dict[str, Any]) -> str:
     links = report["link_checks"]
     ok_links = sum(1 for lk in links if lk.get("ok"))
     cl = report["changelog"]
+    date_ptbr = report.get("timestamp_ptbr") or format_ptbr_datetime(local_now())
+
+    decisions_section_html = ""
+    if decision_entry and isinstance(decision_entry.get("topics"), list) and decision_entry["topics"]:
+        topics = decision_entry["topics"]
+        imp_cnt = sum(1 for t in topics if t.get("status") == "implemented")
+        disc_cnt = sum(1 for t in topics if t.get("status") != "implemented")
+        topic_cards: list[str] = []
+        for t in topics:
+            is_imp = t.get("status") == "implemented"
+            cls = "topic-implemented" if is_imp else "topic-discarded"
+            badge_cls = "badge-imp" if is_imp else "badge-disc"
+            topic_cards.append(
+                f"""
+                <article class="topic-card {cls}">
+                  <div class="topic-head">
+                    <span class="badge {badge_cls}">{esc(t.get('status_label') or ('IMPLEMENTADO' if is_imp else 'DESCARTADO'))}</span>
+                    <code>{esc(t.get('id', ''))}</code>
+                  </div>
+                  <h3>{esc(t.get('title', ''))}</h3>
+                  <p class="topic-summary">{esc(t.get('summary', ''))}</p>
+                  <div class="topic-evidence">{esc(t.get('evidence', ''))}</div>
+                </article>
+                """
+            )
+        decisions_section_html = f"""
+    <section class="section">
+      <div class="section-head">
+        <h2>0. Decisoes Humanas do Ciclo (Implementado vs Descartado)</h2>
+        <span>{imp_cnt} implementado(s)/validado(s) · {disc_cnt} descartado(s)/inativo(s)</span>
+      </div>
+      <div class="topics-grid">
+        {''.join(topic_cards)}
+      </div>
+    </section>
+        """
 
     finding_cards_html: list[str] = []
     for f in findings:
@@ -679,7 +742,7 @@ def render_html_report(report: dict[str, Any]) -> str:
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Radar Check CEH — {esc(report['date_label'])}</title>
+  <title>Radar Check CEH — {esc(date_ptbr)}</title>
   <style>
     :root {{
       --bg: #f6f4ef;
@@ -798,6 +861,16 @@ def render_html_report(report: dict[str, Any]) -> str:
     a {{ color: var(--blue); text-decoration: none; }}
     a:hover {{ text-decoration: underline; }}
     .muted {{ color: var(--ink-muted); }}
+    .topics-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }}
+    .topic-card {{ border-radius: 11px; padding: 13px 15px; border: 1.5px solid var(--border); border-left-width: 5px; }}
+    .topic-implemented {{ background: #f0fdf4; border-color: #86efac; border-left-color: #16a34a; color: #14532d; }}
+    .topic-discarded {{ background: #f4f4f5; border-color: #d4d4d8; border-left-color: #a1a1aa; color: #71717a; }}
+    .topic-head {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }}
+    .badge-imp {{ background: #dcfce7; color: #15803d; border: 1px solid #86efac; }}
+    .badge-disc {{ background: #e4e4e7; color: #52525b; border: 1px solid #d4d4d8; }}
+    .topic-card h3 {{ margin: 0 0 6px; font-size: 13.5px; font-weight: 800; color: inherit; }}
+    .topic-summary {{ margin: 0 0 6px; font-size: 12px; color: inherit; }}
+    .topic-evidence {{ font-family: var(--font-mono); font-size: 11px; opacity: 0.88; }}
     .footer-box {{
       background: #18181b; color: #f4f4f5; border-radius: 12px; padding: 16px 20px;
       font-family: var(--font-mono); font-size: 12px; display: flex; flex-direction: column; gap: 6px;
@@ -818,7 +891,7 @@ def render_html_report(report: dict[str, Any]) -> str:
       </div>
       <h1>Relatorio Radar Google-First &amp; Saude do Harness CEH</h1>
       <p class="subtitle">
-        Execucao: <strong>{esc(report['timestamp_utc'])}</strong> · Modo: <strong>{'OFFLINE' if report['offline'] else 'ONLINE (Fontes Oficiais)'}</strong> ·
+        Execucao: <strong>{esc(date_ptbr)}</strong> · Modo: <strong>{'OFFLINE' if report['offline'] else 'ONLINE (Fontes Oficiais)'}</strong> ·
         Compressao de changelog: <strong>{cl['raw_bytes']:,} B → {cl['filtered_bytes']:,} B ({cl['compression_pct']}% reduzido)</strong> ·
         <a href="./index.html">Ver historico de relatorios</a>
       </p>
@@ -855,6 +928,8 @@ def render_html_report(report: dict[str, Any]) -> str:
         </div>
       </div>
     </header>
+
+    {decisions_section_html}
 
     <section class="section">
       <div class="section-head">
@@ -940,19 +1015,95 @@ def render_html_report(report: dict[str, Any]) -> str:
 
 def update_reports_index(reports_dir: Path) -> Path:
     reports_dir.mkdir(parents=True, exist_ok=True)
+    decisions = load_decisions(reports_dir)
+    hidden_set = set(decisions.get("hidden_files") or [])
+    reports_meta = decisions.get("reports") or {}
+
     files = sorted(
-        [p for p in reports_dir.glob("*-radar-report.html") if p.is_file()],
+        [p for p in reports_dir.glob("*-radar-report.html") if p.is_file() and p.name not in hidden_set],
         key=lambda p: p.name,
         reverse=True,
     )
-    rows = "".join(
-        f"""<tr>
-          <td><a href="./{esc(p.name)}"><strong>{esc(p.name)}</strong></a></td>
-          <td>{esc(p.name[:10])} {esc(p.name[11:13])}:{esc(p.name[13:15])}:{esc(p.name[15:17])} UTC</td>
-          <td style="text-align:right;font-family:monospace">{p.stat().st_size // 1024} KB</td>
-        </tr>"""
-        for p in files
-    ) or "<tr><td colspan='3'>Nenhum relatorio gerado ainda.</td></tr>"
+
+    rows_html: list[str] = []
+    for idx, p in enumerate(files):
+        meta = reports_meta.get(p.name, {})
+        desc = meta.get("description") or f"Execucao de auditoria Radar Check ({p.stem})"
+        slug = meta.get("slug") or p.stem
+        if meta.get("date_ptbr"):
+            date_ptbr = meta["date_ptbr"]
+        else:
+            mtime_dt = datetime.datetime.fromtimestamp(p.stat().st_mtime).astimezone()
+            date_ptbr = format_ptbr_datetime(mtime_dt)
+
+        topics = meta.get("topics") or []
+        imp_cnt = sum(1 for t in topics if t.get("status") == "implemented")
+        disc_cnt = sum(1 for t in topics if t.get("status") != "implemented")
+
+        status_badges = (
+            f'<span class="pill-imp">{imp_cnt} implementado(s)</span> '
+            f'<span class="pill-disc">{disc_cnt} descartado(s)</span>'
+            if topics
+            else '<span class="pill-neutral">Sem triagem</span>'
+        )
+
+        topic_cards: list[str] = []
+        for t in topics:
+            is_imp = t.get("status") == "implemented"
+            cls = "topic-implemented" if is_imp else "topic-discarded"
+            badge_cls = "pill-imp" if is_imp else "pill-disc"
+            topic_cards.append(
+                f"""
+                <div class="topic-card {cls}">
+                  <div class="topic-head">
+                    <span class="{badge_cls}">{esc(t.get('status_label') or ('IMPLEMENTADO' if is_imp else 'DESCARTADO'))}</span>
+                    <code>{esc(t.get('id', ''))}</code>
+                  </div>
+                  <div class="topic-title">{esc(t.get('title', ''))}</div>
+                  <div class="topic-summary">{esc(t.get('summary', ''))}</div>
+                  <div class="topic-evidence">{esc(t.get('evidence', ''))}</div>
+                </div>
+                """
+            )
+
+        detail_body = (
+            f'<div class="topics-grid">{"".join(topic_cards)}</div>'
+            if topic_cards
+            else '<p class="muted" style="margin:0">Nenhum super resumo cadastrado para esta execucao em <code>decisions.json</code>.</p>'
+        )
+
+        detail_id = f"detail-{idx}"
+        rows_html.append(
+            f"""
+            <tr class="summary-row" data-target="{detail_id}">
+              <td>
+                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="{detail_id}">
+                  <span class="chev" aria-hidden="true">▸</span>
+                  <span class="desc-text">{esc(desc)}</span>
+                </button>
+              </td>
+              <td>
+                <div class="slug-code"><code>{esc(slug)}</code></div>
+                <a class="open-link" href="./{esc(p.name)}">Abrir relatorio completo ↗</a>
+              </td>
+              <td class="date-cell">{esc(date_ptbr)}</td>
+              <td>{status_badges}</td>
+            </tr>
+            <tr id="{detail_id}" class="detail-row" hidden>
+              <td colspan="4">
+                <div class="detail-box">
+                  <div class="detail-head">
+                    <strong>Super Resumo dos Topicos Macros</strong>
+                    <a class="open-link" href="./{esc(p.name)}">Ver relatorio completo ({p.stat().st_size // 1024} KB) ↗</a>
+                  </div>
+                  {detail_body}
+                </div>
+              </td>
+            </tr>
+            """
+        )
+
+    tbody_content = "".join(rows_html) or "<tr><td colspan='4'>Nenhum relatorio gerado ainda.</td></tr>"
 
     index_html = f"""<!DOCTYPE html>
 <html lang="pt-BR">
@@ -961,31 +1112,92 @@ def update_reports_index(reports_dir: Path) -> Path:
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Historico de Relatorios — Radar Check CEH</title>
   <style>
-    body {{ margin: 0; padding: 28px 18px; background: #f6f4ef; color: #18181b; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }}
-    .wrap {{ max-width: 920px; margin: 0 auto; background: #fff; border: 1.5px solid #18181b; border-radius: 14px; padding: 22px 26px; }}
-    h1 {{ margin: 0 0 6px; font-size: 22px; }}
-    p {{ margin: 0 0 18px; color: #52525b; font-size: 13.5px; }}
+    *, *::before, *::after {{ box-sizing: border-box; }}
+    body {{ margin: 0; padding: 28px 18px; background: #f6f4ef; color: #18181b; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; line-height: 1.45; }}
+    .wrap {{ max-width: 1180px; margin: 0 auto; background: #fff; border: 1.5px solid #18181b; border-radius: 14px; padding: 22px 26px; box-shadow: 0 10px 28px rgba(24,24,27,0.06); }}
+    h1 {{ margin: 0 0 6px; font-size: 22px; font-weight: 900; }}
+    p.lead {{ margin: 0 0 18px; color: #52525b; font-size: 13.5px; }}
+    .legend {{ display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; font-size: 12px; align-items: center; }}
     table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
-    th, td {{ text-align: left; padding: 9px 10px; border-bottom: 1px solid #e4e4e7; }}
-    th {{ font-size: 11px; text-transform: uppercase; color: #52525b; }}
-    a {{ color: #2563eb; text-decoration: none; }}
-    a:hover {{ text-decoration: underline; }}
+    th, td {{ text-align: left; padding: 11px 10px; border-bottom: 1px solid #e4e4e7; vertical-align: top; }}
+    th {{ font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #52525b; background: #faf8f5; }}
+    tr.summary-row {{ cursor: pointer; transition: background-color 0.12s ease; }}
+    tr.summary-row:hover {{ background: #faf8f5; }}
+    .toggle-btn {{ display: flex; align-items: flex-start; gap: 8px; background: transparent; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; }}
+    .toggle-btn:focus-visible {{ outline: 2px solid #2563eb; outline-offset: 3px; border-radius: 4px; }}
+    .chev {{ font-size: 13px; line-height: 1.3; color: #18181b; transition: transform 0.15s ease; display: inline-block; }}
+    .toggle-btn[aria-expanded="true"] .chev {{ transform: rotate(90deg); }}
+    .desc-text {{ font-weight: 700; color: #18181b; }}
+    .slug-code {{ margin-bottom: 3px; }}
+    code {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; background: #f4f4f5; padding: 2px 6px; border-radius: 5px; }}
+    .date-cell {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; white-space: nowrap; }}
+    .open-link {{ color: #2563eb; text-decoration: none; font-size: 12px; font-weight: 700; }}
+    .open-link:hover {{ text-decoration: underline; }}
+    .pill-imp {{ display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #dcfce7; color: #15803d; border: 1px solid #86efac; white-space: nowrap; }}
+    .pill-disc {{ display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #f4f4f5; color: #71717a; border: 1px solid #d4d4d8; white-space: nowrap; }}
+    .pill-neutral {{ display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #f4f4f5; color: #52525b; }}
+    tr.detail-row td {{ background: #faf8f5; padding: 14px 16px; }}
+    .detail-box {{ display: flex; flex-direction: column; gap: 12px; }}
+    .detail-head {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }}
+    .topics-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 10px; }}
+    .topic-card {{ border-radius: 10px; padding: 11px 13px; border: 1.5px solid #e4e4e7; border-left-width: 5px; }}
+    .topic-implemented {{ background: #f0fdf4; border-color: #86efac; border-left-color: #16a34a; color: #14532d; }}
+    .topic-discarded {{ background: #f4f4f5; border-color: #d4d4d8; border-left-color: #a1a1aa; color: #71717a; }}
+    .topic-head {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }}
+    .topic-title {{ font-size: 12.5px; font-weight: 800; margin-bottom: 4px; }}
+    .topic-summary {{ font-size: 11.5px; margin-bottom: 5px; }}
+    .topic-evidence {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.5px; opacity: 0.9; }}
+    .muted {{ color: #71717a; }}
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>Historico de Relatorios — Radar Check CEH</h1>
-    <p>Relatorios visuais datados por execucao (camada manual 100% read-only sobre o harness).</p>
+    <p class="lead">Clique em qualquer linha para expandir o super resumo dos topicos macros (implementados vs descartados) ou abra o relatorio completo.</p>
+    <div class="legend">
+      <span class="pill-imp">Implementado / Validado</span>
+      <span class="pill-disc">Nao implementado / Descartado (inativo)</span>
+    </div>
     <table>
-      <thead><tr><th>Relatorio</th><th>Data/Hora</th><th style="text-align:right">Tamanho</th></tr></thead>
-      <tbody>{rows}</tbody>
+      <thead>
+        <tr>
+          <th>Descricao</th>
+          <th>Slug / Relatorio</th>
+          <th>Data (PT-BR)</th>
+          <th>Decisoes</th>
+        </tr>
+      </thead>
+      <tbody>{tbody_content}</tbody>
     </table>
   </div>
+  <script>
+    (function () {{
+      'use strict';
+      document.querySelectorAll('tr.summary-row').forEach(function (row) {{
+        row.addEventListener('click', function (ev) {{
+          if (ev.target && ev.target.closest('a')) return;
+          var targetId = row.getAttribute('data-target');
+          var detail = targetId ? document.getElementById(targetId) : null;
+          var btn = row.querySelector('.toggle-btn');
+          if (!detail || !btn) return;
+          var isHidden = detail.hasAttribute('hidden');
+          if (isHidden) {{
+            detail.removeAttribute('hidden');
+            btn.setAttribute('aria-expanded', 'true');
+          }} else {{
+            detail.setAttribute('hidden', '');
+            btn.setAttribute('aria-expanded', 'false');
+          }}
+        }});
+      }});
+    }})();
+  </script>
 </body>
 </html>
 """
     idx_path = reports_dir / "index.html"
-    idx_path.write_text(index_html, encoding="utf-8")
+    clean_index = "\n".join(line.rstrip() for line in index_html.splitlines()) + "\n"
+    idx_path.write_text(clean_index, encoding="utf-8")
     return idx_path
 
 
@@ -1016,6 +1228,7 @@ def collect_radar_report(
     days: int = 7,
 ) -> dict[str, Any]:
     now = utc_now()
+    now_local = local_now()
     enhancements_dir = projects_dir / "antigravity-harness-enhancements"
     baseline_path = repo_root / ".ceh" / "radar-baseline.json"
     baseline = load_baseline(baseline_path)
@@ -1068,6 +1281,8 @@ def collect_radar_report(
 
     return {
         "timestamp_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "timestamp_ptbr": format_ptbr_datetime(now_local),
+        "date_slug": now_local.strftime("%Y-%m-%d"),
         "date_label": now.strftime("%Y-%m-%d_%H%M%S"),
         "offline": offline,
         "changelog": changelog_data,
@@ -1096,6 +1311,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-html", action="store_true", help="Nao gera arquivo HTML em reports/radar/")
     parser.add_argument("--json", action="store_true", help="Imprime o relatorio completo em JSON")
     parser.add_argument("--save-baseline", action="store_true", help="Salva .ceh/radar-baseline.json")
+    parser.add_argument("--timestamped", action="store_true", help="Usa sufixo _HHMMSS no nome do arquivo HTML")
     args = parser.parse_args(argv)
 
     report = collect_radar_report(
@@ -1110,8 +1326,17 @@ def main(argv: list[str] | None = None) -> int:
     if not args.no_html:
         reports_dir = Path(args.reports_dir).resolve()
         reports_dir.mkdir(parents=True, exist_ok=True)
-        html_path = reports_dir / f"{report['date_label']}-radar-report.html"
-        html_path.write_text(render_html_report(report), encoding="utf-8")
+        fname = (
+            f"{report['date_label']}-radar-report.html"
+            if args.timestamped
+            else f"{report['date_slug']}-radar-report.html"
+        )
+        decisions = load_decisions(reports_dir)
+        decision_entry = (decisions.get("reports") or {}).get(fname)
+        html_path = reports_dir / fname
+        rendered_html = render_html_report(report, decision_entry=decision_entry)
+        clean_html = "\n".join(line.rstrip() for line in rendered_html.splitlines()) + "\n"
+        html_path.write_text(clean_html, encoding="utf-8")
         update_reports_index(reports_dir)
 
     if args.save_baseline:
