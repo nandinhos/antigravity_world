@@ -133,9 +133,23 @@ bash ~/projects/antigravity-harness-enhancements/bootstrap-workstation.sh
 
 ---
 
-## 3. Decisões Pendentes para Retomada
+## 3. Handoff para Sessão Local (Pós-Reinício)
 
-1. **Escopo:** aprovar a execução das **Fases 1, 2 e 4**, e confirmar se deseja incluir a limpeza opcional da branch legada na **Fase 3**.
-2. **Permissão na Fase 1 (`antigravity-harness-enhancements`):** anexar `nandinhos/antigravity-harness-enhancements` aos recursos do projeto para execução remota via branch/PR, ou iniciar pela **Fase 2** aqui em `antigravity_world`.
-3. **Branch de telemetria:** manter `dev-security-opt-01-p01` alinhada com `main` para `sync_telemetry.sh`, ou adotar uma branch dedicada de telemetria (ex.: `telemetry`) separada do código em `main`/`dev`.
-4. **Decisões Ponytail:** confirmar manutenção de `RADAR-02-F2` (Agent Plugins 1.1.0) e `RADAR-03` (OpenTelemetry) fora deste ciclo conforme [reports/radar/decisions.json](reports/radar/decisions.json).
+### Estado Certificado em `fernando-trabalho` (`GACATI-02`, 2026-12-11)
+
+- **`antigravity_world`:** `main` (`drift-check.sh` `6/6 PASS`, `11/11` testes unitários OK, suporte automático a `antigravity-clearer-engineering-harness` e `benchmark-antigravity` opcional).
+- **`antigravity-clearer-engineering-harness`:** `main @ f2e83bf` (`v2.3.3`, `ceh_core.api v1.0`, `81/81` testes, instalado em `~/.gemini/config/plugins/clearer-engineering`).
+- **`antigravity-harness-enhancements`:** `main` e `dev-security-opt-01-p01` unificadas em `18aaba2` (`29/29` testes OK, `HOOK-OPT-04`, fixes SQLite WAL, `RULE-OPT-02` `trigger: glob`, `graphifyy[mcp] 0.9.129`, instalado em `~/.gemini/config/`).
+- **Orçamento `always_on`:** `20.600 / 22.000 B` (`19.612 B` Core + `988 B` Enhancements, folga de `1.400 B`).
+
+### O que exige reinício do Antigravity
+
+- **Efeito imediato (sem reiniciar):** hooks Python (`hooks_dispatcher.py`, `ceh_core.api`) rodam por subprocesso a cada tool call e já estão valendo.
+- **Exige reinício:** regras `always_on` / `trigger: glob`, servidores MCP (`graphify-mcp`, `context-mode`), subagentes (`gemini-orchestrator`) e o plugin `clearer-engineering v2.3.3` são carregados na inicialização da sessão/cliente. Reinicie o Antigravity Desktop/IDE (e execute `source ~/.bashrc` no terminal) antes de abrir a nova conversa local para carregar o contexto limpo de `20.600 B`.
+
+### Prompt de Handoff (copiar e colar na nova conversa local em `~/projects/antigravity_world`)
+
+```text
+Acabei de alinhar todo o ecossistema do harness nesta estação (fernando-trabalho / GACATI-02) e reiniciei o Antigravity.
+Leia o arquivo `08-plano-alinhamento-harness.md` e execute `./scripts/drift-check.sh` para confirmar `6/6 PASS` e validar que o runtime atual (always_on = 20.600 / 22.000 B, hooks HOOK-OPT-04, MCP graphify-mcp e Core v2.3.3) está ativo nesta sessão local.
+```
