@@ -20,8 +20,8 @@ O ecossistema é dividido em **camadas independentes por repositório**, garanti
 | Repositório | Papel | Branch Ativa | Contrato / Responsabilidade |
 | :--- | :--- | :--- | :--- |
 | [**`antigravity_world`**](https://github.com/nandinhos/antigravity_world) | **Governança & Radar** | `main` | ADRs, matriz de paridade, fontes oficiais e `drift-check.sh` |
-| [**`antigravity-clearer-engineering-harness`**](https://github.com/nandinhos/antigravity-clearer-engineering-harness) | **Core ($H_0$ / Compose)** | `dev` | Núcleo autônomo: Safety Gate, `ceh_core.api v1.0`, rules e testes (`76/76`) |
-| [**`antigravity-harness-enhancements`**](https://github.com/nandinhos/antigravity-harness-enhancements) | **3rd-Party (*Propose*)** | `dev-security-opt-01-p01` | `hooks_dispatcher.py`, economia de tokens (RTK, `context-mode` v2), `EXPERIENCE.md` |
+| [**`antigravity-clearer-engineering-harness`**](https://github.com/nandinhos/antigravity-clearer-engineering-harness) | **Core ($H_0$ / Compose)** | `main` | Núcleo autônomo: Safety Gate, `ceh_core.api v1.0`, rules e testes (`81/81`) |
+| [**`antigravity-harness-enhancements`**](https://github.com/nandinhos/antigravity-harness-enhancements) | **3rd-Party (*Propose*)** | `main` / `dev-security-opt-01-p01` *(unificadas)* | `hooks_dispatcher.py`, economia de tokens (RTK, `context-mode` v2), `EXPERIENCE.md` |
 | **`benchmark-antigravity`** *(privado)* | **Probe (Evals & A/B)** | `dev` | `uv run probe compare`, `probe parity` e isolamento em HOME virtualizado |
 
 ---
@@ -54,7 +54,7 @@ Execuções multi-repositório seguem o princípio **1 Repositório = 1 Dono**, 
 ./scripts/drift-check.sh --json
 
 # Comparação determinística A/B e paridade de superfícies (no repo benchmark-antigravity)
-uv run probe compare --baseline ../clearer-engineering-harness/clearer-engineering --candidate ../clearer-engineering-harness/clearer-engineering
+uv run probe compare --baseline ../antigravity-clearer-engineering-harness/clearer-engineering --candidate ../antigravity-clearer-engineering-harness/clearer-engineering
 uv run probe parity
 ```
 

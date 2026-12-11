@@ -16,7 +16,7 @@
           "status": "implemented",
           "status_label": "IMPLEMENTADO",
           "summary": "Carga fixa caiu de 21.910 B para 20.600 B (-1.310 B, folga de 1.400 B) mantendo 100% da proteção em testes Python.",
-          "evidence": "Commit ae17357 (enhancements) · drift-check 6/6 PASS"
+          "evidence": "Commit c1d9ad5 / 18aaba2 (enhancements) · drift-check 6/6 PASS"
         },
         {
           "id": "RADAR-02-F1",
@@ -24,7 +24,7 @@
           "status": "implemented",
           "status_label": "IMPLEMENTADO",
           "summary": "9/10 componentes promovidos para OBSERVED em PARITY-MATRIX.md; MCP graphify 0.9.129 corrigido e blindado no bootstrap-workstation.sh.",
-          "evidence": "Commits d79532d (world) e 749e23f (enhancements) · MCP graphify verde"
+          "evidence": "Commits 1cbc4b7 (world) e b40f5f7 / 18aaba2 (enhancements) · MCP graphify verde"
         },
         {
           "id": "RADAR-04",

@@ -1,7 +1,7 @@
 # 04 — Backlog Priorizado de Evolução do Ecossistema
 
 **Data:** 2026-12-01  
-**Status Geral:** **11/11 Concluídos** *(Ondas 1–3 entregues, auditadas e validadas; `APP Desktop 2.0` permanece `UNKNOWN` em `ST-04` aguardando checklist manual de [PARITY-MATRIX.md](./PARITY-MATRIX.md)).*  
+**Status Geral:** **11/11 Concluídos** *(Ondas 1–3 entregues, auditadas e validadas; `APP Desktop 2.0` validado (`9/10 OBSERVED` em `hub-2.39.0`) em [PARITY-MATRIX.md](./PARITY-MATRIX.md)).*  
 **Regra de Execução:** Nenhuma alteração de código nos 3 repositórios deve ser iniciada sem aprovação explícita por item ou lote.
 
 ---
@@ -24,7 +24,7 @@
 | **ST-01** | `Core`, `enhancements`, `benchmark` | `scripts` / `plugins` | **M** | **Concluído** | Padronizar empacotamento Python com `pyproject.toml` + `uv` nos 3 repositórios, definindo dependências explícitas e comandos de teste (`uv run pytest`). | Os 3 repos possuem `pyproject.toml` válido e suíte de testes executável via `uv run`. | QW-01, QW-02 |
 | **ST-02** | `Core` + `enhancements` | `guardrails` | **M** | **Concluído** | Formalizar contrato público entre Core e 3rd-party (`ADR-002`): Core expõe interface estável de avaliação (`ceh_core.api`) e `enhancements` deixa de importar módulos internos por `sys.path`. | `enhancements` funciona como 3rd-party desacoplado; Core passa em 100% dos testes sem `enhancements` instalado. | ST-01 |
 | **ST-03** | `benchmark-antigravity` | `scripts` | **M** | **Concluído** | Isolar `plugins/` no HOME virtualizado do `benchmark-antigravity` (cópia/mount do Core sob teste em vez de symlink global para `~/.gemini/config/plugins/`). | Runner A/B consegue comparar `Core@vA` vs `Core@vB` sem tocar nem ler `~/.gemini/config/plugins/`. | QW-02, ST-01 |
-| **ST-04** | `Core` + `benchmark` | `plugins` | **M** | **Concluído** *(APP `UNKNOWN`)* | Definir e validar matriz de paridade **APP / IDE / CLI** (`ADR-003`), incluindo checklist/smoke test para Antigravity Desktop 2.0 (APP). | Matriz de paridade documentada (`PARITY-MATRIX.md`) e smoke test automatizado para CLI e IDE (`probe parity` + `drift-check.sh`); checklist do APP pronto. | QW-04 |
+| **ST-04** | `Core` + `benchmark` | `plugins` | **M** | **Concluído** *(APP `9/10 OBSERVED`)* | Definir e validar matriz de paridade **APP / IDE / CLI** (`ADR-003`), incluindo checklist/smoke test para Antigravity Desktop 2.0 (APP). | Matriz de paridade documentada (`PARITY-MATRIX.md`) e smoke test automatizado para CLI e IDE (`probe parity` + `drift-check.sh`); checklist do APP pronto. | QW-04 |
 
 ---
 

@@ -84,6 +84,8 @@ for repo in "$CORE_REPO" "$ENH_REPO" "$BENCH_REPO"; do
     branch="$(git -C "$repo" rev-parse --abbrev-ref HEAD 2>/dev/null || echo "UNKNOWN")"
     describe="$(git -C "$repo" describe --tags --always --dirty 2>/dev/null || echo "UNKNOWN")"
     REPOS_REPORT_LINES+=("${repo_name}|${repo}|true|${branch}|${describe}")
+  elif [[ "$repo" == "$BENCH_REPO" && ! -e "$repo" ]]; then
+    REPOS_REPORT_LINES+=("${repo_name}|${repo}|false|OPTIONAL|Probe Lab nao clonado nesta maquina")
   else
     CHECK1_STATUS="FAIL"
     mark_fail
@@ -464,6 +466,8 @@ for row in "${REPOS_REPORT_LINES[@]}"; do
   IFS='|' read -r name path exists branch describe <<< "$row"
   if [[ "$exists" == "true" ]]; then
     echo "  - ${name}: branch=${branch} describe=${describe}"
+  elif [[ "$branch" == "OPTIONAL" ]]; then
+    echo "  - ${name}: AUSENTE (opcional: Probe Lab nao clonado em ${path})"
   else
     echo "  - ${name}: AUSENTE ou nao-git (${path})"
   fi

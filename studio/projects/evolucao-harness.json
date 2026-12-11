@@ -47,7 +47,7 @@
     },
     {
       "tag": "ORÇAMENTO",
-      "text": "always_on = 21.9 KB / 22.0 KB máx",
+      "text": "always_on = 20.6 KB / 22.0 KB máx",
       "tone": "neutral"
     },
     {
@@ -57,7 +57,7 @@
     },
     {
       "tag": "GATES",
-      "text": "drift-check.sh --json (6/6) + 76/76 testes",
+      "text": "drift-check.sh --json (6/6) + 81/81 testes",
       "tone": "blue"
     }
   ],
@@ -96,7 +96,7 @@
       "risk": "HIGH",
       "contextLabel": "context: ceh_core.api v1.0",
       "actLabel": "act: promover regra invariant",
-      "verifyLabel": "verify: 76/76 + drift-check 6/6",
+      "verifyLabel": "verify: 81/81 + drift-check 6/6",
       "checks": [
         { "label": "tests", "pass": true },
         { "label": "budget", "pass": true },
@@ -136,7 +136,7 @@
     {
       "repo": "clearer-engineering-harness",
       "role": "Core H₀ (Compose)",
-      "detail": "Autônomo · 76/76 · ≤ 22 KB"
+      "detail": "Autônomo · 81/81 · ≤ 22 KB"
     },
     {
       "repo": "antigravity-harness-enhancements",

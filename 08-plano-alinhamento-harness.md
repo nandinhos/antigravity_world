@@ -1,7 +1,7 @@
 # 08 — Diagnóstico Comparativo e Plano de Alinhamento do Harness
 
 **Data:** 2026-12-10  
-**Status:** Aguardando validação do usuário *(checkpoint salvo localmente na VM para retomada)*  
+**Status:** Concluído em `fernando-trabalho` (`GACATI-02`) em 2026-12-11 (`main` + `dev-security-opt-01-p01` unificadas em `18aaba2`; `29/29` testes OK; `always_on = 20.600 / 22.000 B`) — pronto para `git pull` em `fernando-casa`.  
 **Princípios:** Modo Ponytail (menor diff funcional e seguro, zero *over-engineering*), preservação integral de `telemetry/runs/*.jsonl` e manutenção das decisões descartadas/adiadas (`RADAR-02-F2` e `RADAR-03`) em [reports/radar/decisions.json](reports/radar/decisions.json).
 
 ### Escopo de Evidência
@@ -111,6 +111,25 @@ git -C ~/projects/antigravity_world pull
 ```
 
 **Critério de aceite esperado:** `drift-check.sh` com `6/6 PASS`, `always_on = 20.600 / 22.000 B`, `hooks_dispatcher.py` com `stage`/`HOOK-OPT-04`, e `graphify-mcp` ativo.
+
+### Comandos para sincronizar em `fernando-casa`
+
+```bash
+# 1. Atualizar hub central e Core
+git -C ~/projects/antigravity_world pull --ff-only origin main
+CORE_DIR="$HOME/projects/antigravity-clearer-engineering-harness"
+[ -d "$CORE_DIR" ] || CORE_DIR="$HOME/projects/clearer-engineering-harness"
+git -C "$CORE_DIR" checkout main && git -C "$CORE_DIR" pull --ff-only origin main
+bash "$CORE_DIR/install.sh"
+
+# 2. Atualizar Enhancements unificado (18aaba2+) e provisionar runtime local
+git -C ~/projects/antigravity-harness-enhancements fetch --all
+git -C ~/projects/antigravity-harness-enhancements checkout main && git -C ~/projects/antigravity-harness-enhancements pull --ff-only origin main
+bash ~/projects/antigravity-harness-enhancements/bootstrap-workstation.sh
+
+# 3. Validar conformidade 6/6 PASS
+~/projects/antigravity_world/scripts/drift-check.sh
+```
 
 ---
 
