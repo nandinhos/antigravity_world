@@ -161,6 +161,12 @@ class DashboardServerTests(unittest.TestCase):
         self.assertEqual(budget["total_bytes"], expected_core + expected_enh)
         self.assertTrue(budget["within_budget"])
 
+    def test_resolve_core_dir_supports_canonical_and_legacy_names(self) -> None:
+        self.assertEqual(server.resolve_core_dir(self.projects_dir), self.core_dir)
+        canonical = self.projects_dir / "antigravity-clearer-engineering-harness"
+        canonical.mkdir()
+        self.assertEqual(server.resolve_core_dir(self.projects_dir), canonical)
+
 
 if __name__ == "__main__":
     unittest.main()

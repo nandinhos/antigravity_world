@@ -347,6 +347,13 @@ def read_experience_memory(enhancements_dir: Path) -> dict[str, Any]:
     return {"available": True, "count": len(entries), "entries": entries}
 
 
+def resolve_core_dir(projects_dir: Path) -> Path:
+    canonical = projects_dir / "antigravity-clearer-engineering-harness"
+    if canonical.is_dir():
+        return canonical
+    return projects_dir / "clearer-engineering-harness"
+
+
 def measure_always_on_budget(core_dir: Path, enhancements_dir: Path) -> dict[str, Any]:
     core_rules = core_dir / "clearer-engineering" / "rules"
     if not core_rules.is_dir():
@@ -888,7 +895,7 @@ def main(argv: list[str] | None = None) -> int:
         projects_dir = Path(args.projects_dir).resolve()
         default_project = Path(args.project).resolve()
         enhancements_dir = projects_dir / "antigravity-harness-enhancements"
-        core_dir = projects_dir / "clearer-engineering-harness"
+        core_dir = resolve_core_dir(projects_dir)
         html_path = Path(__file__).resolve().parent / "index.html"
 
         handler_cls = functools.partial(

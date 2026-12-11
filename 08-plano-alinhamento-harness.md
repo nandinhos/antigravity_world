@@ -95,9 +95,11 @@ A camada 3rd-party (`antigravity-harness-enhancements`) encontra-se dividida ent
 Após concluir as Fases 1 e 2, executar localmente nas duas máquinas:
 
 ```bash
-# 1. Core (H0)
-git -C ~/projects/clearer-engineering-harness checkout main && git -C ~/projects/clearer-engineering-harness pull
-bash ~/projects/clearer-engineering-harness/install.sh
+# 1. Core (H0) — detecta antigravity-clearer-engineering-harness (trabalho) ou clearer-engineering-harness (casa)
+CORE_DIR="$HOME/projects/antigravity-clearer-engineering-harness"
+[ -d "$CORE_DIR" ] || CORE_DIR="$HOME/projects/clearer-engineering-harness"
+git -C "$CORE_DIR" checkout main && git -C "$CORE_DIR" pull origin main
+bash "$CORE_DIR/install.sh"
 
 # 2. Enhancements (3rd-party unificado)
 git -C ~/projects/antigravity-harness-enhancements checkout main && git -C ~/projects/antigravity-harness-enhancements pull

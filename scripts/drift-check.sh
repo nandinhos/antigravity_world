@@ -43,7 +43,11 @@ for arg in "$@"; do
 done
 
 PROJECTS_ROOT="${ANTIGRAVITY_PROJECTS_DIR:-${HOME}/projects}"
-CORE_REPO="${PROJECTS_ROOT}/clearer-engineering-harness"
+if [[ -d "${PROJECTS_ROOT}/antigravity-clearer-engineering-harness" ]]; then
+  CORE_REPO="${PROJECTS_ROOT}/antigravity-clearer-engineering-harness"
+else
+  CORE_REPO="${PROJECTS_ROOT}/clearer-engineering-harness"
+fi
 ENH_REPO="${PROJECTS_ROOT}/antigravity-harness-enhancements"
 BENCH_REPO="${PROJECTS_ROOT}/benchmark-antigravity"
 DISPATCHER_FILE="${ENH_REPO}/hooks/hooks_dispatcher.py"
