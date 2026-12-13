@@ -67,6 +67,53 @@
           "evidence": "Filtrado na revisão de RESEARCH-SOURCES.md"
         }
       ]
+    },
+    "2026-12-13-radar-report.html": {
+      "description": "Ciclo Google-First v2.40.0 / CLI v1.5.30 — Hardening 0600 MCP, Guard AST run_workflow e Paridade APP 2.0",
+      "slug": "ciclo-v2-40-mcp-0600-run-workflow-guard",
+      "date_ptbr": "13/12/2026 03:38",
+      "topics": [
+        {
+          "id": "RADAR-01",
+          "title": "Hardening 0600 em ~/.gemini/config/mcp_config.json (bootstrap-workstation.sh)",
+          "status": "implemented",
+          "status_label": "IMPLEMENTADO",
+          "summary": "Adicionado os.chmod(mcp_file, 0o600) e chmod 600 no bootstrap-workstation.sh; arquivo ativo endurecido de 644 para 600.",
+          "evidence": "stat 600 ~/.gemini/config/mcp_config.json · 0 B em always_on"
+        },
+        {
+          "id": "HOOK-OPT-04",
+          "title": "Guard AST Top-Level Await para run_workflow em hooks_dispatcher.py",
+          "status": "implemented",
+          "status_label": "IMPLEMENTADO",
+          "summary": "Homologado run_workflow no matcher de hooks.json e no hooks_dispatcher.py com ast.PyCF_ALLOW_TOP_LEVEL_AWAIT e validacao fail-closed de Script/ScriptPath.",
+          "evidence": "8/8 pytest PASS · EXPERIENCE.md atualizado (0 B em always_on)"
+        },
+        {
+          "id": "RADAR-05",
+          "title": "Revalidacao ADR-003 (hub-2.40.0 / agy 1.5.30) + parser agy changelog",
+          "status": "implemented",
+          "status_label": "IMPLEMENTADO",
+          "summary": "PARITY-MATRIX.md atualizado para hub-2.40.0 / agy 1.5.30, radar-check.py integrado ao agy changelog local e baseline congelado.",
+          "evidence": "drift-check 6/6 PASS · 11/11 unittest PASS"
+        },
+        {
+          "id": "RADAR-02-04",
+          "title": "Manutencao dos Elos 1-3 (safety-gate, OPT-002, OPT-003, HOOK-OPT-03) e always_on",
+          "status": "implemented",
+          "status_label": "MANTIDO (0 CODIGO)",
+          "summary": "Nenhuma aposentadoria acionada; orcamento always_on mantido em 20.600 / 22.000 B com zero alteracao no Core CEH.",
+          "evidence": "drift-check always_on 20.600 B · EXPERIENCE.md sem gatilho obsoleto"
+        },
+        {
+          "id": "RADAR-06",
+          "title": "Tutorial build-3d-pop-out-poster-studio (llms.txt) e mcp-app-development (ui://)",
+          "status": "discarded",
+          "status_label": "DESCARTADO (SEM IMPACTO / YAGNI)",
+          "summary": "Tutorial de app 3D de exemplo nao afeta o Harness; UIs de MCP Apps sao YAGNI frente a dashboard/ e studio/ existentes.",
+          "evidence": "Inspecao direta de build-3d-pop-out-poster-studio.md e mcp-app-development/SKILL.md"
+        }
+      ]
     }
   }
 }

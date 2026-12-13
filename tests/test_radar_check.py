@@ -182,6 +182,60 @@ class RadarCheckTests(unittest.TestCase):
         dt = datetime.datetime(2026, 12, 10, 0, 49)
         self.assertEqual(radar_check.format_ptbr_datetime(dt), "10/12/2026 00:49")
 
+    def test_parse_local_agy_changelog_and_new_harness_findings(self) -> None:
+        sample_local = """1.5.30:
+· Improved shell command permission security by blocking prefix allow on execution-hijacking variables.
+· Fixed PreToolUse hooks in hooks.json omitting decision returning deny instead of allow.
+· Fixed built-in skills counting against the 20,000-token user customization budget.
+
+1.5.29:
+· Improved local credential security by writing mcp_config.json with owner-only 0600 permissions.
+· Fixed file-permission matching across symlink loops and symlinked ancestors.
+"""
+        rels = radar_check.parse_local_agy_changelog(sample_local, max_releases=2)
+        self.assertEqual(len(rels), 2)
+        self.assertEqual(rels[0]["version"], "v1.5.30")
+        self.assertEqual(rels[0]["total_bullets"], 3)
+        self.assertGreater(
+            radar_check._version_tuple("v1.5.30"),
+            radar_check._version_tuple("v1.5.16"),
+        )
+
+        parsed = {
+            "raw_bytes": 1000,
+            "filtered_bytes": 300,
+            "compression_pct": 70.0,
+            "surfaces": {
+                "Antigravity App": [
+                    {
+                        "version": "v2.40.0",
+                        "release_path": "/releases?tab=hub&version=2.40.0",
+                        "date": "December 11, 2026",
+                        "headline": "Updates",
+                        "total_bullets": 2,
+                        "relevant_bullets": [
+                            {"text": "Updated Marketplace plugin upgrades to keep plugins enabled.", "keywords": ["plugin"]},
+                            {"text": "Fixed final reply folding when a hook notice appeared.", "keywords": ["hook"]},
+                        ],
+                    }
+                ],
+                "Antigravity CLI": rels,
+            },
+        }
+        findings = radar_check.build_findings(
+            changelog=parsed,
+            surface_deltas={"Antigravity App": "NOVA_RELEASE", "Antigravity CLI": "NOVA_RELEASE"},
+            llms_diff={"total": 1, "added": [], "removed": []},
+            link_checks=[],
+            drift={"available": True, "status": "PASS", "checks": {"always_on_budget": {"total_bytes": 20600, "limit_bytes": 22000}}},
+            telemetry={"available": True, "days": 7, "files_count": 1, "total": 10, "allow": 10, "deny": 0, "overwrite": 0, "avg_latency_ms": 10.0, "p95_latency_ms": 20.0, "stages": {}, "top_rules": []},
+        )
+        titles = " | ".join(f["title"] for f in findings)
+        self.assertIn("mcp_config.json para 0600", titles)
+        self.assertIn("PreToolUse sem decision", titles)
+        self.assertIn("20k tokens", titles)
+        self.assertIn("env-hijack e bypass por symlink", titles)
+
 
 if __name__ == "__main__":
     unittest.main()

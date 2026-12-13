@@ -16,6 +16,7 @@ import json
 import math
 import os
 import re
+import shutil
 import subprocess
 import urllib.error
 import urllib.request
@@ -57,6 +58,8 @@ MD_URL_RE = re.compile(r"\]\((https?://[^)\s]+)\)")
 LLMS_URL_RE = re.compile(r"https?://[^\s)\]>\"']+")
 EXP_HEADING_RE = re.compile(r"^###\s+`([^`]+)`\s+[—–-]\s+(.+)$")
 EXP_TRIGGER_RE = re.compile(r"^\-\s+\*\*Gatilho de revis[aã]o:\*\*\s*(.+)$", re.IGNORECASE)
+LOCAL_CLI_VER_RE = re.compile(r"^v?(\d+\.\d+\.\d+):\s*$")
+SEMVER_TUPLE_RE = re.compile(r"(\d+)\.(\d+)\.(\d+)")
 
 
 def utc_now() -> datetime.datetime:
@@ -216,6 +219,75 @@ def parse_changelog(markdown_text: str, max_releases_per_surface: int = 2) -> di
         "compression_pct": compression_pct,
         "surfaces": surfaces,
     }
+
+
+def _version_tuple(ver: str) -> tuple[int, int, int]:
+    m = SEMVER_TUPLE_RE.search(ver or "")
+    if not m:
+        return (0, 0, 0)
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3)))
+
+
+def parse_local_agy_changelog(raw_text: str, max_releases: int = 2) -> list[dict[str, Any]]:
+    """Parseia a saida de `agy changelog` para o formato de releases do Radar."""
+    releases: list[dict[str, Any]] = []
+    current: dict[str, Any] | None = None
+
+    for raw_line in raw_text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+
+        ver_m = LOCAL_CLI_VER_RE.match(line)
+        if ver_m:
+            if len(releases) >= max_releases:
+                current = None
+                break
+            ver_num = ver_m.group(1)
+            current = {
+                "version": f"v{ver_num}",
+                "release_path": "local://agy-changelog",
+                "date": "CLI Local (agy changelog)",
+                "headline": f"Antigravity CLI v{ver_num} (instalado localmente)",
+                "total_bullets": 0,
+                "relevant_bullets": [],
+            }
+            releases.append(current)
+            continue
+
+        if current is None:
+            continue
+
+        if line.startswith("· ") or line.startswith("* ") or line.startswith("- "):
+            bullet = re.sub(r"^[·\*\-]\s+", "", line).strip()
+            current["total_bullets"] += 1
+            low = bullet.lower()
+            matched_kw = [kw for kw in HARNESS_KEYWORDS if kw in low]
+            if matched_kw:
+                current["relevant_bullets"].append(
+                    {"text": bullet, "keywords": sorted(set(matched_kw))}
+                )
+
+    return releases
+
+
+def fetch_local_agy_changelog(timeout: float = 6.0) -> str:
+    """Executa `agy changelog` localmente em modo somente leitura."""
+    agy_bin = shutil.which("agy") or str(Path.home() / ".local" / "bin" / "agy")
+    agy_path = Path(agy_bin)
+    if not agy_path.is_file():
+        return ""
+    try:
+        res = subprocess.run(
+            [str(agy_path), "changelog"],
+            shell=False,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+        return res.stdout if res.returncode == 0 else ""
+    except (OSError, subprocess.SubprocessError):
+        return ""
 
 
 def extract_llms_urls(llms_text: str) -> list[str]:
@@ -408,6 +480,7 @@ def build_findings(
     link_checks: list[dict[str, Any]],
     drift: dict[str, Any],
     telemetry: dict[str, Any],
+    mcp_0600_enforced: bool = False,
 ) -> list[dict[str, Any]]:
     """Motor deterministico de beneficios, evidencias e recomendacoes (espaco fechado)."""
     findings: list[dict[str, Any]] = []
@@ -476,9 +549,11 @@ def build_findings(
 
     # 2. Analise deterministica das releases mais recentes do changelog
     app_rels = changelog.get("surfaces", {}).get("Antigravity App", [])
+    app_text = ""
     if app_rels:
         latest_app = app_rels[0]
         all_text = " ".join(b["text"].lower() for b in latest_app.get("relevant_bullets", []))
+        app_text = all_text
         if "hooks.json" in all_text or "agent plugins 1.1.0" in all_text:
             add_finding(
                 severity="ALTA",
@@ -518,6 +593,78 @@ def build_findings(
                 next_step="Rodar bateria micro-behavioral de seguranca em benchmark-antigravity (uv run probe compare).",
             )
 
+    cli_rels = changelog.get("surfaces", {}).get("Antigravity CLI", [])
+    cli_recent_text = " ".join(
+        b["text"].lower()
+        for rel in cli_rels[:2]
+        for b in rel.get("relevant_bullets", [])
+    )
+
+    if "mcp_config.json" in cli_recent_text and "0600" in cli_recent_text:
+        if mcp_0600_enforced:
+            add_finding(
+                severity="BAIXA",
+                category="SEGURANCA_GUARDRAILS",
+                title="Provisionamento mcp_config.json alinhado a 0600 (CLI v1.5.29 + bootstrap-workstation.sh)",
+                evidence_detail="bootstrap-workstation.sh ja aplica chmod 0600 em ~/.gemini/config/mcp_config.json, alinhado ao padrao nativo do CLI v1.5.29+ e a security-policy.md.",
+                evidence_url="../antigravity-harness-enhancements/bootstrap-workstation.sh",
+                expected_benefit="Protecao consistente de segredos e headers MCP em disco.",
+                cost_and_risk="0 B em always_on; implementado e validado.",
+                recommended_action="MONITORAR",
+                next_step="Manter verificacao de permissao 0600 no bootstrap-workstation.sh.",
+            )
+        else:
+            add_finding(
+                severity="MEDIA",
+                category="SEGURANCA_GUARDRAILS",
+                title="CLI endurece mcp_config.json para 0600 (gap em bootstrap-workstation.sh)",
+                evidence_detail="CLI v1.5.29 passa a gravar mcp_config.json com permissao 0600; enhancements/bootstrap-workstation.sh ainda grava ~/.gemini/config/mcp_config.json sem chmod 0600.",
+                evidence_url="../antigravity-harness-enhancements/bootstrap-workstation.sh",
+                expected_benefit="Alinhar provisionamento do Harness ao padrao 0600 nativo do CLI e a security-policy.md do CEH.",
+                cost_and_risk="0 B em always_on; patch cirurgico de 1 linha (os.chmod 0o600) em bootstrap-workstation.sh.",
+                recommended_action="ABRIR_PROPOSTA_PROPOSE",
+                next_step="Se aprovado: adicionar os.chmod(mcp_file, 0o600) em bootstrap-workstation.sh e validar com drift-check.",
+            )
+
+    if ("pretooluse" in cli_recent_text and "decision" in cli_recent_text) or "hook notice" in app_text:
+        add_finding(
+            severity="BAIXA",
+            category="SEGURANCA_GUARDRAILS",
+            title="Runtime corrige PreToolUse sem decision (CLI v1.5.30) e colapso visual de hook notice (App v2.40.0)",
+            evidence_detail="Hooks PreToolUse omitindo decision nao geram mais falso deny e avisos de hook nao ocultam mais a resposta final; hooks_dispatcher.py (0.9.4-ponytail) ja emite decision explicito em todos os Elos.",
+            evidence_url="../antigravity-harness-enhancements/hooks/hooks_dispatcher.py",
+            expected_benefit="Maior estabilidade e zero falso bloqueio no Elo 3 (overwrite) e UI Desktop, sem precisar alterar codigo do dispatcher.",
+            cost_and_risk="Zero codigo e 0 B em always_on.",
+            recommended_action="MONITORAR",
+            next_step="Nenhuma mudanca necessaria em hooks_dispatcher.py (manter contrato explicito atual).",
+        )
+
+    if "20,000-token" in cli_recent_text or "plugin upgrades" in app_text:
+        add_finding(
+            severity="BAIXA",
+            category="OPORTUNIDADE_ANTI_OVER_SCAFFOLDING",
+            title="Skills built-in isentas do budget de 20k tokens (CLI v1.5.30) e upgrades de plugins sem resetar hooks (App v2.40.0)",
+            evidence_detail="As 18 skills nativas (native_swarm*, run-workflow, mcp-app-development) nao consomem mais o budget das skills do usuario (e native_swarm usa disable-model-invocation: true, sem conflito com clearer/bc-harness), enquanto always_on segue em 20.600 / 22.000 B.",
+            evidence_url="./PARITY-MATRIX.md",
+            expected_benefit="Elimina risco de truncamento precoce do catalogo de skills customizadas e evita desativacao acidental do plugin CEH em updates.",
+            cost_and_risk="Zero codigo e 0 B em always_on.",
+            recommended_action="MONITORAR",
+            next_step="Manter regras always_on atuais; nenhuma poda adicional necessaria neste ciclo.",
+        )
+
+    if "execution-hijacking" in cli_recent_text or "symlink" in cli_recent_text:
+        add_finding(
+            severity="BAIXA",
+            category="OPORTUNIDADE_ANTI_OVER_SCAFFOLDING",
+            title="Hardening nativo contra env-hijack e bypass por symlink (CLI v1.5.29-v1.5.30) vs camadas do Harness",
+            evidence_detail="Runtime bloqueia prefix-allow com variaveis sensiveis (PATH, LD_*, PYTHONPATH, GIT_SSH_COMMAND) e loops de symlink, mas NAO substitui topologia DEV/HML/PRD (safety-gate.py), -maxdepth + killpg (OPT-002) nem compressao rtk (HOOK-OPT-03).",
+            evidence_url="../antigravity-harness-enhancements/EXPERIENCE.md",
+            expected_benefit="Defesa em profundidade gratuita do runtime sem invalidar nenhum gatilho de EXPERIENCE.md.",
+            cost_and_risk="Zero aposentadoria neste ciclo (evita regressao de protecao por ambiente e economia de tokens).",
+            recommended_action="MONITORAR",
+            next_step="Manter Elos 1, 1.5, 2 e 3 ativos sem alteracao.",
+        )
+
     # Novas releases detectadas contra baseline em qualquer superficie
     new_surfaces = [s for s, st in surface_deltas.items() if st == "NOVA_RELEASE"]
     if new_surfaces:
@@ -529,8 +676,8 @@ def build_findings(
             evidence_url=CHANGELOG_URL,
             expected_benefit="Manter o harness sincronizado com releases oficiais antes que surja drift.",
             cost_and_risk="Baixo (somente leitura ate voce decidir abrir proposta).",
-            recommended_action="MONITORAR",
-            next_step="Revisar bullets filtrados abaixo e atualizar baseline com --save-baseline apos triagem.",
+            recommended_action="ATUALIZAR_PARIDADE",
+            next_step="Apos escolher quais itens implementar, atualizar PARITY-MATRIX.md (hub-2.40.0 / agy 1.5.30) e rodar ./scripts/radar-check.py --save-baseline.",
         )
 
     # 3. Link Rot em RESEARCH-SOURCES.md
@@ -1243,9 +1390,35 @@ def collect_radar_report(
     link_checks: list[dict[str, Any]] = []
 
     if not offline:
-        st_cl, _, cl_text = fetch_text(CHANGELOG_URL, timeout=12.0)
+        st_cl, _, cl_text = fetch_text(CHANGELOG_URL, timeout=25.0)
+        if st_cl != 200 or len(cl_text) < 200_000:
+            st_retry, _, cl_retry = fetch_text(CHANGELOG_URL, timeout=25.0)
+            if st_retry == 200 and len(cl_retry) > len(cl_text):
+                st_cl, cl_text = st_retry, cl_retry
         if st_cl == 200 and cl_text:
             changelog_data = parse_changelog(cl_text, max_releases_per_surface=max_releases)
+
+        local_cli_raw = fetch_local_agy_changelog()
+        local_cli_rels = parse_local_agy_changelog(local_cli_raw, max_releases=max_releases)
+        if local_cli_rels:
+            web_cli_rels = changelog_data.get("surfaces", {}).get("Antigravity CLI", [])
+            web_cli_top = web_cli_rels[0]["version"] if web_cli_rels else "0.0.0"
+            if _version_tuple(local_cli_rels[0]["version"]) > _version_tuple(web_cli_top):
+                changelog_data.setdefault("surfaces", {})["Antigravity CLI"] = local_cli_rels
+                changelog_data["raw_bytes"] = int(changelog_data.get("raw_bytes", 0)) + len(
+                    local_cli_raw.encode("utf-8")
+                )
+                filtered_bytes = sum(
+                    len(b["text"].encode("utf-8"))
+                    for rels in changelog_data["surfaces"].values()
+                    for rel in rels
+                    for b in rel.get("relevant_bullets", [])
+                )
+                raw_bytes = changelog_data["raw_bytes"]
+                changelog_data["filtered_bytes"] = filtered_bytes
+                changelog_data["compression_pct"] = (
+                    round((1.0 - (filtered_bytes / raw_bytes)) * 100.0, 2) if raw_bytes > 0 else 0.0
+                )
 
         st_llms, _, llms_text = fetch_text(LLMS_TXT_URL, timeout=10.0)
         if st_llms == 200 and llms_text:
@@ -1277,7 +1450,23 @@ def collect_radar_report(
     drift = run_drift_check(repo_root)
     telemetry = aggregate_telemetry(enhancements_dir, days=days)
     experience_triggers = parse_experience_triggers(enhancements_dir)
-    findings = build_findings(changelog_data, surface_deltas, llms_diff, link_checks, drift, telemetry)
+    bootstrap_path = enhancements_dir / "bootstrap-workstation.sh"
+    mcp_0600_enforced = False
+    if bootstrap_path.is_file():
+        try:
+            bs_txt = bootstrap_path.read_text(encoding="utf-8", errors="replace")
+            mcp_0600_enforced = "mcp_config.json" in bs_txt and ("0o600" in bs_txt or "chmod 600" in bs_txt)
+        except OSError:
+            mcp_0600_enforced = False
+    findings = build_findings(
+        changelog_data,
+        surface_deltas,
+        llms_diff,
+        link_checks,
+        drift,
+        telemetry,
+        mcp_0600_enforced=mcp_0600_enforced,
+    )
 
     return {
         "timestamp_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
