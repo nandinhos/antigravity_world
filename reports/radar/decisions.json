@@ -114,6 +114,37 @@
           "evidence": "Inspecao direta de build-3d-pop-out-poster-studio.md e mcp-app-development/SKILL.md"
         }
       ]
+    },
+    "2026-12-15-radar-report.html": {
+      "description": "Ciclo Google-First App v2.41.0 (hub-2.40.1) / CLI v1.5.31 — Ganhos Nativos (0 Código), Revalidação ADR-003 e Novos Índices llms.txt",
+      "slug": "ciclo-v2-41-cli-1-5-31-paridade-ganhos-nativos",
+      "date_ptbr": "15/12/2026 00:22",
+      "topics": [
+        {
+          "id": "RADAR-05",
+          "title": "Revalidação ADR-003 (hub-2.40.1 / agy 1.5.31) + baseline App v2.41.0",
+          "status": "implemented",
+          "status_label": "IMPLEMENTADO",
+          "summary": "PARITY-MATRIX.md e 04-backlog-evolucao.md revalidados em hub-2.40.1 / agy 1.5.31 (App v2.41.0 publicado em rollout gradual) e baseline congelado.",
+          "evidence": "drift-check 6/6 PASS · stat 600 mcp_config.json · 11/11 unittest PASS"
+        },
+        {
+          "id": "RADAR-01-04",
+          "title": "Absorção de ganhos nativos (CLI 1.5.31 / App v2.40.1-2.41.0) e manutenção dos Elos 1-3",
+          "status": "implemented",
+          "status_label": "MANTIDO (0 CÓDIGO)",
+          "summary": "Isolamento de cwd em scratch/ para hooks standalone, fim de HTTP_PROXY/SSL_CERT_FILE sem regra ativa, I/O incremental e paridade Desktop 2.0 absorvidos sem alterar Core ou dispatcher.",
+          "evidence": "always_on 20.600 / 22.000 B · EXPERIENCE.md sem gatilho obsoleto"
+        },
+        {
+          "id": "RADAR-06",
+          "title": "Novas entradas em llms.txt (docs/llms.txt, api/marketplace e 2 guias learn/*)",
+          "status": "discarded",
+          "status_label": "MONITORADO / YAGNI",
+          "summary": "Endpoints machine-readable docs/llms.txt e api/marketplace incorporados ao baseline; tutoriais non-code draft-a-launch-brief e knowledge-work descartados por YAGNI.",
+          "evidence": "radar-baseline.json congelado com 182 URLs"
+        }
+      ]
     }
   }
 }

@@ -65,6 +65,62 @@
               <td>
                 <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-0">
                   <span class="chev" aria-hidden="true">▸</span>
+                  <span class="desc-text">Ciclo Google-First App v2.41.0 (hub-2.40.1) / CLI v1.5.31 — Ganhos Nativos (0 Código), Revalidação ADR-003 e Novos Índices llms.txt</span>
+                </button>
+              </td>
+              <td>
+                <div class="slug-code"><code>ciclo-v2-41-cli-1-5-31-paridade-ganhos-nativos</code></div>
+                <a class="open-link" href="./2026-12-15-radar-report.html">Abrir relatorio completo ↗</a>
+              </td>
+              <td class="date-cell">15/12/2026 00:22</td>
+              <td><span class="pill-imp">2 implementado(s)</span> <span class="pill-disc">1 descartado(s)</span></td>
+            </tr>
+            <tr id="detail-0" class="detail-row" hidden>
+              <td colspan="4">
+                <div class="detail-box">
+                  <div class="detail-head">
+                    <strong>Super Resumo dos Topicos Macros</strong>
+                    <a class="open-link" href="./2026-12-15-radar-report.html">Ver relatorio completo (42 KB) ↗</a>
+                  </div>
+                  <div class="topics-grid">
+                <div class="topic-card topic-implemented">
+                  <div class="topic-head">
+                    <span class="pill-imp">IMPLEMENTADO</span>
+                    <code>RADAR-05</code>
+                  </div>
+                  <div class="topic-title">Revalidação ADR-003 (hub-2.40.1 / agy 1.5.31) + baseline App v2.41.0</div>
+                  <div class="topic-summary">PARITY-MATRIX.md e 04-backlog-evolucao.md revalidados em hub-2.40.1 / agy 1.5.31 (App v2.41.0 publicado em rollout gradual) e baseline congelado.</div>
+                  <div class="topic-evidence">drift-check 6/6 PASS · stat 600 mcp_config.json · 11/11 unittest PASS</div>
+                </div>
+
+                <div class="topic-card topic-implemented">
+                  <div class="topic-head">
+                    <span class="pill-imp">MANTIDO (0 CÓDIGO)</span>
+                    <code>RADAR-01-04</code>
+                  </div>
+                  <div class="topic-title">Absorção de ganhos nativos (CLI 1.5.31 / App v2.40.1-2.41.0) e manutenção dos Elos 1-3</div>
+                  <div class="topic-summary">Isolamento de cwd em scratch/ para hooks standalone, fim de HTTP_PROXY/SSL_CERT_FILE sem regra ativa, I/O incremental e paridade Desktop 2.0 absorvidos sem alterar Core ou dispatcher.</div>
+                  <div class="topic-evidence">always_on 20.600 / 22.000 B · EXPERIENCE.md sem gatilho obsoleto</div>
+                </div>
+
+                <div class="topic-card topic-discarded">
+                  <div class="topic-head">
+                    <span class="pill-disc">MONITORADO / YAGNI</span>
+                    <code>RADAR-06</code>
+                  </div>
+                  <div class="topic-title">Novas entradas em llms.txt (docs/llms.txt, api/marketplace e 2 guias learn/*)</div>
+                  <div class="topic-summary">Endpoints machine-readable docs/llms.txt e api/marketplace incorporados ao baseline; tutoriais non-code draft-a-launch-brief e knowledge-work descartados por YAGNI.</div>
+                  <div class="topic-evidence">radar-baseline.json congelado com 182 URLs</div>
+                </div>
+                </div>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="summary-row" data-target="detail-1">
+              <td>
+                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-1">
+                  <span class="chev" aria-hidden="true">▸</span>
                   <span class="desc-text">Ciclo Google-First v2.40.0 / CLI v1.5.30 — Hardening 0600 MCP, Guard AST run_workflow e Paridade APP 2.0</span>
                 </button>
               </td>
@@ -75,7 +131,7 @@
               <td class="date-cell">13/12/2026 03:38</td>
               <td><span class="pill-imp">4 implementado(s)</span> <span class="pill-disc">1 descartado(s)</span></td>
             </tr>
-            <tr id="detail-0" class="detail-row" hidden>
+            <tr id="detail-1" class="detail-row" hidden>
               <td colspan="4">
                 <div class="detail-box">
                   <div class="detail-head">
@@ -137,9 +193,9 @@
               </td>
             </tr>
 
-            <tr class="summary-row" data-target="detail-1">
+            <tr class="summary-row" data-target="detail-2">
               <td>
-                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-1">
+                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-2">
                   <span class="chev" aria-hidden="true">▸</span>
                   <span class="desc-text">Ciclo Google-First v2.39.0 — Poda always_on, Paridade APP 2.0, MCP Graphify e Probe de Segurança</span>
                 </button>
@@ -151,7 +207,7 @@
               <td class="date-cell">10/12/2026 00:49</td>
               <td><span class="pill-imp">4 implementado(s)</span> <span class="pill-disc">3 descartado(s)</span></td>
             </tr>
-            <tr id="detail-1" class="detail-row" hidden>
+            <tr id="detail-2" class="detail-row" hidden>
               <td colspan="4">
                 <div class="detail-box">
                   <div class="detail-head">
@@ -166,7 +222,7 @@
                   </div>
                   <div class="topic-title">Poda always_on (RULE-OPT-02): macos-symlink-resolution.md -&gt; trigger: glob</div>
                   <div class="topic-summary">Carga fixa caiu de 21.910 B para 20.600 B (-1.310 B, folga de 1.400 B) mantendo 100% da proteção em testes Python.</div>
-                  <div class="topic-evidence">Commit ae17357 (enhancements) · drift-check 6/6 PASS</div>
+                  <div class="topic-evidence">Commit c1d9ad5 / 18aaba2 (enhancements) · drift-check 6/6 PASS</div>
                 </div>
 
                 <div class="topic-card topic-implemented">
@@ -176,7 +232,7 @@
                   </div>
                   <div class="topic-title">Paridade APP Desktop 2.0 (hub-2.39.0) + fix permanente graphifyy[mcp]</div>
                   <div class="topic-summary">9/10 componentes promovidos para OBSERVED em PARITY-MATRIX.md; MCP graphify 0.9.129 corrigido e blindado no bootstrap-workstation.sh.</div>
-                  <div class="topic-evidence">Commits d79532d (world) e 749e23f (enhancements) · MCP graphify verde</div>
+                  <div class="topic-evidence">Commits 1cbc4b7 (world) e b40f5f7 / 18aaba2 (enhancements) · MCP graphify verde</div>
                 </div>
 
                 <div class="topic-card topic-implemented">

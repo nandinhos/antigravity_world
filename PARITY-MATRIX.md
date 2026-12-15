@@ -3,7 +3,7 @@
 - **Escopo:** `ST-04` — Paridade entre superfícies do ecossistema Antigravity (`RADAR-02` Fase 1)
 - **ADR de Referência:** [ADR-003-paridade-app-ide-cli.md](ADRs/ADR-003-paridade-app-ide-cli.md)
 - **Validação Automatizada:** [scripts/drift-check.sh](scripts/drift-check.sh) (`Check [6/6] surface_parity`)
-- **Última Validação no APP Desktop 2.0:** `2026-12-13` — cliente **`Antigravity App hub-2.40.0`** (`ANTIGRAVITY_LS_VERSION=hub-2.40.0`, CLI **`agy 1.5.30`**, WSL2 Linux).
+- **Última Validação no APP Desktop 2.0:** `2026-12-15` — cliente **`Antigravity App hub-2.40.1`** (`ANTIGRAVITY_LS_VERSION=hub-2.40.1`, CLI **`agy 1.5.31`**, WSL2 Linux; changelog oficial em `v2.41.0` sob rollout gradual).
 - **Política de Evidência:** Apenas estados comprovados por inspeção local, testes ou execução direta são marcados como `OBSERVED`. Qualquer item sem evidência direta na UI do Antigravity Desktop 2.0 é explicitamente marcado como `UNKNOWN`.
 
 ---
@@ -12,29 +12,29 @@
 
 ### 1.1 Core (`clearer-engineering-harness`)
 
-| Componente | Caminho Canônico | `CLI` (`agy 1.5.30`) | `IDE` (Antigravity IDE / Workspace) | `APP Desktop 2.0` (`hub-2.40.0`) | Evidência / Observação |
+| Componente | Caminho Canônico | `CLI` (`agy 1.5.31`) | `IDE` (Antigravity IDE / Workspace) | `APP Desktop 2.0` (`hub-2.40.1`) | Evidência / Observação |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `rules/*.md` | `clearer-engineering/rules/*.md` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Todos os 7 arquivos `.md` do plugin carregados ao vivo na sessão `hub-2.40.0`; orçamento `always_on` em `20.600 / 22.000 B` (`drift-check.sh [3/6]`). |
-| `safety-gate.py` | `clearer-engineering/scripts/safety-gate.py` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Executável (`-rwxr-xr-x`); validado ao vivo em `hub-2.40.0` via `hooks_dispatcher.py` (bloqueios reais de `PRODUCTION LOCK`, `FAIL-CLOSED` e `G9/AL1`). |
-| `ceh_core.api` | `clearer-engineering/scripts/ceh_core/api.py` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Contrato público importado sem erros pelo `hooks_dispatcher.py` em execução real na sessão `hub-2.40.0` e verificado em `drift-check.sh [6/6]`. |
-| `ceh-doctor.sh` | `clearer-engineering/scripts/ceh-doctor.sh` | `OBSERVED` | `OBSERVED` | `OBSERVED (terminal)` | Executável presente (`-rwxr-xr-x`); acessível via terminal integrado na sessão `hub-2.40.0` (sem painel dedicado na UI). |
+| `rules/*.md` | `clearer-engineering/rules/*.md` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Todos os 7 arquivos `.md` do plugin carregados ao vivo na sessão `hub-2.40.1`; orçamento `always_on` em `20.600 / 22.000 B` (`drift-check.sh [3/6]`). |
+| `safety-gate.py` | `clearer-engineering/scripts/safety-gate.py` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Executável (`-rwxr-xr-x`); validado ao vivo em `hub-2.40.1` via `hooks_dispatcher.py` (bloqueios reais de `PRODUCTION LOCK`, `FAIL-CLOSED` e `G9/AL1`). |
+| `ceh_core.api` | `clearer-engineering/scripts/ceh_core/api.py` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Contrato público importado sem erros pelo `hooks_dispatcher.py` em execução real na sessão `hub-2.40.1` e verificado em `drift-check.sh [6/6]`. |
+| `ceh-doctor.sh` | `clearer-engineering/scripts/ceh-doctor.sh` | `OBSERVED` | `OBSERVED` | `OBSERVED (terminal)` | Executável presente (`-rwxr-xr-x`); acessível via terminal integrado na sessão `hub-2.40.1` (sem painel dedicado na UI). |
 | `ceh-stop-guard.py` | `clearer-engineering/scripts/ceh-stop-guard.py` | `OBSERVED` | `OBSERVED` | `DISABLED (config)` | Explicitamente `"enabled": false` em `~/.gemini/config/hooks.json` (hooks `Stop` ativos: `ralph-stop-guard` e `antigravity-windows-sync`). |
 
 ### 1.2 Enhancements (`antigravity-harness-enhancements`)
 
-| Componente | Caminho Canônico | `CLI` (`agy 1.5.30`) | `IDE` (Antigravity IDE / Workspace) | `APP Desktop 2.0` (`hub-2.40.0`) | Evidência / Observação |
+| Componente | Caminho Canônico | `CLI` (`agy 1.5.31`) | `IDE` (Antigravity IDE / Workspace) | `APP Desktop 2.0` (`hub-2.40.1`) | Evidência / Observação |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `hooks_dispatcher.py` | `~/.gemini/config/hooks/hooks_dispatcher.py` (origem: `hooks/hooks_dispatcher.py`) | `OBSERVED` | `OBSERVED` | `OBSERVED` | Ativo (`unified-guardrails-dispatcher`, `PreToolUse`, incluindo `run_workflow` com AST `top-level await` via `HOOK-OPT-04`) e gravando telemetria ao vivo em `telemetry/runs/2026-12-13-fernando-casa.jsonl`. |
-| `context_mode_advisory_router.py` | `~/.gemini/config/hooks/context_mode_advisory_router.py` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Executando na cadeia `elo3_1..elo3_3` em `hub-2.40.0`, confirmado pelos eventos `stage: elo3_3` na telemetria da sessão. |
+| `hooks_dispatcher.py` | `~/.gemini/config/hooks/hooks_dispatcher.py` (origem: `hooks/hooks_dispatcher.py`) | `OBSERVED` | `OBSERVED` | `OBSERVED` | Ativo (`unified-guardrails-dispatcher`, `PreToolUse`, incluindo `run_workflow` com AST `top-level await` via `HOOK-OPT-04`) e gravando telemetria ao vivo em `telemetry/runs/2026-12-15-fernando-casa.jsonl`. |
+| `context_mode_advisory_router.py` | `~/.gemini/config/hooks/context_mode_advisory_router.py` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Executando na cadeia `elo3_1..elo3_3` em `hub-2.40.1`, confirmado pelos eventos `stage: elo3_3` na telemetria da sessão. |
 | `scoped_execution_guard.py` | `~/.gemini/config/hooks/scoped_execution_guard.py` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Integrado à cadeia ativa do `hooks_dispatcher.py` em `~/.gemini/config/hooks/` sem falhas silenciosas. |
-| `rules/guardrails-safety.md` | `~/.gemini/config/rules/guardrails-safety.md` (origem: `rules/guardrails-safety.md`) | `OBSERVED` | `OBSERVED` | `OBSERVED` | Carregado no contexto `always_on` da sessão `hub-2.40.0` (`988 B`, sincronizado com o repo). `macos-symlink-resolution.md` em `trigger: glob` (`RULE-OPT-02`). |
-| `EXPERIENCE.md` | `antigravity-harness-enhancements/EXPERIENCE.md` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Lido/atualizado diretamente na sessão `hub-2.40.0` (`7` entradas incluindo `RULE-OPT-02` e `HOOK-OPT-04`) e consumido por `dashboard/server.py` e `scripts/radar-check.py`. |
+| `rules/guardrails-safety.md` | `~/.gemini/config/rules/guardrails-safety.md` (origem: `rules/guardrails-safety.md`) | `OBSERVED` | `OBSERVED` | `OBSERVED` | Carregado no contexto `always_on` da sessão `hub-2.40.1` (`988 B`, sincronizado com o repo). `macos-symlink-resolution.md` em `trigger: glob` (`RULE-OPT-02`). |
+| `EXPERIENCE.md` | `antigravity-harness-enhancements/EXPERIENCE.md` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Lido/atualizado diretamente na sessão `hub-2.40.1` (`7` entradas incluindo `RULE-OPT-02` e `HOOK-OPT-04`) e consumido por `dashboard/server.py` e `scripts/radar-check.py`. |
 
-### 1.3 Achados de Superfície no `APP Desktop 2.0` (`hub-2.40.0` — 2026-12-13)
+### 1.3 Achados de Superfície no `APP Desktop 2.0` (`hub-2.40.1` / `agy 1.5.31` — 2026-12-15)
 
-1. **PATH & Wrappers (`PASS`):** `$HOME/.gemini/antigravity/bin` é o 1º item do `$PATH`; smoke tests aprovados (`rtk 0.49.0`, `ceh-decide: OK`, `context-mode 2.2.1`, `graphify 0.9.129`).
-2. **Hardening `mcp_config.json` `0600` & `run_workflow` (`PASS`):** `~/.gemini/config/mcp_config.json` endurecido para `0600` (comprovado via `stat`, alinhado ao `agy 1.5.29+`) via `bootstrap-workstation.sh`; `run_workflow` homologado no `matcher` de `hooks.json` e no `hooks_dispatcher.py` (`HOOK-OPT-04`, `8/8 pytest`).
-3. **UI Desktop / Sidebar (`PASS`):** Auto-Heal O(1) do `SIDEBAR_SYNC_V2` (`asar_patched.sig` = `7825329:1797091811`) confirmado sincronizado com `app.asar` do `v2.40.0`.
+1. **PATH & Wrappers (`PASS`):** `$HOME/.gemini/antigravity/bin` é o 1º item do `$PATH`; 7 wrappers verificados (`rtk 0.49.0`, `graphify 0.9.129`, `ceh-decide`, `context-mode`, `agentapi`, `graphify-mcp`, `webm_encoder`).
+2. **Hardening `mcp_config.json` `0600` & `run_workflow` (`PASS`):** `~/.gemini/config/mcp_config.json` endurecido para `0600` (comprovado via `stat`, convergente com `agy plugin import` `0600` do `CLI 1.5.31`) via `bootstrap-workstation.sh`; `run_workflow` homologado no `matcher` de `hooks.json` e no `hooks_dispatcher.py` (`HOOK-OPT-04`, `8/8 pytest`).
+3. **Ganhos Nativos & Rollout Desktop (`PASS`):** runtime local observado em `ANTIGRAVITY_LS_VERSION=hub-2.40.1` com `agy 1.5.31` (logs incrementais em background, skip de writes SQLite no-op, `cwd` isolado em `scratch/` para hooks sem workspace e fim de injeção indevida de `HTTP_PROXY`/`SSL_CERT_FILE`), enquanto `App v2.41.0` consta publicado no changelog oficial em rollout gradual.
 
 ---
 
@@ -70,7 +70,7 @@ Execute os passos abaixo na UI do Antigravity Desktop 2.0 sempre que precisar pr
 - [x] Confirmar que as regras globais (`~/.gemini/config/rules/guardrails-safety.md` e `clearer-engineering/rules/*.md`) estão ativas no contexto da sessão. *(7/7 regras do Core + `guardrails-safety.md` + 6 subagentes + 11 skills ativos.)*
 
 ### Passo 5 — Gatilho de Revalidação (Modelo / Cliente)
-- [x] Registrar versão exata do cliente Antigravity Desktop 2.0, data da validação e modelo utilizado ao alterar qualquer célula de `UNKNOWN` para `OBSERVED`. *(Registrado no cabeçalho: `hub-2.40.0` / `agy 1.5.30`, `2026-12-13`, Gemini 4 Carbon.)*
+- [x] Registrar versão exata do cliente Antigravity Desktop 2.0, data da validação e modelo utilizado ao alterar qualquer célula de `UNKNOWN` para `OBSERVED`. *(Registrado no cabeçalho: `hub-2.40.1` / `agy 1.5.31`, `2026-12-15`, Gemini 4 Carbon.)*
 - [ ] **Regra de revalidação obrigatória (ADR-003):** reexecutar este checklist e atualizar esta matriz a cada:
   1. Atualização de versão minor/major do cliente Antigravity (CLI, IDE ou APP Desktop 2.0);
   2. Mudança de geração de modelo principal (para detectar *over-scaffolding* obsoleto);
