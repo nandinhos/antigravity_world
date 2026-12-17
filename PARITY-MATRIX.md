@@ -14,7 +14,7 @@
 
 | Componente | Caminho Canônico | `CLI` (`agy 1.5.31`) | `IDE` (Antigravity IDE / Workspace) | `APP Desktop 2.0` (`hub-2.40.1`) | Evidência / Observação |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `rules/*.md` | `clearer-engineering/rules/*.md` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Todos os 7 arquivos `.md` do plugin carregados ao vivo na sessão `hub-2.40.1`; orçamento `always_on` em `20.600 / 22.000 B` (`drift-check.sh [3/6]`). |
+| `rules/*.md` | `clearer-engineering/rules/*.md` | `OBSERVED` | `OBSERVED` | `OBSERVED` | `AGENTS.md` enxugado (`4.478 B`, `always_on`) + 6 `*policy.md` em `trigger: model_decision` (`4.071 B`); orçamento `always_on` total em `5.466 / 22.000 B` (`drift-check.sh [3/6]`). |
 | `safety-gate.py` | `clearer-engineering/scripts/safety-gate.py` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Executável (`-rwxr-xr-x`); validado ao vivo em `hub-2.40.1` via `hooks_dispatcher.py` (bloqueios reais de `PRODUCTION LOCK`, `FAIL-CLOSED` e `G9/AL1`). |
 | `ceh_core.api` | `clearer-engineering/scripts/ceh_core/api.py` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Contrato público importado sem erros pelo `hooks_dispatcher.py` em execução real na sessão `hub-2.40.1` e verificado em `drift-check.sh [6/6]`. |
 | `ceh-doctor.sh` | `clearer-engineering/scripts/ceh-doctor.sh` | `OBSERVED` | `OBSERVED` | `OBSERVED (terminal)` | Executável presente (`-rwxr-xr-x`); acessível via terminal integrado na sessão `hub-2.40.1` (sem painel dedicado na UI). |

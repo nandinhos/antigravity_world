@@ -7,7 +7,7 @@
 ![Backlog](https://img.shields.io/badge/Backlog-11%2F11%20Completed-10B981?style=flat-square)
 ![Drift Check](https://img.shields.io/badge/Drift%20Check-6%2F6%20PASS-0EA5E9?style=flat-square)
 ![CI](https://img.shields.io/badge/GitHub%20Actions-3%2F3%20Green-22C55E?style=flat-square)
-![Context Budget](https://img.shields.io/badge/always__on-20.6%20KB%20%2F%2022%20KB-6366F1?style=flat-square)
+![Context Budget](https://img.shields.io/badge/always__on-5.3%20KB%20%2F%2022%20KB-6366F1?style=flat-square)
 
 ---
 
