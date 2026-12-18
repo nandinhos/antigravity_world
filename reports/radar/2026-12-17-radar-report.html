@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Radar Check CEH — 17/12/2026 22:14</title>
+  <title>Radar Check CEH — 17/12/2026 23:08</title>
   <style>
     :root {
       --bg: #f6f4ef;
@@ -148,19 +148,19 @@
     <header class="hero">
       <div class="hero-top">
         <span class="pill-readonly">READ-ONLY · ZERO ALTERACOES NO HARNESS</span>
-        <span class="status-pill status-amber">STATUS: ATENCAO</span>
+        <span class="status-pill status-green">STATUS: SAUDAVEL</span>
       </div>
       <h1>Relatorio Radar Google-First &amp; Saude do Harness CEH</h1>
       <p class="subtitle">
-        Execucao: <strong>17/12/2026 22:14</strong> · Modo: <strong>ONLINE (Fontes Oficiais)</strong> ·
+        Execucao: <strong>17/12/2026 23:08</strong> · Modo: <strong>ONLINE (Fontes Oficiais)</strong> ·
         Compressao de changelog: <strong>1,206,900 B → 23,893 B (98.02% reduzido)</strong> ·
         <a href="./index.html">Ver historico de relatorios</a>
       </p>
       <div class="kpi-grid">
         <div class="kpi">
           <div class="kpi-label">Achados p/ Decisao</div>
-          <div class="kpi-val">3</div>
-          <div class="kpi-sub">0 alta · 1 media</div>
+          <div class="kpi-val">2</div>
+          <div class="kpi-sub">0 alta · 0 media</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">Drift Check Local</div>
@@ -174,8 +174,8 @@
         </div>
         <div class="kpi">
           <div class="kpi-label">Telemetria (7d)</div>
-          <div class="kpi-val">5057</div>
-          <div class="kpi-sub">p95 106.22 ms · 13 deny</div>
+          <div class="kpi-val">5062</div>
+          <div class="kpi-sub">p95 106.21 ms · 13 deny</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">Links Oficiais</div>
@@ -257,36 +257,18 @@
               </dl>
             </article>
 
-            <article class="finding-card sev-med">
-              <div class="finding-head">
-                <div class="finding-meta">
-                  <span class="badge sev-med">MEDIA</span>
-                  <span class="badge badge-neutral">RADAR-02 · PARIDADE_SUPERFICIE</span>
-                  <span class="badge badge-obs">OBSERVED</span>
-                </div>
-                <span class="action-pill">ATUALIZAR_PARIDADE</span>
-              </div>
-              <h3>Novas versoes detectadas desde o baseline: Antigravity App, Antigravity CLI</h3>
-              <dl class="finding-grid">
-                <div><dt>Evidencia Observada</dt><dd>Comparacao de versoes de topo contra .ceh/radar-baseline.json<br><a href="https://antigravity.google/docs/changelog.md" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/changelog.md</a></dd></div>
-                <div><dt>Beneficio Esperado</dt><dd>Manter o harness sincronizado com releases oficiais antes que surja drift.</dd></div>
-                <div><dt>Custo &amp; Risco no Harness</dt><dd>Baixo (somente leitura ate voce decidir abrir proposta).</dd></div>
-                <div><dt>Proximo Passo (Propose → Probe → Compose)</dt><dd>Apos escolher quais itens implementar, atualizar PARITY-MATRIX.md (hub-2.40.0 / agy 1.5.30) e rodar ./scripts/radar-check.py --save-baseline.</dd></div>
-              </dl>
-            </article>
-
             <article class="finding-card sev-low">
               <div class="finding-head">
                 <div class="finding-meta">
                   <span class="badge sev-low">BAIXA</span>
-                  <span class="badge badge-neutral">RADAR-03 · PARIDADE_SUPERFICIE</span>
+                  <span class="badge badge-neutral">RADAR-02 · PARIDADE_SUPERFICIE</span>
                   <span class="badge badge-obs">OBSERVED</span>
                 </div>
                 <span class="action-pill">MONITORAR</span>
               </div>
-              <h3>12 nova(s) pagina(s) oficial(is) em antigravity.google/llms.txt</h3>
+              <h3>2 nova(s) pagina(s) oficial(is) em antigravity.google/llms.txt</h3>
               <dl class="finding-grid">
-                <div><dt>Evidencia Observada</dt><dd>https://antigravity.google/business/, https://antigravity.google/docs/business/, https://antigravity.google/docs/business/authentication/, https://antigravity.google/docs/business/gemini-admin-console/, https://antigravity.google/docs/business/models/<br><a href="https://antigravity.google/llms.txt" target="_blank" rel="noopener noreferrer">https://antigravity.google/llms.txt</a></dd></div>
+                <div><dt>Evidencia Observada</dt><dd>https://antigravity.google/docs/learn/build-interactive-quarterly-review/, https://antigravity.google/docs/migration/jules/<br><a href="https://antigravity.google/llms.txt" target="_blank" rel="noopener noreferrer">https://antigravity.google/llms.txt</a></dd></div>
                 <div><dt>Beneficio Esperado</dt><dd>Descobrir novas especificacoes oficiais (hooks, plugins, SDK ou MCP) assim que publicadas.</dd></div>
                 <div><dt>Custo &amp; Risco no Harness</dt><dd>0 B em always_on.</dd></div>
                 <div><dt>Proximo Passo (Propose → Probe → Compose)</dt><dd>Inspecionar novas URLs e incluir em RESEARCH-SOURCES.md apenas se impactarem o Harness².</dd></div>
@@ -306,7 +288,7 @@
             <div class="surface-card">
               <div class="surface-head">
                 <h4>Antigravity App</h4>
-                <span class="badge badge-neutral">v2.42.0 · NOVA_RELEASE</span>
+                <span class="badge badge-neutral">v2.42.0 · SEM_MUDANCA</span>
               </div>
               <div class="surface-sub">December 17, 2026 — Sectioned settings, browser picker Add to Chat, and image pinch zoom</div>
               <div class="surface-count">Filtrados para Harness²: <strong>18</strong> de 38 itens</div>
@@ -316,7 +298,7 @@
             <div class="surface-card">
               <div class="surface-head">
                 <h4>Antigravity CLI</h4>
-                <span class="badge badge-neutral">v1.6.0 · NOVA_RELEASE</span>
+                <span class="badge badge-neutral">v1.6.0 · SEM_MUDANCA</span>
               </div>
               <div class="surface-sub">CLI Local (agy changelog) — Antigravity CLI v1.6.0 (instalado localmente)</div>
               <div class="surface-count">Filtrados para Harness²: <strong>42</strong> de 53 itens</div>
@@ -370,15 +352,15 @@
             <strong>5466 B</strong> (24.8% do teto).
           </p>
           <p class="subtitle" style="margin-top:8px;">
-            Resumo Telemetria: <code>allow=5030</code> · <code>deny=13</code> ·
-            <code>overwrite=10</code> · media <code>34.65 ms</code> · p95 <code>106.22 ms</code>.
+            Resumo Telemetria: <code>allow=5035</code> · <code>deny=13</code> ·
+            <code>overwrite=10</code> · media <code>34.65 ms</code> · p95 <code>106.21 ms</code>.
           </p>
         </div>
         <div>
           <h3>Eventos por Estagio (Elo 1–3)</h3>
           <table>
             <thead><tr><th>Estagio</th><th style="text-align:right">Eventos</th></tr></thead>
-            <tbody><tr><td><code>unknown</code></td><td class='num'>2193</td></tr><tr><td><code>elo3_3</code></td><td class='num'>1224</td></tr><tr><td><code>passthrough</code></td><td class='num'>1120</td></tr><tr><td><code>elo3_1</code></td><td class='num'>496</td></tr><tr><td><code>elo0</code></td><td class='num'>10</td></tr><tr><td><code>elo3_2</code></td><td class='num'>8</td></tr><tr><td><code>elo1_5</code></td><td class='num'>4</td></tr><tr><td><code>elo3_3_timeout</code></td><td class='num'>2</td></tr></tbody>
+            <tbody><tr><td><code>unknown</code></td><td class='num'>2193</td></tr><tr><td><code>elo3_3</code></td><td class='num'>1225</td></tr><tr><td><code>passthrough</code></td><td class='num'>1121</td></tr><tr><td><code>elo3_1</code></td><td class='num'>499</td></tr><tr><td><code>elo0</code></td><td class='num'>10</td></tr><tr><td><code>elo3_2</code></td><td class='num'>8</td></tr><tr><td><code>elo1_5</code></td><td class='num'>4</td></tr><tr><td><code>elo3_3_timeout</code></td><td class='num'>2</td></tr></tbody>
           </table>
         </div>
       </div>
