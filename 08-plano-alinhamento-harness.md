@@ -1,7 +1,7 @@
 # 08 — Diagnóstico Comparativo e Plano de Alinhamento do Harness
 
 **Data:** 2026-12-10  
-**Status:** Concluído em `fernando-trabalho` (`GACATI-02`) em 2026-12-11 e revalidado em `fernando-casa` em 2026-12-17 (`Core main @ 28132bb` com `318/318` testes; `Enhancements` com `30/30` testes; `Hub` com `12/12` testes; `always_on = 5.466 / 22.000 B` / `5.3 KB`).  
+**Status:** Concluído e realinhado em `fernando-casa` em 2026-12-18 (`Core main @ 6e6dab2` com `319/319` testes + `gemini-decision-2`; `Enhancements main @ 9a485ef` com `34/34` testes + hardening P0 PR #6/#7; `Hub` com `12/12` testes; `always_on = 5.466 / 22.000 B` / `5.3 KB`).  
 **Princípios:** Modo Ponytail (menor diff funcional e seguro, zero *over-engineering*), preservação integral de `telemetry/runs/*.jsonl` e manutenção das decisões descartadas/adiadas (`RADAR-02-F2` e `RADAR-03`) em [reports/radar/decisions.json](reports/radar/decisions.json).
 
 ### Escopo de Evidência
@@ -135,14 +135,21 @@ bash ~/projects/antigravity-harness-enhancements/bootstrap-workstation.sh
 
 ## 3. Handoff para Sessão Local (Pós-Reinício)
 
-### Estado Atual Certificado em `fernando-casa` (2026-12-17)
+### Estado Atual Certificado em `fernando-casa` (2026-12-18)
 
-- **`antigravity_world`:** `main @ 7e07701+` (`drift-check.sh` `6/6 PASS`, `12/12` testes unitários OK, suporte automático a `antigravity-clearer-engineering-harness` e `benchmark-antigravity` opcional).
-- **`clearer-engineering-harness`:** `main @ 28132bb` (`v2.3.3-33-g28132bb`, `ceh_core.api v1.0`, `318 passed / 171 subtests`, instalado em `~/.gemini/config/plugins/clearer-engineering`).
-- **`antigravity-harness-enhancements`:** `main @ 351f50c` (código) / `dev-security-opt-01-p01 @ 62748f8` (telemetria contínua; `30 passed / 40 subtests`, `HOOK-OPT-04`, fixes SQLite WAL, `RULE-OPT-02` `trigger: glob`, `graphifyy[mcp] 0.9.129`, instalado em `~/.gemini/config/`).
+- **`antigravity_world`:** `main` (`drift-check.sh` `6/6 PASS`, `12/12` testes unitários OK, suporte automático a `antigravity-clearer-engineering-harness` e `benchmark-antigravity` opcional).
+- **`clearer-engineering-harness`:** `main @ 6e6dab2` (`v2.3.3-37-g6e6dab2`, `ceh_core.api v1.0`, `319 passed / 171 subtests`, `gemini-decision-2` ativo em `LIVE_API`, instalado em `~/.gemini/config/plugins/clearer-engineering`).
+- **`antigravity-harness-enhancements`:** `main @ 9a485ef` (hardening P0 PR #6/#7, `Unified Guardrails Dispatcher v0.9.4-ponytail`, `34 passed / 120 subtests`, `HOOK-OPT-04`, fixes SQLite WAL, `RULE-OPT-02` `trigger: glob`, `graphifyy[mcp] 0.9.130`, instalado em `~/.gemini/config/`), com `dev-security-opt-01-p01` dedicada à telemetria contínua.
 - **`benchmark-antigravity`:** `dev` alinhado com `main @ 79a7f3c` (`v0.13.0-8-g5272444`).
 - **Orçamento `always_on`:** `5.466 / 22.000 B` (`4.478 B` Core + `988 B` Enhancements, folga de `16.534 B`).
-- **Gatilho ADR-003 (`OBSERVED`):** CLI `agy` atualizou para **`1.6.0`** (pendente revalidação manual da UI Desktop 2.0 em `PARITY-MATRIX.md` quando aplicável).
+- **Gatilho ADR-003 (`OBSERVED`):** CLI `agy 1.6.0` e `App 2.41.3` (`hub-2.41.3`) validados; `App v2.42.0` em rollout gradual.
+
+### Pendências & Candidatos para Próxima Onda (Onda 4)
+
+1. **Validação `App v2.42.0` pós-rollout:** checar badge *"Needs review"* em plugins com hooks locais e avaliar o novo plugin **Graphify** do Marketplace vs `graphify-mcp` local.
+2. **Eval A/B `gemini-decision-1` vs `gemini-decision-2` + Multimodal (`benchmark-antigravity`):** medir ganho via `uv run probe compare` e avaliar uso multimodal (screenshots de UI).
+3. **Resolver `OPT-005` (`UNKNOWN`) em `EXPERIENCE.md`:** confirmar vínculo histórico (RTK/Headroom) ou encerrar pendência.
+4. **`RADAR-02-F2` (Agent Plugins `1.1.0` — Fase 2):** mantido adiado por YAGNI até haver necessidade de distribuição sem `bootstrap-workstation.sh`.
 
 ### O que exige reinício do Antigravity
 
@@ -153,5 +160,5 @@ bash ~/projects/antigravity-harness-enhancements/bootstrap-workstation.sh
 
 ```text
 Acabei de alinhar todo o ecossistema do harness nesta estação e reiniciei o Antigravity.
-Leia o arquivo `08-plano-alinhamento-harness.md` e execute `./scripts/drift-check.sh` para confirmar `6/6 PASS` e validar que o runtime atual (always_on = 5.466 / 22.000 B, hooks HOOK-OPT-04, MCP graphify-mcp e Core main @ 28132bb) está ativo nesta sessão local.
+Leia o arquivo `08-plano-alinhamento-harness.md` e execute `./scripts/drift-check.sh` para confirmar `6/6 PASS` e validar que o runtime atual (always_on = 5.466 / 22.000 B, hooks HOOK-OPT-04 + P0 v0.9.4, MCP graphify-mcp 0.9.130 e Core main @ 6e6dab2 com gemini-decision-2) está ativo nesta sessão local.
 ```
