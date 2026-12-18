@@ -17,10 +17,10 @@
 - **Escopo:** Comparar `CEH_DECISIONS_MODEL=gemini-decision-1` vs `gemini-decision-2` em `diff-audit`, `claim-audit` e `route`, além de smoke test multimodal (classificação de screenshot de UI), com `--max-cost 0.10`.
 - **DoD:** `manifest.json` + `report.md` gerados em `benchmarks/models/` e `pytest` `100% PASS`.
 
-### `W4-02` — `antigravity-harness-enhancements`: Resolução de `OPT-005` (`UNKNOWN`)
+### `W4-02` — `antigravity-harness-enhancements`: Resolução de `OPT-005` (`UNKNOWN`) — **Concluído (`main @ f1a1368`)**
 - **Repositório:** `/home/nandodev/projects/antigravity-harness-enhancements` (branch `docs/resolve-opt-005` a partir de `main`/`dev`).
 - **Escopo:** Auditar registros pré-`v3.0.0` (`CHANGELOG.md`, `README.md`, `HARNESS_DOCUMENTATION.md`) e arquivar formalmente `OPT-005` como `ARQUIVADO (SEM REGISTRO)` em `EXPERIENCE.md`, preservando os fatos históricos de `rtk` e `Headroom` sem inferência.
-- **DoD:** zero entradas `UNKNOWN` órfãs em `EXPERIENCE.md`; `34/34` `pytest` `PASS`; promoção via PR `-> dev -> main`.
+- **DoD:** zero entradas `UNKNOWN` órfãs em `EXPERIENCE.md`; `34/34` `pytest` `PASS` (e `34/34` `unittest` via `test-runner.sh`); promovido via PR #8 (`-> dev`) e PR #9 (`-> main @ f1a1368`).
 
 ### `W4-03` — `antigravity_world`: Revalidação `App v2.42.0` + Plugin Graphify (ADR-003)
 - **Repositório:** `/home/nandodev/projects/antigravity_world` (condicionado ao rollout `2.41.3 -> 2.42.0` na estação).

@@ -43,6 +43,6 @@
 | ID | Repositório(s) | Componente *Harness²* | Esforço | Status | Descrição | Critério de Pronto (DoD) | Depende de |
 | :--- | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
 | **W4-01** | `benchmark-antigravity` | `probe` / `models` | **M** | **Pendente** | Eval A/B `gemini-decision-1` vs `gemini-decision-2` (`diff-audit`, `claim-audit`, `route`) + smoke test multimodal (`--max-cost 0.10`). | `manifest.json` + `report.md` em `benchmarks/models/` e `pytest` `100% PASS`. | GV-01 |
-| **W4-02** | `enhancements` | `memory` | **P** | **Pendente** | Auditar histórico pré-`v3.0.0` e arquivar formalmente `OPT-005` (`UNKNOWN`) em `EXPERIENCE.md`. | Zero entradas `UNKNOWN` órfãs em `EXPERIENCE.md`; `34/34` `pytest` `PASS`. | GV-02 |
+| **W4-02** | `enhancements` | `memory` | **P** | **Concluído** | Auditar histórico pré-`v3.0.0` e arquivar formalmente `OPT-005` (`UNKNOWN`) em `EXPERIENCE.md`. | Zero entradas `UNKNOWN` órfãs em `EXPERIENCE.md`; `34/34` `pytest` `PASS` (`main @ f1a1368`, PR #8/#9). | GV-02 |
 | **W4-03** | `antigravity_world` | `PARITY-MATRIX` | **P** | **Aguardando rollout `2.42.0`** | Revalidar `APP Desktop 2.0` em `v2.42.0` (badge *"Needs review"* + plugin parceiro Graphify vs `graphify-mcp`). | Checklist Seção 3 atualizado + `radar-check.py --save-baseline`. | ST-04 |
 | **W4-04** | `enhancements` + `world` | `plugins` | **M** | **Adiado (YAGNI)** | Empacotamento do Enhancements como Agent Plugin `1.1.0` (`RADAR-02-F2`). | Abrir proposta apenas se surgir necessidade de distribuição sem `bootstrap-workstation.sh`. | — |
