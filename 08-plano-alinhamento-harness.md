@@ -112,22 +112,25 @@ git -C ~/projects/antigravity_world pull
 
 **Critério de aceite esperado:** `drift-check.sh` com `6/6 PASS`, `always_on = 20.600 / 22.000 B`, `hooks_dispatcher.py` com `stage`/`HOOK-OPT-04`, e `graphify-mcp` ativo.
 
-### Comandos para sincronizar em `fernando-casa`
+### Comandos para sincronizar em qualquer estação (`fernando-casa` / `fernando-trabalho`)
 
 ```bash
-# 1. Atualizar hub central e Core
+# 1. Atualizar hub central e Core (6e6dab2+)
 git -C ~/projects/antigravity_world pull --ff-only origin main
 CORE_DIR="$HOME/projects/antigravity-clearer-engineering-harness"
 [ -d "$CORE_DIR" ] || CORE_DIR="$HOME/projects/clearer-engineering-harness"
 git -C "$CORE_DIR" checkout main && git -C "$CORE_DIR" pull --ff-only origin main
 bash "$CORE_DIR/install.sh"
 
-# 2. Atualizar Enhancements unificado (18aaba2+) e provisionar runtime local
+# 2. Atualizar Enhancements unificado (f1a1368+) e provisionar runtime local
 git -C ~/projects/antigravity-harness-enhancements fetch --all
 git -C ~/projects/antigravity-harness-enhancements checkout main && git -C ~/projects/antigravity-harness-enhancements pull --ff-only origin main
 bash ~/projects/antigravity-harness-enhancements/bootstrap-workstation.sh
 
-# 3. Validar conformidade 6/6 PASS
+# 3. Atualizar Benchmark (opcional, se clonado na estação: 12adac8 / 9adcb92+)
+[ -d ~/projects/benchmark-antigravity/.git ] && git -C ~/projects/benchmark-antigravity pull --ff-only
+
+# 4. Validar conformidade 6/6 PASS
 ~/projects/antigravity_world/scripts/drift-check.sh
 ```
 
@@ -139,22 +142,22 @@ bash ~/projects/antigravity-harness-enhancements/bootstrap-workstation.sh
 
 - **`antigravity_world`:** `main` (`drift-check.sh` `6/6 PASS`, `12/12` testes unitários OK, suporte automático a `antigravity-clearer-engineering-harness` e `benchmark-antigravity` opcional).
 - **`clearer-engineering-harness`:** `main @ 6e6dab2` (`v2.3.3-37-g6e6dab2`, `ceh_core.api v1.0`, `319 passed / 171 subtests`, `gemini-decision-2` ativo em `LIVE_API`, instalado em `~/.gemini/config/plugins/clearer-engineering`).
-- **`antigravity-harness-enhancements`:** `main @ 9a485ef` (hardening P0 PR #6/#7, `Unified Guardrails Dispatcher v0.9.4-ponytail`, `34 passed / 120 subtests`, `HOOK-OPT-04`, fixes SQLite WAL, `RULE-OPT-02` `trigger: glob`, `graphifyy[mcp] 0.9.130`, instalado em `~/.gemini/config/`), com `dev-security-opt-01-p01` dedicada à telemetria contínua.
-- **`benchmark-antigravity`:** `dev` alinhado com `main @ 79a7f3c` (`v0.13.0-8-g5272444`).
+- **`antigravity-harness-enhancements`:** `main @ f1a1368` (hardening P0 PR #6/#7 + `W4-02` `OPT-005` arquivado em `EXPERIENCE.md`, `Unified Guardrails Dispatcher v0.9.4-ponytail`, `34 passed / 120 subtests`, `HOOK-OPT-04`, fixes SQLite WAL, `RULE-OPT-02` `trigger: glob`, `graphifyy[mcp] 0.9.130`, instalado em `~/.gemini/config/`), com `dev-security-opt-01-p01` dedicada à telemetria contínua.
+- **`benchmark-antigravity`:** `dev @ 12adac8` / `main @ 9adcb92` (`W4-01`: `probe eval-decision` A/B + multimodal PNG, `30/30` `pytest`).
 - **Orçamento `always_on`:** `5.466 / 22.000 B` (`4.478 B` Core + `988 B` Enhancements, folga de `16.534 B`).
 - **Gatilho ADR-003 (`OBSERVED`):** CLI `agy 1.6.0` e `App 2.41.3` (`hub-2.41.3`) validados; `App v2.42.0` em rollout gradual.
 
-### Pendências & Candidatos para Próxima Onda (Onda 4)
+### Estado da Onda 4
 
-1. **Validação `App v2.42.0` pós-rollout:** checar badge *"Needs review"* em plugins com hooks locais e avaliar o novo plugin **Graphify** do Marketplace vs `graphify-mcp` local.
-2. **Eval A/B `gemini-decision-1` vs `gemini-decision-2` + Multimodal (`benchmark-antigravity`):** medir ganho via `uv run probe compare` e avaliar uso multimodal (screenshots de UI).
-3. **Resolver `OPT-005` (`UNKNOWN`) em `EXPERIENCE.md`:** confirmar vínculo histórico (RTK/Headroom) ou encerrar pendência.
-4. **`RADAR-02-F2` (Agent Plugins `1.1.0` — Fase 2):** mantido adiado por YAGNI até haver necessidade de distribuição sem `bootstrap-workstation.sh`.
+1. **`W4-01` (Eval A/B `gemini-decision-1` vs `gemini-decision-2` + Multimodal):** **Concluído** (`main @ 9adcb92`, `12/12` `100%`, multimodal `373.66 ms` / `0.9951`, `30/30` `pytest`).
+2. **`W4-02` (`OPT-005` em `EXPERIENCE.md`):** **Concluído** (`main @ f1a1368`, arquivado como `ARQUIVADO (SEM REGISTRO)`, `34/34` `pytest`).
+3. **`W4-03` (Validação `App v2.42.0` pós-rollout):** **Aguardando rollout** (`2.41.3 -> 2.42.0`) para checar badge *"Needs review"* e plugin parceiro **Graphify** vs `graphify-mcp`.
+4. **`W4-04` (`RADAR-02-F2` — Agent Plugins `1.1.0`):** **Adiado por YAGNI** enquanto `bootstrap-workstation.sh` atender às 2 estações.
 
 ### O que exige reinício do Antigravity
 
 - **Efeito imediato (sem reiniciar):** hooks Python (`hooks_dispatcher.py`, `ceh_core.api`) rodam por subprocesso a cada tool call e já estão valendo.
-- **Exige reinício:** regras `always_on` / `trigger: glob`, servidores MCP (`graphify-mcp`, `context-mode`), subagentes (`gemini-orchestrator`) e o plugin `clearer-engineering v2.3.3` são carregados na inicialização da sessão/cliente. Reinicie o Antigravity Desktop/IDE (e execute `source ~/.bashrc` no terminal) antes de abrir a nova conversa local para carregar o contexto limpo de `20.600 B`.
+- **Exige reinício:** regras `always_on` / `trigger: glob`, servidores MCP (`graphify-mcp`, `context-mode`), subagentes (`gemini-orchestrator`) e o plugin `clearer-engineering v2.3.3` são carregados na inicialização da sessão/cliente. Reinicie o Antigravity Desktop/IDE (e execute `source ~/.bashrc` no terminal) antes de abrir a nova conversa local para carregar o contexto limpo de `5.466 B`.
 
 ### Prompt de Handoff (copiar e colar na nova conversa local em `~/projects/antigravity_world`)
 
