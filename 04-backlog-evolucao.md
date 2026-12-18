@@ -35,3 +35,14 @@
 | **GV-01** | `benchmark-antigravity` | `scripts` | **M** | **Concluído** | Criar CLI unificada `uv run probe compare` com suporte a *micro behavioral evals* em batch, teto de custo/tokens e saída padronizada (JSON + Markdown). | Comando único executa batch A/B e gera relatório auditável conforme `run-manifest.schema.json`. | ST-01, ST-03 |
 | **GV-02** | `enhancements` + `antigravity_world` | `memory` | **P** | **Concluído** | Formalizar `EXPERIENCE.md` (*Harnessing-level recursion*) e template de candidato (`Propose`) vinculando cada regra/hook à versão do modelo que a justificou. | Template publicado e primeiras 5 entradas históricas (`OPT-002..005`, `HOOK-OPT-03`, `RULE-OPT-01`) migradas. | GV-01 |
 | **GV-03** | `Core` + `benchmark` + `enhancements` | `scripts` | **G** | **Concluído** | Adicionar workflow de CI para Camada 1 (determinística/gratuita) em todos os PRs e gatilho manual/release para Camada 2 (*micro behavioral evals* em batch). | CI verde em PRs sem custo de LLM; batch evals executáveis sob demanda com artefato anexado. | ST-01, GV-01 |
+
+---
+
+## Fase D — Onda 4: Consolidação & Calibração Contínua
+
+| ID | Repositório(s) | Componente *Harness²* | Esforço | Status | Descrição | Critério de Pronto (DoD) | Depende de |
+| :--- | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
+| **W4-01** | `benchmark-antigravity` | `probe` / `models` | **M** | **Pendente** | Eval A/B `gemini-decision-1` vs `gemini-decision-2` (`diff-audit`, `claim-audit`, `route`) + smoke test multimodal (`--max-cost 0.10`). | `manifest.json` + `report.md` em `benchmarks/models/` e `pytest` `100% PASS`. | GV-01 |
+| **W4-02** | `enhancements` | `memory` | **P** | **Pendente** | Auditar histórico pré-`v3.0.0` e arquivar formalmente `OPT-005` (`UNKNOWN`) em `EXPERIENCE.md`. | Zero entradas `UNKNOWN` órfãs em `EXPERIENCE.md`; `34/34` `pytest` `PASS`. | GV-02 |
+| **W4-03** | `antigravity_world` | `PARITY-MATRIX` | **P** | **Aguardando rollout `2.42.0`** | Revalidar `APP Desktop 2.0` em `v2.42.0` (badge *"Needs review"* + plugin parceiro Graphify vs `graphify-mcp`). | Checklist Seção 3 atualizado + `radar-check.py --save-baseline`. | ST-04 |
+| **W4-04** | `enhancements` + `world` | `plugins` | **M** | **Adiado (YAGNI)** | Empacotamento do Enhancements como Agent Plugin `1.1.0` (`RADAR-02-F2`). | Abrir proposta apenas se surgir necessidade de distribuição sem `bootstrap-workstation.sh`. | — |
