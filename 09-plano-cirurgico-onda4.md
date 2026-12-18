@@ -1,7 +1,7 @@
 # 09 — Plano Cirúrgico de Execução (Onda 4)
 
 **Data:** 2026-12-18  
-**Status:** Planejado e aprovado — aguardando execução nos repositórios irmãos (`antigravity-harness-enhancements` e `benchmark-antigravity`, respeitando `CEH WORKSPACE CONFINEMENT`) e rollout `App v2.42.0`.  
+**Status:** Lote Imediato concluído (`W4-01` e `W4-02` integrados em `main`); `W4-03` aguardando rollout `App v2.42.0`; `W4-04` adiado por YAGNI.  
 **Pré-requisitos concluídos (`OBSERVED`):**
 - Ondas 1–3 `11/11` concluídas ([04-backlog-evolucao.md](04-backlog-evolucao.md)).
 - Core (`clearer-engineering-harness` `main @ 6e6dab2`): `319/319` testes + `gemini-decision-2` ativo em `LIVE_API`.
@@ -12,10 +12,13 @@
 
 ## 1. Pacotes da Onda 4
 
-### `W4-01` — `benchmark-antigravity`: Eval A/B `gemini-decision-1` vs `gemini-decision-2` + Multimodal
-- **Repositório:** `/home/nandodev/projects/benchmark-antigravity` (branch `feat/eval-decision-v2` a partir de `dev`).
-- **Escopo:** Comparar `CEH_DECISIONS_MODEL=gemini-decision-1` vs `gemini-decision-2` em `diff-audit`, `claim-audit` e `route`, além de smoke test multimodal (classificação de screenshot de UI), com `--max-cost 0.10`.
-- **DoD:** `manifest.json` + `report.md` gerados em `benchmarks/models/` e `pytest` `100% PASS`.
+### `W4-01` — `benchmark-antigravity`: Eval A/B `gemini-decision-1` vs `gemini-decision-2` + Multimodal — **Concluído (`main @ 9adcb92`)**
+- **Repositório:** `/home/nandodev/projects/benchmark-antigravity` (`dev @ 12adac8`, `main @ 9adcb92`, PR #2 e PR #3).
+- **Escopo:** Subcomando `probe eval-decision` (`decision_eval.py`) comparando `gemini-decision-1` vs `gemini-decision-2` em 12 casos (`diff-audit`, `claim-audit`, `route`) + smoke test multimodal (PNG), com `--max-cost 0.10` (custo observado: `\$0.001170`).
+- **Resultado (`OBSERVED`):**
+  - Texto (`12/12`, `100%` acurácia): `gemini-decision-2` mais rápido (`692.02 ms` média / `1020.80 ms` P95 vs `799.99 ms` / `1257.01 ms` no `v1`).
+  - Multimodal PNG (`PASS`): `gemini-decision-2` `3.9x` mais rápido (`373.66 ms` vs `1449.02 ms`) e mais calibrado (`is_predominantly_red: 0.9932`, `confidence: 0.9951`).
+- **DoD:** `manifest.json` + `report.md` gerados em `benchmarks/models/`, `30/30` `pytest` `PASS` e `probe parity` `PASS`.
 
 ### `W4-02` — `antigravity-harness-enhancements`: Resolução de `OPT-005` (`UNKNOWN`) — **Concluído (`main @ f1a1368`)**
 - **Repositório:** `/home/nandodev/projects/antigravity-harness-enhancements` (branch `docs/resolve-opt-005` a partir de `main`/`dev`).
