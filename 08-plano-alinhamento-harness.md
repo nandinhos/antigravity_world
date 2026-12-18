@@ -145,13 +145,13 @@ bash ~/projects/antigravity-harness-enhancements/bootstrap-workstation.sh
 - **`antigravity-harness-enhancements`:** `main @ f1a1368` (hardening P0 PR #6/#7 + `W4-02` `OPT-005` arquivado em `EXPERIENCE.md`, `Unified Guardrails Dispatcher v0.9.4-ponytail`, `34 passed / 120 subtests`, `HOOK-OPT-04`, fixes SQLite WAL, `RULE-OPT-02` `trigger: glob`, `graphifyy[mcp] 0.9.130`, instalado em `~/.gemini/config/`), com `dev-security-opt-01-p01` dedicada à telemetria contínua.
 - **`benchmark-antigravity`:** `dev @ 12adac8` / `main @ 9adcb92` (`W4-01`: `probe eval-decision` A/B + multimodal PNG, `30/30` `pytest`).
 - **Orçamento `always_on`:** `5.466 / 22.000 B` (`4.478 B` Core + `988 B` Enhancements, folga de `16.534 B`).
-- **Gatilho ADR-003 (`OBSERVED`):** CLI `agy 1.6.0` e `App 2.41.3` (`hub-2.41.3`) validados; `App v2.42.0` em rollout gradual.
+- **Gatilho ADR-003 (`OBSERVED`):** `App 2.42.0` (`hub-2.42.0`) e CLI `agy 1.6.0` validados em 2026-12-18 (`PARITY-MATRIX.md`).
 
 ### Estado da Onda 4
 
 1. **`W4-01` (Eval A/B `gemini-decision-1` vs `gemini-decision-2` + Multimodal):** **Concluído** (`main @ 9adcb92`, `12/12` `100%`, multimodal `373.66 ms` / `0.9951`, `30/30` `pytest`).
 2. **`W4-02` (`OPT-005` em `EXPERIENCE.md`):** **Concluído** (`main @ f1a1368`, arquivado como `ARQUIVADO (SEM REGISTRO)`, `34/34` `pytest`).
-3. **`W4-03` (Validação `App v2.42.0` pós-rollout):** **Aguardando rollout** (`2.41.3 -> 2.42.0`) para checar badge *"Needs review"* e plugin parceiro **Graphify** vs `graphify-mcp`.
+3. **`W4-03` (Validação `App v2.42.0` pós-rollout):** **Concluído** (`hub-2.42.0` / `agy 1.6.0`, sem bloqueio de *"Needs review"*, plugin parceiro Graphify descartado por YAGNI frente ao `graphify-mcp 0.9.130`).
 4. **`W4-04` (`RADAR-02-F2` — Agent Plugins `1.1.0`):** **Adiado por YAGNI** enquanto `bootstrap-workstation.sh` atender às 2 estações.
 
 ### O que exige reinício do Antigravity

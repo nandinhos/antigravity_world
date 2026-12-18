@@ -1,7 +1,7 @@
 # 09 — Plano Cirúrgico de Execução (Onda 4)
 
 **Data:** 2026-12-18  
-**Status:** Lote Imediato concluído (`W4-01` e `W4-02` integrados em `main`); `W4-03` aguardando rollout `App v2.42.0`; `W4-04` adiado por YAGNI.  
+**Status:** Onda 4 concluída nos 3 itens ativos (`W4-01`, `W4-02`, `W4-03`); `W4-04` mantido adiado por YAGNI.  
 **Pré-requisitos concluídos (`OBSERVED`):**
 - Ondas 1–3 `11/11` concluídas ([04-backlog-evolucao.md](04-backlog-evolucao.md)).
 - Core (`clearer-engineering-harness` `main @ 6e6dab2`): `319/319` testes + `gemini-decision-2` ativo em `LIVE_API`.
@@ -25,10 +25,10 @@
 - **Escopo:** Auditar registros pré-`v3.0.0` (`CHANGELOG.md`, `README.md`, `HARNESS_DOCUMENTATION.md`) e arquivar formalmente `OPT-005` como `ARQUIVADO (SEM REGISTRO)` em `EXPERIENCE.md`, preservando os fatos históricos de `rtk` e `Headroom` sem inferência.
 - **DoD:** zero entradas `UNKNOWN` órfãs em `EXPERIENCE.md`; `34/34` `pytest` `PASS` (e `34/34` `unittest` via `test-runner.sh`); promovido via PR #8 (`-> dev`) e PR #9 (`-> main @ f1a1368`).
 
-### `W4-03` — `antigravity_world`: Revalidação `App v2.42.0` + Plugin Graphify (ADR-003)
-- **Repositório:** `/home/nandodev/projects/antigravity_world` (condicionado ao rollout `2.41.3 -> 2.42.0` na estação).
-- **Escopo:** Executar checklist da Seção 3 de [PARITY-MATRIX.md](PARITY-MATRIX.md) no `App v2.42.0`, validar badge *"Needs review"* em plugins com hooks locais (`clearer-engineering`) e avaliar plugin parceiro **Graphify** do Marketplace vs `graphify-mcp 0.9.130`.
-- **DoD:** [PARITY-MATRIX.md](PARITY-MATRIX.md) e [reports/radar/decisions.json](reports/radar/decisions.json) atualizados + `radar-check.py --save-baseline` + `12/12` `unittest`.
+### `W4-03` — `antigravity_world`: Revalidação `App v2.42.0` + Plugin Graphify (ADR-003) — **Concluído (`hub-2.42.0`)**
+- **Repositório:** `/home/nandodev/projects/antigravity_world` (validado em `2026-12-18` com `ANTIGRAVITY_LS_VERSION=hub-2.42.0` e `agy 1.6.0`).
+- **Escopo:** Executar checklist da Seção 3 de [PARITY-MATRIX.md](PARITY-MATRIX.md) no `App v2.42.0`, confirmar que o badge *"Needs review"* não pausou plugins com hooks locais (`clearer-engineering`) e avaliar o plugin parceiro **Graphify** (`antigravity-plugins-partners/plugin/graphify`, descartado por YAGNI frente ao `graphify-mcp 0.9.130` local).
+- **DoD:** [PARITY-MATRIX.md](PARITY-MATRIX.md) e [reports/radar/decisions.json](reports/radar/decisions.json) atualizados + `radar-check.py --save-baseline` + `12/12` `unittest` + `drift-check.sh` `6/6 PASS`.
 
 ### `W4-04` — `RADAR-02-F2`: Empacotamento Agent Plugins `1.1.0`
 - **Status:** **Adiado por YAGNI** enquanto `bootstrap-workstation.sh` atender às estações locais.

@@ -161,10 +161,10 @@
         },
         {
           "id": "RADAR-02",
-          "title": "Revalidação ADR-003 (App 2.41.3 / hub-2.41.3 / agy 1.6.0) + baseline App v2.42.0",
+          "title": "Revalidação ADR-003 (App 2.42.0 / hub-2.42.0 / agy 1.6.0) + Marketplace Graphify",
           "status": "implemented",
-          "status_label": "IMPLEMENTADO",
-          "summary": "PARITY-MATRIX.md e 04-backlog-evolucao.md revalidados em App 2.41.3 (hub-2.41.3) e CLI agy 1.6.0, com App v2.42.0 em rollout gradual e baseline congelado.",
+          "status_label": "IMPLEMENTADO (W4-03)",
+          "summary": "PARITY-MATRIX.md e 04-backlog-evolucao.md validados em App 2.42.0 (hub-2.42.0) e CLI agy 1.6.0 sem bloqueio de Needs review; plugin parceiro Graphify descartado por YAGNI frente ao graphify-mcp 0.9.130.",
           "evidence": "uv run probe parity PASS · drift-check 6/6 PASS · 12/12 unittest PASS"
         },
         {
