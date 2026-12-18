@@ -20,8 +20,8 @@ O ecossistema é dividido em **camadas independentes por repositório**, garanti
 | Repositório | Papel | Branch Ativa | Contrato / Responsabilidade |
 | :--- | :--- | :--- | :--- |
 | [**`antigravity_world`**](https://github.com/nandinhos/antigravity_world) | **Governança & Radar** | `main` | ADRs, matriz de paridade, fontes oficiais e `drift-check.sh` |
-| [**`antigravity-clearer-engineering-harness`**](https://github.com/nandinhos/antigravity-clearer-engineering-harness) | **Core ($H_0$ / Compose)** | `main` | Núcleo autônomo: Safety Gate, `ceh_core.api v1.0`, rules e testes (`81/81`) |
-| [**`antigravity-harness-enhancements`**](https://github.com/nandinhos/antigravity-harness-enhancements) | **3rd-Party (*Propose*)** | `main` / `dev-security-opt-01-p01` *(unificadas)* | `hooks_dispatcher.py`, economia de tokens (RTK, `context-mode` v2), `EXPERIENCE.md` |
+| [**`antigravity-clearer-engineering-harness`**](https://github.com/nandodev/antigravity-clearer-engineering-harness) | **Core ($H_0$ / Compose)** | `main` | Núcleo autônomo: Safety Gate, `ceh_core.api v1.0`, rules e testes (`318/318`) |
+| [**`antigravity-harness-enhancements`**](https://github.com/nandinhos/antigravity-harness-enhancements) | **3rd-Party (*Propose*)** | `main` *(código)* / `dev-security-opt-01-p01` *(telemetria)* | `hooks_dispatcher.py`, economia de tokens (RTK, `context-mode` v2), `EXPERIENCE.md` |
 | **`benchmark-antigravity`** *(privado)* | **Probe (Evals & A/B)** | `dev` | `uv run probe compare`, `probe parity` e isolamento em HOME virtualizado |
 
 ---

@@ -145,6 +145,37 @@
           "evidence": "radar-baseline.json congelado com 182 URLs"
         }
       ]
+    },
+    "2026-12-17-radar-report.html": {
+      "description": "Ciclo Google-First App v2.42.0 (local 2.41.3 / hub-2.41.3) & CLI v1.6.0 — Paridade ADR-003, Workspace Trust e Anti-Over-Scaffolding",
+      "slug": "ciclo-v2-42-cli-1-6-0-workspace-trust-paridade",
+      "date_ptbr": "17/12/2026 22:00",
+      "topics": [
+        {
+          "id": "RADAR-01",
+          "title": "Hardening nativo (env-hijack / symlink / OAuth) vs Elos 1-3 do Harness",
+          "status": "implemented",
+          "status_label": "MANTIDO (0 CÓDIGO)",
+          "summary": "Runtime bloqueia env-hijack e credenciais OAuth nativamente, mas não substitui safety-gate.py (DEV/HML/PRD), OPT-002 (killpg), HOOK-OPT-03 (rtk) nem HOOK-OPT-04 (AST run_workflow).",
+          "evidence": "EXPERIENCE.md sem gatilho obsoleto · always_on 5.466 / 22.000 B"
+        },
+        {
+          "id": "RADAR-02",
+          "title": "Revalidação ADR-003 (App 2.41.3 / hub-2.41.3 / agy 1.6.0) + baseline App v2.42.0",
+          "status": "implemented",
+          "status_label": "IMPLEMENTADO",
+          "summary": "PARITY-MATRIX.md e 04-backlog-evolucao.md revalidados em App 2.41.3 (hub-2.41.3) e CLI agy 1.6.0, com App v2.42.0 em rollout gradual e baseline congelado.",
+          "evidence": "uv run probe parity PASS · drift-check 6/6 PASS · 12/12 unittest PASS"
+        },
+        {
+          "id": "RADAR-03",
+          "title": "12 novas URLs em llms.txt: workspace-trust.md incorporado; Business/Teams descartados",
+          "status": "implemented",
+          "status_label": "VERIFICADO (WORKSPACE TRUST)",
+          "summary": "docs/workspace-trust.md lido e indexado em RESEARCH-SOURCES.md (confirma que configs globais em ~/.gemini/config/ permanecem ativas em Restricted Mode); 11 URLs Business/API descartadas por YAGNI.",
+          "evidence": "HTTP 200 workspace-trust.md · radar-baseline.json congelado com 191 URLs"
+        }
+      ]
     }
   }
 }
