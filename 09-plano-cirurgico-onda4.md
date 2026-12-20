@@ -4,8 +4,9 @@
 **Status:** Onda 4 concluída nos 3 itens ativos (`W4-01`, `W4-02`, `W4-03`); `W4-04` mantido adiado por YAGNI.  
 **Pré-requisitos concluídos (`OBSERVED`):**
 - Ondas 1–3 `11/11` concluídas ([04-backlog-evolucao.md](04-backlog-evolucao.md)).
-- Core (`clearer-engineering-harness` `main @ 6e6dab2`): `319/319` testes + `gemini-decision-2` ativo em `LIVE_API`.
-- Enhancements (`antigravity-harness-enhancements` `main @ 9a485ef`): `34/34` testes + hardening P0 (PR #6/#7) + `graphify 0.9.130`.
+- Core (`clearer-engineering-harness` `main @ e3ae2cc`): `78/78` core (`doc-audit 84/84`) + `gemini-decision-2` ativo em `LIVE_API`.
+- Enhancements (`antigravity-harness-enhancements` `main @ 89fe7a5`): `34/34` testes + hardening P0 (PR #6/#7, #10/#11) + W4-02 (PR #8/#9) + `graphify 0.9.130`.
+- Benchmark (`benchmark-antigravity` `main @ 41d94b1`): `36/36` pytest + `probe parity --ci PASS` (PR #4/#5).
 - Hub (`antigravity_world`): `12/12` testes + `drift-check.sh` `6/6 PASS` (`always_on = 5.466 / 22.000 B`).
 
 ---

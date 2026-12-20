@@ -4,9 +4,9 @@
 
 **Hub central de governança, arquitetura, pesquisa oficial e evolução contínua do ecossistema Antigravity Harness.**
 
-![Backlog](https://img.shields.io/badge/Backlog-11%2F11%20Conclu%C3%ADdos-10B981?style=flat-square)
+![Backlog](https://img.shields.io/badge/Backlog-11%2F11%20%2B%20Onda%204%20(3%2F3)-10B981?style=flat-square)
 ![Drift Check](https://img.shields.io/badge/Drift%20Check-6%2F6%20PASS-0EA5E9?style=flat-square)
-![CI](https://img.shields.io/badge/GitHub%20Actions-3%2F3%20Green-22C55E?style=flat-square)
+![CI](https://img.shields.io/badge/GitHub%20Actions-3%2F3%20Repos%20de%20C%C3%B3digo%20Green-22C55E?style=flat-square)
 ![Context Budget](https://img.shields.io/badge/always__on-5.3%20KB%20%2F%2022%20KB-6366F1?style=flat-square)
 
 ---
@@ -22,7 +22,7 @@ O ecossistema é dividido em **camadas independentes por repositório**, garanti
 | [**`antigravity_world`**](https://github.com/nandinhos/antigravity_world) | **Governança & Radar** | `main` | ADRs, matriz de paridade, fontes oficiais e `drift-check.sh` |
 | [**`antigravity-clearer-engineering-harness`**](https://github.com/nandinhos/antigravity-clearer-engineering-harness) | **Core ($H_0$ / Compose)** | `main` | Núcleo autônomo: Safety Gate, `ceh_core.api v1.0`, rules e testes (`319/319`) |
 | [**`antigravity-harness-enhancements`**](https://github.com/nandinhos/antigravity-harness-enhancements) | **3rd-Party (*Propose*)** | `main` *(código)* / `dev-security-opt-01-p01` *(telemetria)* | `hooks_dispatcher.py`, economia de tokens (RTK, `context-mode` v2), `EXPERIENCE.md` |
-| **`benchmark-antigravity`** *(privado)* | **Probe (Evals & A/B)** | `dev` | `uv run probe compare`, `probe parity` e isolamento em HOME virtualizado |
+| **`benchmark-antigravity`** *(privado)* | **Probe (Evals & A/B)** | `main` *(release)* / `dev` | `uv run probe compare`, `probe parity` e isolamento em HOME virtualizado |
 
 ---
 

@@ -176,6 +176,37 @@
           "evidence": "HTTP 200 workspace-trust.md · radar-baseline.json congelado com 191 URLs"
         }
       ]
+    },
+    "2026-12-18-radar-report.html": {
+      "description": "Ciclo Pós-Onda 4 — Consolidação App v2.42.0 (hub-2.42.0) / CLI v1.6.0, W4-01..W4-03 Concluídos e Baseline Congelado",
+      "slug": "ciclo-v2-42-pos-onda4-baseline-congelado",
+      "date_ptbr": "18/12/2026 15:30",
+      "topics": [
+        {
+          "id": "W4-01",
+          "title": "Eval A/B gemini-decision-1 vs gemini-decision-2 + Multimodal (benchmark-antigravity)",
+          "status": "implemented",
+          "status_label": "IMPLEMENTADO (PR #2/#3)",
+          "summary": "Bateria probe eval-decision concluída em LIVE_API (12/12 100%, P95 1020.80 ms vs 1257.01 ms; multimodal 373.66 ms vs 1449.02 ms; custo $0.001170).",
+          "evidence": "benchmark-antigravity main @ 9adcb92 · 30/30 pytest PASS"
+        },
+        {
+          "id": "W4-02",
+          "title": "Arquivamento formal de OPT-005 em EXPERIENCE.md (enhancements)",
+          "status": "implemented",
+          "status_label": "IMPLEMENTADO (PR #8/#9)",
+          "summary": "OPT-005 marcado como ARQUIVADO (SEM REGISTRO) preservando fatos históricos de rtk e Headroom sem inferência.",
+          "evidence": "antigravity-harness-enhancements main @ f1a1368 · 34/34 testes PASS"
+        },
+        {
+          "id": "W4-03",
+          "title": "Revalidação ADR-003 (App v2.42.0 / hub-2.42.0 / agy 1.6.0) e baseline congelado",
+          "status": "implemented",
+          "status_label": "IMPLEMENTADO",
+          "summary": "PARITY-MATRIX.md e radar-baseline.json atualizados; badge Needs review sem bloqueio nos plugins locais e plugin parceiro Graphify descartado por YAGNI.",
+          "evidence": "antigravity_world main @ 68f8061 · drift-check 6/6 PASS · 12/12 unittest PASS"
+        }
+      ]
     }
   }
 }

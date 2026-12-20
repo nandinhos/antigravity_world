@@ -1,7 +1,7 @@
 # 08 — Diagnóstico Comparativo e Plano de Alinhamento do Harness
 
 **Data:** 2026-12-10  
-**Status:** Concluído e realinhado em `fernando-casa` em 2026-12-18 (`Core main @ 6e6dab2` com `319/319` testes + `gemini-decision-2`; `Enhancements main @ 9a485ef` com `34/34` testes + hardening P0 PR #6/#7; `Hub` com `12/12` testes; `always_on = 5.466 / 22.000 B` / `5.3 KB`).  
+**Status:** Concluído e realinhado em `fernando-casa` em 2026-12-20 (`Core main @ e3ae2cc` com `78/78` core + `doc-audit 84/84`; `Enhancements main @ 89fe7a5` com `34/34` testes + hardening P0 PR #10/#11; `Benchmark main @ 41d94b1` com `36/36` pytest PR #4/#5; `Hub` com `12/12` testes; `always_on = 5.466 / 22.000 B` / `5.3 KB`).  
 **Princípios:** Modo Ponytail (menor diff funcional e seguro, zero *over-engineering*), preservação integral de `telemetry/runs/*.jsonl` e manutenção das decisões descartadas/adiadas (`RADAR-02-F2` e `RADAR-03`) em [reports/radar/decisions.json](reports/radar/decisions.json).
 
 ### Escopo de Evidência

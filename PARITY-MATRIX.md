@@ -15,9 +15,9 @@
 | Componente | Caminho Canônico | `CLI` (`agy 1.6.0`) | `IDE` (Antigravity IDE / Workspace) | `APP Desktop 2.0` (`hub-2.42.0`) | Evidência / Observação |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `rules/*.md` | `clearer-engineering/rules/*.md` | `OBSERVED` | `OBSERVED` | `OBSERVED` | `AGENTS.md` enxugado (`4.478 B`, `always_on`) + 6 `*policy.md` em `trigger: model_decision` (`4.071 B`); orçamento `always_on` total em `5.466 / 22.000 B` (`drift-check.sh [3/6]`). |
-| `safety-gate.py` | `clearer-engineering/scripts/safety-gate.py` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Executável (`-rwxr-xr-x`); validado ao vivo em `hub-2.40.1` via `hooks_dispatcher.py` (bloqueios reais de `PRODUCTION LOCK`, `FAIL-CLOSED` e `G9/AL1`). |
-| `ceh_core.api` | `clearer-engineering/scripts/ceh_core/api.py` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Contrato público importado sem erros pelo `hooks_dispatcher.py` em execução real na sessão `hub-2.40.1` e verificado em `drift-check.sh [6/6]`. |
-| `ceh-doctor.sh` | `clearer-engineering/scripts/ceh-doctor.sh` | `OBSERVED` | `OBSERVED` | `OBSERVED (terminal)` | Executável presente (`-rwxr-xr-x`); acessível via terminal integrado na sessão `hub-2.40.1` (sem painel dedicado na UI). |
+| `safety-gate.py` | `clearer-engineering/scripts/safety-gate.py` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Executável (`-rwxr-xr-x`); validado ao vivo via `hooks_dispatcher.py` (bloqueios reais de `PRODUCTION LOCK`, `FAIL-CLOSED` e `G9/AL1`; revalidado em `hub-2.42.0`). |
+| `ceh_core.api` | `clearer-engineering/scripts/ceh_core/api.py` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Contrato público importado sem erros pelo `hooks_dispatcher.py` e verificado em `drift-check.sh [6/6]` (`hub-2.42.0`). |
+| `ceh-doctor.sh` | `clearer-engineering/scripts/ceh-doctor.sh` | `OBSERVED` | `OBSERVED` | `OBSERVED (terminal)` | Executável presente (`-rwxr-xr-x`); acessível via terminal integrado (sem painel dedicado na UI; `hub-2.42.0`). |
 | `ceh-stop-guard.py` | `clearer-engineering/scripts/ceh-stop-guard.py` | `OBSERVED` | `OBSERVED` | `DISABLED (config)` | Explicitamente `"enabled": false` em `~/.gemini/config/hooks.json` (hooks `Stop` ativos: `ralph-stop-guard` e `antigravity-windows-sync`). |
 
 ### 1.2 Enhancements (`antigravity-harness-enhancements`)
@@ -25,10 +25,10 @@
 | Componente | Caminho Canônico | `CLI` (`agy 1.6.0`) | `IDE` (Antigravity IDE / Workspace) | `APP Desktop 2.0` (`hub-2.42.0`) | Evidência / Observação |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `hooks_dispatcher.py` | `~/.gemini/config/hooks/hooks_dispatcher.py` (origem: `hooks/hooks_dispatcher.py`) | `OBSERVED` | `OBSERVED` | `OBSERVED` | Ativo (`unified-guardrails-dispatcher v0.9.4-ponytail`, `PreToolUse`, incluindo `run_workflow` com AST `top-level await` via `HOOK-OPT-04`) e ativo na sessão `hub-2.42.0`. |
-| `context_mode_advisory_router.py` | `~/.gemini/config/hooks/context_mode_advisory_router.py` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Executando na cadeia `elo3_1..elo3_3` em `hub-2.40.1`, confirmado pelos eventos `stage: elo3_3` na telemetria da sessão. |
+| `context_mode_advisory_router.py` | `~/.gemini/config/hooks/context_mode_advisory_router.py` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Executando na cadeia `elo3_1..elo3_3`, confirmado pelos eventos `stage: elo3_3` na telemetria da sessão (`hub-2.42.0`). |
 | `scoped_execution_guard.py` | `~/.gemini/config/hooks/scoped_execution_guard.py` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Integrado à cadeia ativa do `hooks_dispatcher.py` em `~/.gemini/config/hooks/` sem falhas silenciosas. |
-| `rules/guardrails-safety.md` | `~/.gemini/config/rules/guardrails-safety.md` (origem: `rules/guardrails-safety.md`) | `OBSERVED` | `OBSERVED` | `OBSERVED` | Carregado no contexto `always_on` da sessão `hub-2.40.1` (`988 B`, sincronizado com o repo). `macos-symlink-resolution.md` em `trigger: glob` (`RULE-OPT-02`). |
-| `EXPERIENCE.md` | `antigravity-harness-enhancements/EXPERIENCE.md` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Lido/atualizado diretamente na sessão `hub-2.40.1` (`7` entradas incluindo `RULE-OPT-02` e `HOOK-OPT-04`) e consumido por `dashboard/server.py` e `scripts/radar-check.py`. |
+| `rules/guardrails-safety.md` | `~/.gemini/config/rules/guardrails-safety.md` (origem: `rules/guardrails-safety.md`) | `OBSERVED` | `OBSERVED` | `OBSERVED` | Carregado no contexto `always_on` (`988 B`, sincronizado com o repo; `hub-2.42.0`). `macos-symlink-resolution.md` em `trigger: glob` (`RULE-OPT-02`). |
+| `EXPERIENCE.md` | `antigravity-harness-enhancements/EXPERIENCE.md` | `OBSERVED` | `OBSERVED` | `OBSERVED` | `7` entradas incluindo `OPT-005` (`ARQUIVADO (SEM REGISTRO)`), `RULE-OPT-02` e `HOOK-OPT-04`; consumido por `dashboard/server.py` e `scripts/radar-check.py`. |
 
 ### 1.3 Achados de Superfície no `APP Desktop 2.0` (`hub-2.42.0` / `agy 1.6.0` — 2026-12-18)
 
