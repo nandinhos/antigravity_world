@@ -1,7 +1,7 @@
 # 10 — Plano Cirúrgico de Execução (Onda 5)
 
 **Data:** `2026-12-21`  
-**Status:** **Onda 5 100% concluída (C1–C4)** — 4 PRs abertos (`antigravity_world#1`, `antigravity-harness-enhancements#12`, `benchmark-antigravity#8`, `nandinhos/skills#1`), `drift-check.sh` em **`PASS (exit 0)`** (`[8/9]` em `WARN` consciente apenas em `graphify/SKILL.md`) e Core (`clearer-engineering-harness @ e3ae2cc`) **100% congelado**.
+**Status:** **Onda 5 100% encerrada e mergeada em `main`** — 6 PRs mergeados (`world#1 @ 645dc4b`, `enhancements#12 @ 91fa49c`, `enhancements#13 @ c374bf6`, `benchmark#8 @ b8d4466`, `benchmark#9 @ 46fd677`, `skills#1 @ fb833c7`), `drift-check.sh` em **`PASS (exit 0)`**, veredito definitivo **`W5-HELIUM-01: COMPOSE`**, e Core (`clearer-engineering-harness @ e3ae2cc`) **100% congelado**.
 
 ---
 
@@ -23,11 +23,11 @@
 
 | Tarefa | Arquivo(s) | Resultado (`OBSERVED`) |
 | :--- | :--- | :--- |
-| **T1** — 3 novas checagens em `drift-check.sh` | [scripts/drift-check.sh](scripts/drift-check.sh), [tests/test_drift_check.py](tests/test_drift_check.py) | Checks `[7/9]` (`PASS`), `[8/9]` (`WARN` consciente após C4: `graphify` `38.648 B / 623 L`), `[9/9]` (`PASS`: Rules `6.999 B / ~1.750 tok`; Customizations `10.561 B / ~2.641 tok`). **`PASS (exit 0)`**. `17/17` unittest `PASS`. |
+| **T1** — 3 novas checagens em `drift-check.sh` | [scripts/drift-check.sh](scripts/drift-check.sh), [tests/test_drift_check.py](tests/test_drift_check.py) | Checks `[7/9]` (`PASS`), `[8/9]` (`WARN` consciente após C4: `graphify` `38.648 B / 623 L`), `[9/9]` (`PASS`: Rules `6.999 B / ~1.750 tok`; Customizations `10.561 B / ~2.641 tok`). **`PASS (exit 0)`**. `18/18` unittest `PASS` (com 2 P2 do Codex corrigidos em `d9782c1`). |
 | **T2** — Alinhamento `PARITY-MATRIX`, `RESEARCH-SOURCES` e Firecrawl | [PARITY-MATRIX.md](PARITY-MATRIX.md), [RESEARCH-SOURCES.md](RESEARCH-SOURCES.md), [RESEARCH-SOURCES_EN.md](RESEARCH-SOURCES_EN.md), [reports/radar/firecrawl-ingestion-plan.md](reports/radar/firecrawl-ingestion-plan.md) | 3 URLs oficiais validadas via HTTP `200`; Firecrawl isolado na camada Radar com gatilho negativo anti-colisão com `/browser`. |
 | **T3 (Camada 1)** — Probe determinístico | [reports/wave5-helium-det/manifest.json](reports/wave5-helium-det/manifest.json), [reports/wave5-helium-det/report.md](reports/wave5-helium-det/report.md) | `0.0000 USD`, `rules/*.md = 7 (8.549 B)`, `3/5` matches contra Core isolado. |
 | **T3 & T4 (`enhancements`)** — `PROP-005`, `PROP-006` e `EXPERIENCE.md` | `antigravity-harness-enhancements` (`feat/onda-5-helium-decision2 @ 8c304fa`) | `3` arquivos (`+114/-0`), `guardrails-safety.md = 988 B` (inalterado), `34 passed, 136 subtests passed`. |
-| **T3 (`benchmark`)** — `--model` + A/B C2 real (`n=5` por braço) | `benchmark-antigravity` (`feat/onda-5-helium-decision2 @ 5715d69`, [PR #8](https://github.com/nandinhos/benchmark-antigravity/pull/8)) | `39 passed`, `parity PASS`, `hooks.json` intacto. Core vs Core+`hooks_dispatcher.py` (`gemini-helium-high`): `total_tokens -0.4%`, `output +6.6%`, `thinking +8.0%`, mediana `+178.81 ms (+1.7%)`. |
+| **T3 (`benchmark`)** — `--model` + C2 curto & C2 verboso (bundle 4 módulos) | `benchmark-antigravity` (`main @ 46fd677`, [PR #8](https://github.com/nandinhos/benchmark-antigravity/pull/8) + [PR #9](https://github.com/nandinhos/benchmark-antigravity/pull/9)) | `40 passed`, `parity PASS`, Codex 0 achados (`b2860f7`). Curto (`n=5`): `total_tokens -0.4%`, mediana `+178.81 ms (+1.7%)`. **Verboso (`n=3`, bundle completo `RTK`):** `total_tokens -70.1%`, `input -73.1%`, `output -22.5%`, média **`-36.7%`**, mediana **`-31.9%`** (`COMPOSE`). |
 | **T5** — Auditoria `max_retries=1` | `scripts/radar-check.py`, `hooks/`, `scripts/probe/` | Zero loops de retry ilimitados; `radar-check.py` L1394–1397 executa exatamente `1` tentativa inicial + `1` retry dirigido (`max_retries=1`). |
 
 ---
@@ -47,10 +47,21 @@
 - [x] **Veredito `W5-HELIUM-01`:** **`MANTER (neutro em tokens curtos / essencial para segurança)`** — overhead mediano `+178.81 ms (+1.7%)` e tokens totais `-0.4%`, preservando bloqueio `CMD-04`/`CMD-05` ausente no Core isolado.
 
 ### C. Status dos Pacotes C1–C4 (Contrato de Implementação — `2026-12-21`)
-- **C1 (PRs/Merge Onda 5):** **CONCLUÍDO (PRs abertos):**
-  - `antigravity_world`: [PR #1](https://github.com/nandinhos/antigravity_world/pull/1) (`feat/onda-5-helium-decision2-v242` → `main`)
-  - `antigravity-harness-enhancements`: [PR #12](https://github.com/nandinhos/antigravity-harness-enhancements/pull/12) (`feat/onda-5-helium-decision2 @ 8c304fa` → `dev`)
-  - `benchmark-antigravity`: [PR #8](https://github.com/nandinhos/benchmark-antigravity/pull/8) (`feat/onda-5-helium-decision2 @ 5715d69` → `dev`)
-- **C2 (A/B real `H0` vs `H_cand` sob Helium):** **CONCLUÍDO (`CONTROLLED — CANDIDATE`, `10/10`)** — `e2e_runner.py` evoluído com override isolado exclusivo para `candidate`; em workload curto (`git status` + `git log -n 5`), `hooks_dispatcher.py` é neutro em tokens (`-0.4%` total) com `+178.81 ms (+1.7%)` mediano. Para isolar `RTK` (`HOOK-OPT-03`), fica registrado como opcional rodar futuro workload de saída verbosa.
-- **C3 (Pré-gate `Decision 2` no `radar-check.py`):** **CONCLUÍDO** — flag opt-in `--with-decision2`, `max_retries=1` (teto imposto em código), timeout `<= 15s`, zero segredo em repo (`GEMINI_API_KEY` via env), fallback `SKIPPED`/`ERROR`, limiares `noul >= 0.70` e alerta `confidence < 0.75`. Suíte: **`17/17 PASS`**.
-- **C4 (Remediação Check `[8/9]`):** **CONCLUÍDO (`drift-check.sh PASS exit 0`)** — [nandinhos/skills#1](https://github.com/nandinhos/skills/pull/1) (`refactor/slim-laravel-design-system-v3 @ e8094f8` → `main`), `laravel-design-system-v3/SKILL.md` reduzido para fora do `FAIL` (`247 L / 11.296 B`); `graphify/SKILL.md` reduzido para `38.648 B / 623 L` (abaixo de `46.080 B / 800 L`, mantido em `WARN` consciente).
+- **C1 (PRs/Merge Onda 5):** **CONCLUÍDO (6/6 MERGED em `main`):**
+  - `antigravity_world`: [PR #1](https://github.com/nandinhos/antigravity_world/pull/1) → `main @ 645dc4b`
+  - `antigravity-harness-enhancements`: [PR #12](https://github.com/nandinhos/antigravity-harness-enhancements/pull/12) → `dev @ 91fa49c` · [PR #13](https://github.com/nandinhos/antigravity-harness-enhancements/pull/13) → `main @ c374bf6`
+  - `benchmark-antigravity`: [PR #8](https://github.com/nandinhos/benchmark-antigravity/pull/8) → `dev @ b8d4466` · [PR #9](https://github.com/nandinhos/benchmark-antigravity/pull/9) → `main @ 46fd677`
+  - `nandinhos/skills`: [PR #1](https://github.com/nandinhos/skills/pull/1) → `main @ fb833c7`
+  - `clearer-engineering-harness`: `main @ e3ae2cc` (**congelado**, `78/78 PASS`)
+- **C2 (A/B real `H0` vs `H_cand` sob Helium):** **CONCLUÍDO — VEREDITO `COMPOSE` (`MANTER ATIVO`):**
+  - **Bundle 4 módulos validado (`probe-e2e-20261221T055226Z-bfe86cc7`):** [report.md](reports/wave5-c2-verbose-bundle/probe-e2e-20261221T055226Z-bfe86cc7/report.md) | [manifest.json](reports/wave5-c2-verbose-bundle/probe-e2e-20261221T055226Z-bfe86cc7/manifest.json).
+  - Workload verboso (`git log --oneline` + `git diff HEAD~5 HEAD`, `n=3` por braço, `6/6` sessões, zero sobreposição `max(cand) 19.544 ms < min(base) 25.754 ms`):
+    - Latência média: `28.539,36 ms` → **`18.061,34 ms`** (**`-10.478,02 ms / -36,7%`**)
+    - Latência mediana: `28.349,89 ms` → **`19.293,79 ms`** (**`-9.056,10 ms / -31,9%`**)
+    - `input_tokens` médios: `73.938,7` → **`19.903,3`** (**`-73,1%`**)
+    - `output_tokens` médios: `4.565,0` → **`3.537,0`** (**`-22,5%`**)
+    - `thinking_tokens` médios: `2.733,0` → **`2.609,0`** (**`-4,5%`**)
+    - `total_tokens` médios: `78.503,7` → **`23.440,3`** (**`-70,1%`**)
+  - SHA-256 persistidos: `hooks_dispatcher.py` (`808815dbec42`), `context_mode_advisory_router.py` (`3b8e6766d83a`), `scoped_execution_guard.py` (`7f37dd5b9846`), `shell_parse_utils.py` (`10aa3f36f205`), `hooks.json` renderizado (`0ccdc834793c`), `hooks.json` global intacto (`d00ce798f273`).
+- **C3 (Pré-gate `Decision 2` no `radar-check.py`):** **CONCLUÍDO (`d9782c1`)** — flag opt-in `--with-decision2`, `max_retries=1`, timeout `<= 15s`, zero segredo em repo, validação estrita de `noul`/`confidence` (`null`, `bool`, string, `NaN` → `ERROR` seguro). Suíte: **`18/18 PASS`**.
+- **C4 (Remediação Check `[8/9]`):** **CONCLUÍDO (`drift-check.sh PASS exit 0`)** — [nandinhos/skills#1](https://github.com/nandinhos/skills/pull/1) mergeado (`main @ fb833c7`), `laravel-design-system-v3/SKILL.md` em `247 L / 11.296 B`; `graphify/SKILL.md` em `38.648 B / 623 L` (`WARN` consciente).
