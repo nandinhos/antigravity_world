@@ -124,3 +124,29 @@ python3 scripts/radar-check.py --with-decision2 --no-html --json | python3 -c "i
 - **Valid outputs:** `noul` and `confidence` strictly within `[0.0, 1.0]` (out-of-range values fail safely with `ERROR` and `items: []`).
 - **Priority bands (3):** `RELEVANT` (`noul >= 0.70`), `UNCERTAIN` (`confidence < 0.75`), and `LOW_PRIORITY` (otherwise).
 - **Security:** never paste API keys into chats, commits, or versioned files.
+
+---
+
+## 7. Standard Local Shell Aliases (Optional)
+
+To standardize terminal shortcuts for CEH and the `gemini-decision-2` pre-gate, add the block below to `~/.bashrc` (outside the CEH-managed aliases block):
+
+```bash
+cat <<'EOF' >> ~/.bashrc
+
+# BEGIN ANTIGRAVITY LOCAL ALIASES
+alias ceh-decide='python3 ~/.gemini/config/plugins/clearer-engineering/scripts/ceh_decisions.py'
+alias ceh-branches='bash ~/.gemini/config/plugins/clearer-engineering/scripts/setup-branches.sh'
+alias gemini-env='source ~/.config/antigravity/gemini.env'
+alias radar-d2='source ~/.config/antigravity/gemini.env && python3 ~/projects/antigravity_world/scripts/radar-check.py --with-decision2'
+# END ANTIGRAVITY LOCAL ALIASES
+EOF
+bash -n ~/.bashrc && source ~/.bashrc
+```
+
+| Alias | Purpose |
+| :--- | :--- |
+| `ceh-decide` | Runs the System One decision engine (`ceh_decisions.py`). |
+| `ceh-branches` | Runs the CEH branch setup script (`setup-branches.sh`). |
+| `gemini-env` | Loads `GEMINI_API_KEY` from `~/.config/antigravity/gemini.env` into the current session. |
+| `radar-d2` | Loads `gemini.env` and runs `radar-check.py --with-decision2` (accepts extra flags, e.g., `radar-d2 --no-html`). |
