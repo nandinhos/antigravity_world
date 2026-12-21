@@ -1,7 +1,7 @@
 # 10 — Plano Cirúrgico de Execução (Onda 5)
 
 **Data:** `2026-12-21`  
-**Status:** Onda 5 concluída com 3 PRs abertos (`antigravity_world#1`, `antigravity-harness-enhancements#12`, `benchmark-antigravity#8`), `C2` (`CONTROLLED — CANDIDATE`, `10/10`) e `C3` (`--with-decision2`, `17/17 PASS`) entregues; `C4` permanece pendente fora do workspace (`~/.gemini/config/skills/`). Core (`clearer-engineering-harness @ e3ae2cc`) mantido **100% congelado**.
+**Status:** **Onda 5 100% concluída (C1–C4)** — 4 PRs abertos (`antigravity_world#1`, `antigravity-harness-enhancements#12`, `benchmark-antigravity#8`, `nandinhos/skills#1`), `drift-check.sh` em **`PASS (exit 0)`** (`[8/9]` em `WARN` consciente apenas em `graphify/SKILL.md`) e Core (`clearer-engineering-harness @ e3ae2cc`) **100% congelado**.
 
 ---
 
@@ -23,7 +23,7 @@
 
 | Tarefa | Arquivo(s) | Resultado (`OBSERVED`) |
 | :--- | :--- | :--- |
-| **T1** — 3 novas checagens em `drift-check.sh` | [scripts/drift-check.sh](scripts/drift-check.sh), [tests/test_drift_check.py](tests/test_drift_check.py) | Checks `[7/9]` (`PASS`), `[8/9]` (`FAIL` real em 2 skills), `[9/9]` (`PASS`: Rules `6.999 B / ~1.750 tok`; Customizations `10.512 B / ~2.628 tok`). `JSON_VALID_OK`. `16/16` unittest `PASS`. |
+| **T1** — 3 novas checagens em `drift-check.sh` | [scripts/drift-check.sh](scripts/drift-check.sh), [tests/test_drift_check.py](tests/test_drift_check.py) | Checks `[7/9]` (`PASS`), `[8/9]` (`WARN` consciente após C4: `graphify` `38.648 B / 623 L`), `[9/9]` (`PASS`: Rules `6.999 B / ~1.750 tok`; Customizations `10.561 B / ~2.641 tok`). **`PASS (exit 0)`**. `17/17` unittest `PASS`. |
 | **T2** — Alinhamento `PARITY-MATRIX`, `RESEARCH-SOURCES` e Firecrawl | [PARITY-MATRIX.md](PARITY-MATRIX.md), [RESEARCH-SOURCES.md](RESEARCH-SOURCES.md), [RESEARCH-SOURCES_EN.md](RESEARCH-SOURCES_EN.md), [reports/radar/firecrawl-ingestion-plan.md](reports/radar/firecrawl-ingestion-plan.md) | 3 URLs oficiais validadas via HTTP `200`; Firecrawl isolado na camada Radar com gatilho negativo anti-colisão com `/browser`. |
 | **T3 (Camada 1)** — Probe determinístico | [reports/wave5-helium-det/manifest.json](reports/wave5-helium-det/manifest.json), [reports/wave5-helium-det/report.md](reports/wave5-helium-det/report.md) | `0.0000 USD`, `rules/*.md = 7 (8.549 B)`, `3/5` matches contra Core isolado. |
 | **T3 & T4 (`enhancements`)** — `PROP-005`, `PROP-006` e `EXPERIENCE.md` | `antigravity-harness-enhancements` (`feat/onda-5-helium-decision2 @ 8c304fa`) | `3` arquivos (`+114/-0`), `guardrails-safety.md = 988 B` (inalterado), `34 passed, 136 subtests passed`. |
@@ -53,4 +53,4 @@
   - `benchmark-antigravity`: [PR #8](https://github.com/nandinhos/benchmark-antigravity/pull/8) (`feat/onda-5-helium-decision2 @ 5715d69` → `dev`)
 - **C2 (A/B real `H0` vs `H_cand` sob Helium):** **CONCLUÍDO (`CONTROLLED — CANDIDATE`, `10/10`)** — `e2e_runner.py` evoluído com override isolado exclusivo para `candidate`; em workload curto (`git status` + `git log -n 5`), `hooks_dispatcher.py` é neutro em tokens (`-0.4%` total) com `+178.81 ms (+1.7%)` mediano. Para isolar `RTK` (`HOOK-OPT-03`), fica registrado como opcional rodar futuro workload de saída verbosa.
 - **C3 (Pré-gate `Decision 2` no `radar-check.py`):** **CONCLUÍDO** — flag opt-in `--with-decision2`, `max_retries=1` (teto imposto em código), timeout `<= 15s`, zero segredo em repo (`GEMINI_API_KEY` via env), fallback `SKIPPED`/`ERROR`, limiares `noul >= 0.70` e alerta `confidence < 0.75`. Suíte: **`17/17 PASS`**.
-- **C4 (Remediação Check `[8/9]`):** **PENDENTE (fora do workspace)** — `~/.gemini/config/skills/`: `graphify/SKILL.md` (`52.253 B / 836 L`, gerenciado por `.graphify_version`) e `laravel-design-system-v3/SKILL.md` (`43.849 B / 1.031 L`, fatiável para `references/*.md`).
+- **C4 (Remediação Check `[8/9]`):** **CONCLUÍDO (`drift-check.sh PASS exit 0`)** — [nandinhos/skills#1](https://github.com/nandinhos/skills/pull/1) (`refactor/slim-laravel-design-system-v3 @ e8094f8` → `main`), `laravel-design-system-v3/SKILL.md` reduzido para fora do `FAIL` (`247 L / 11.296 B`); `graphify/SKILL.md` reduzido para `38.648 B / 623 L` (abaixo de `46.080 B / 800 L`, mantido em `WARN` consciente).
