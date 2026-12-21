@@ -26,6 +26,12 @@ from typing import Any
 CHANGELOG_URL = "https://antigravity.google/docs/changelog.md"
 LLMS_TXT_URL = "https://antigravity.google/llms.txt"
 USER_AGENT = "AntigravityWorld-RadarCheck/1.0 (+read-only)"
+DECISIONS_API_URL = "https://generativelanguage.googleapis.com/v1beta/decisions"
+DECISION2_MODEL = "gemini-decision-2"
+DECISION2_NOUL_THRESHOLD = 0.70
+DECISION2_LOW_CONFIDENCE_THRESHOLD = 0.75
+DECISION2_MAX_RETRIES = 1
+DECISION2_TIMEOUT_SECONDS = 15.0
 
 HARNESS_KEYWORDS = (
     "hook",
@@ -1348,6 +1354,208 @@ def update_reports_index(reports_dir: Path) -> Path:
     return idx_path
 
 
+def _post_decisions_json(url: str, payload: dict[str, Any], api_key: str, timeout: float) -> dict[str, Any]:
+    body = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": api_key,
+            "User-Agent": USER_AGENT,
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8", errors="replace"))
+
+
+def classify_radar_urls_with_decision2(
+    added_urls: list[str],
+    *,
+    model: str = DECISION2_MODEL,
+    api_key: str | None = None,
+    timeout: float = DECISION2_TIMEOUT_SECONDS,
+    max_retries: int = DECISION2_MAX_RETRIES,
+    transport: Any | None = None,
+) -> dict[str, Any]:
+    """Pre-gate somente-leitura com Gemini Decision 2 para triar URLs novas do llms.txt.
+
+    Invariantes:
+    - max_retries <= 1 (1 tentativa inicial + 1 retry dirigido).
+    - Timeout <= 15s por requisicao.
+    - Nunca registra ou expoe a chave de API.
+    - Fallback seguro (SKIPPED/ERROR) sem derrubar a execucao do Radar.
+    """
+    urls = [u for u in added_urls if isinstance(u, str) and u.strip()][:1000]
+    if not urls:
+        return {
+            "enabled": True,
+            "status": "SKIPPED",
+            "reason": "nenhuma URL nova no diff de llms.txt",
+            "model": model,
+            "threshold_noul": DECISION2_NOUL_THRESHOLD,
+            "low_confidence_threshold": DECISION2_LOW_CONFIDENCE_THRESHOLD,
+            "items": [],
+            "low_confidence_alerts": [],
+            "attempts": 0,
+            "error": None,
+        }
+
+    resolved_key = api_key if api_key is not None else os.environ.get("GEMINI_API_KEY", "").strip()
+    if transport is None and not resolved_key:
+        return {
+            "enabled": True,
+            "status": "SKIPPED",
+            "reason": "GEMINI_API_KEY ausente no ambiente (fallback stdlib offline)",
+            "model": model,
+            "threshold_noul": DECISION2_NOUL_THRESHOLD,
+            "low_confidence_threshold": DECISION2_LOW_CONFIDENCE_THRESHOLD,
+            "items": [],
+            "low_confidence_alerts": [],
+            "attempts": 0,
+            "error": None,
+        }
+
+    questions: dict[str, dict[str, str]] = {}
+    url_by_qid: dict[str, str] = {}
+    for idx, url in enumerate(urls):
+        qid = f"url_{idx}"
+        url_by_qid[qid] = url
+        questions[qid] = {
+            "type": "noul",
+            "instructions": (
+                f"Is this documentation URL directly relevant to Antigravity harness "
+                f"engineering (hooks, rules, skills, MCP, sandbox, permissions, CLI, SDK, "
+                f"plugins, or model evals)? URL: {url}"
+            ),
+        }
+
+    payload = {
+        "model": model,
+        "input": [
+            {
+                "type": "text",
+                "text": "New documentation URLs detected in antigravity.google/llms.txt diff:\n"
+                + "\n".join(urls),
+            }
+        ],
+        "questions": questions,
+    }
+
+    post_fn = transport if transport is not None else _post_decisions_json
+    capped_retries = min(max(0, int(max_retries)), 1)
+    effective_timeout = min(max(1.0, float(timeout)), DECISION2_TIMEOUT_SECONDS)
+
+    last_error = ""
+    raw_resp: dict[str, Any] | None = None
+    attempts = 0
+    for attempt in range(capped_retries + 1):
+        attempts = attempt + 1
+        try:
+            raw_resp = post_fn(DECISIONS_API_URL, payload, resolved_key, effective_timeout)
+            break
+        except Exception as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+            if attempt >= capped_retries:
+                break
+
+    if raw_resp is None:
+        return {
+            "enabled": True,
+            "status": "ERROR",
+            "reason": "falha apos retry dirigido (max_retries=1)",
+            "model": model,
+            "threshold_noul": DECISION2_NOUL_THRESHOLD,
+            "low_confidence_threshold": DECISION2_LOW_CONFIDENCE_THRESHOLD,
+            "items": [],
+            "low_confidence_alerts": [],
+            "attempts": attempts,
+            "error": last_error,
+        }
+
+    answers = raw_resp.get("answers") if isinstance(raw_resp, dict) else None
+    if not isinstance(answers, dict):
+        return {
+            "enabled": True,
+            "status": "ERROR",
+            "reason": "resposta invalida da Decisions API (campo answers ausente)",
+            "model": model,
+            "threshold_noul": DECISION2_NOUL_THRESHOLD,
+            "low_confidence_threshold": DECISION2_LOW_CONFIDENCE_THRESHOLD,
+            "items": [],
+            "low_confidence_alerts": [],
+            "attempts": attempts,
+            "error": "missing_answers",
+        }
+
+    items: list[dict[str, Any]] = []
+    low_conf: list[dict[str, Any]] = []
+
+    def _safe_float(raw_val: Any, field: str) -> float:
+        if isinstance(raw_val, bool) or raw_val is None:
+            raise ValueError(f"invalid_{field}")
+        parsed = float(raw_val)
+        if not math.isfinite(parsed):
+            raise ValueError(f"non_finite_{field}")
+        return round(parsed, 4)
+
+    for qid, url in url_by_qid.items():
+        raw_ans = answers.get(qid)
+        if not isinstance(raw_ans, dict):
+            return {
+                "enabled": True,
+                "status": "ERROR",
+                "reason": "resposta invalida da Decisions API (item de resposta ausente)",
+                "model": model,
+                "threshold_noul": DECISION2_NOUL_THRESHOLD,
+                "low_confidence_threshold": DECISION2_LOW_CONFIDENCE_THRESHOLD,
+                "items": [],
+                "low_confidence_alerts": [],
+                "attempts": attempts,
+                "error": f"invalid_answer_entry:{qid}",
+            }
+        try:
+            noul_val = _safe_float(raw_ans.get("noul", 0.0), "noul")
+            conf_val = _safe_float(raw_ans.get("confidence", 0.0), "confidence")
+        except (TypeError, ValueError) as exc:
+            return {
+                "enabled": True,
+                "status": "ERROR",
+                "reason": "resposta invalida da Decisions API (valores noul/confidence invalidos)",
+                "model": model,
+                "threshold_noul": DECISION2_NOUL_THRESHOLD,
+                "low_confidence_threshold": DECISION2_LOW_CONFIDENCE_THRESHOLD,
+                "items": [],
+                "low_confidence_alerts": [],
+                "attempts": attempts,
+                "error": f"{type(exc).__name__}: {exc}",
+            }
+        priority = "RELEVANT" if noul_val >= DECISION2_NOUL_THRESHOLD else "LOW_PRIORITY"
+        entry = {
+            "url": url,
+            "noul": noul_val,
+            "confidence": conf_val,
+            "priority": priority,
+        }
+        items.append(entry)
+        if conf_val < DECISION2_LOW_CONFIDENCE_THRESHOLD:
+            low_conf.append(entry)
+
+    return {
+        "enabled": True,
+        "status": "OK",
+        "reason": None,
+        "model": model,
+        "threshold_noul": DECISION2_NOUL_THRESHOLD,
+        "low_confidence_threshold": DECISION2_LOW_CONFIDENCE_THRESHOLD,
+        "items": items,
+        "low_confidence_alerts": low_conf,
+        "attempts": attempts,
+        "error": None,
+    }
+
+
 def render_markdown_summary(report: dict[str, Any], html_path: Path | None) -> str:
     lines = [
         f"# Radar Check CEH — {report['timestamp_utc']} (Read-Only)",
@@ -1359,6 +1567,13 @@ def render_markdown_summary(report: dict[str, Any], html_path: Path | None) -> s
     ]
     if html_path:
         lines.append(f"- **Relatorio Visual HTML:** `{html_path}`")
+    d2 = report.get("decision2_pregate")
+    if isinstance(d2, dict) and d2.get("enabled"):
+        lines.append(
+            f"- **Pre-Gate Decision 2 (`{d2.get('model')}`):** `{d2.get('status')}` "
+            f"(items={len(d2.get('items') or [])}, low_conf={len(d2.get('low_confidence_alerts') or [])}, "
+            f"attempts={d2.get('attempts')})"
+        )
     lines.extend(["", "## Achados & Decisao Humana", ""])
     for f in report["findings"]:
         lines.append(
@@ -1373,6 +1588,7 @@ def collect_radar_report(
     offline: bool = False,
     max_releases: int = 2,
     days: int = 7,
+    with_decision2: bool = False,
 ) -> dict[str, Any]:
     now = utc_now()
     now_local = local_now()
@@ -1468,6 +1684,25 @@ def collect_radar_report(
         mcp_0600_enforced=mcp_0600_enforced,
     )
 
+    decision2_pregate: dict[str, Any]
+    if with_decision2 and not offline:
+        decision2_pregate = classify_radar_urls_with_decision2(llms_diff.get("added", []))
+    elif with_decision2 and offline:
+        decision2_pregate = {
+            "enabled": True,
+            "status": "SKIPPED",
+            "reason": "modo --offline ativo",
+            "model": DECISION2_MODEL,
+            "threshold_noul": DECISION2_NOUL_THRESHOLD,
+            "low_confidence_threshold": DECISION2_LOW_CONFIDENCE_THRESHOLD,
+            "items": [],
+            "low_confidence_alerts": [],
+            "attempts": 0,
+            "error": None,
+        }
+    else:
+        decision2_pregate = {"enabled": False, "status": "DISABLED"}
+
     return {
         "timestamp_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "timestamp_ptbr": format_ptbr_datetime(now_local),
@@ -1481,6 +1716,7 @@ def collect_radar_report(
         "drift": drift,
         "telemetry": telemetry,
         "experience_triggers": experience_triggers,
+        "decision2_pregate": decision2_pregate,
         "findings": findings,
     }
 
@@ -1497,6 +1733,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--releases", type=int, default=2, help="Releases recentes por superficie")
     parser.add_argument("--days", type=int, default=7, help="Janela de dias da telemetria local")
     parser.add_argument("--offline", action="store_true", help="Nao faz chamadas HTTP externas")
+    parser.add_argument("--with-decision2", action="store_true", help="Ativa pre-gate read-only Gemini Decision 2 (opt-in)")
     parser.add_argument("--no-html", action="store_true", help="Nao gera arquivo HTML em reports/radar/")
     parser.add_argument("--json", action="store_true", help="Imprime o relatorio completo em JSON")
     parser.add_argument("--save-baseline", action="store_true", help="Salva .ceh/radar-baseline.json")
@@ -1509,6 +1746,7 @@ def main(argv: list[str] | None = None) -> int:
         offline=args.offline,
         max_releases=max(1, args.releases),
         days=max(1, args.days),
+        with_decision2=args.with_decision2,
     )
 
     html_path: Path | None = None

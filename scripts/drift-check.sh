@@ -10,13 +10,16 @@ usage() {
   cat <<'EOF'
 Usage: drift-check.sh [--json] [--help]
 
-Executa 6 checagens determinísticas somente leitura do ecossistema Antigravity:
+Executa 9 checagens determinísticas somente leitura do ecossistema Antigravity:
   1. Estado Git dos 3 repositórios principais
   2. Ausência de paths hardcoded quebrados em hooks_dispatcher.py
   3. Orçamento de bytes always_on nos repos fonte e no runtime instalado (<= 22000 bytes)
   4. Integridade de ~/.gemini/config/hooks.json e wrappers em ~/.gemini/antigravity/bin/
   5. Ausência de symlinks quebrados em ~/.gemini/config/skills/
   6. Paridade de superfícies (CLI agy, mcp_config.json, ceh_core.api repo/runtime, APP=UNKNOWN)
+  7. Varredura rasa de .agents/rules/ (detecta *.md em subpastas fora de .agents/rules.json)
+  8. Limites de SKILL.md (WARN > 22000 B; FAIL > 46080 B ou > 800 linhas)
+  9. Separação dos dois orçamentos de 20K tokens (Rules vs Customizations)
 
 Exit codes:
   0  Todas as checagens passaram (PASS)
@@ -62,7 +65,17 @@ CEH_CORE_API="${CORE_REPO}/clearer-engineering/scripts/ceh_core/api.py"
 RUNTIME_CORE_RULES_DIR="${HOME}/.gemini/config/plugins/clearer-engineering/rules"
 RUNTIME_ENH_RULES_DIR="${HOME}/.gemini/config/rules"
 RUNTIME_CEH_CORE_API="${HOME}/.gemini/config/plugins/clearer-engineering/scripts/ceh_core/api.py"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+WORLD_REPO="$(cd "${SCRIPT_DIR}/.." && pwd)"
 BUDGET_LIMIT=22000
+SKILL_WARN_BYTES=22000
+SKILL_FAIL_BYTES=46080
+SKILL_FAIL_LINES=800
+TOKEN_BUDGET_LIMIT=20000
+AGENTS_DIR="${HOME}/.gemini/config/agents"
+WORKFLOWS_DIR="${HOME}/.gemini/config/workflows"
+GLOBAL_WORKFLOWS_DIR="${HOME}/.gemini/antigravity/global_workflows"
+PLUGINS_DIR="${HOME}/.gemini/config/plugins"
 
 OVERALL_STATUS="PASS"
 EXIT_CODE=0
@@ -336,6 +349,427 @@ fi
 APP_DESKTOP_STATUS="UNKNOWN"
 
 # ---------------------------------------------------------------------------
+# Checks 7, 8 e 9 (Onda 5 — Somente Leitura via Python stdlib)
+#   7. Varredura rasa de .agents/rules/ (subdiretórios fora de .agents/rules.json)
+#   8. Limites de SKILL.md (WARN > 22000 B; FAIL > 46080 B ou > 800 linhas)
+#   9. Separação dos dois orçamentos de 20K tokens (Rules vs Customizations)
+# ---------------------------------------------------------------------------
+export CORE_REPO ENH_REPO BENCH_REPO WORLD_REPO SKILLS_DIR AGENTS_DIR \
+  WORKFLOWS_DIR GLOBAL_WORKFLOWS_DIR PLUGINS_DIR RUNTIME_CORE_RULES_DIR \
+  RUNTIME_ENH_RULES_DIR CORE_RULES_DIR ENH_RULES_DIR MCP_AGY_JSON MCP_CFG_JSON \
+  SKILL_WARN_BYTES SKILL_FAIL_BYTES SKILL_FAIL_LINES TOKEN_BUDGET_LIMIT
+
+WAVE5_JSON="$(python3 - <<'PYEOF'
+import json
+import math
+import os
+import re
+from pathlib import Path
+
+def est_tokens(num_bytes: int) -> int:
+    return math.ceil(num_bytes / 4) if num_bytes > 0 else 0
+
+def parse_frontmatter(text: str) -> dict[str, str]:
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return {}
+    data: dict[str, str] = {}
+    current_key: str | None = None
+    for line in lines[1:]:
+        if line.strip() == "---":
+            break
+        m = re.match(r"^([A-Za-z0-9_-]+)\s*:\s*(.*)$", line)
+        if m:
+            key = m.group(1).strip().lower()
+            val = m.group(2).strip().strip('"').strip("'")
+            data[key] = val
+            current_key = key
+        elif current_key and line.startswith((" ", "\t")):
+            extra = line.strip()
+            if extra and extra != "|-" and extra != ">-":
+                data[current_key] = (data[current_key] + " " + extra).strip()
+    return data
+
+def is_always_on_file(path: Path) -> bool:
+    try:
+        raw = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    fm = parse_frontmatter(raw)
+    trig = fm.get("trigger", "").replace(" ", "").lower()
+    return trig == "" or trig == "always_on"
+
+def collect_json_strings(obj: object, out: set[str]) -> None:
+    if isinstance(obj, str):
+        norm = obj.replace("\\", "/").strip()
+        if norm:
+            out.add(norm)
+            out.add(norm.lstrip("./"))
+    elif isinstance(obj, list):
+        for item in obj:
+            collect_json_strings(item, out)
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            collect_json_strings(k, out)
+            collect_json_strings(v, out)
+
+# --- Check 7: Varredura rasa de .agents/rules/ ---
+repo_candidates = [
+    Path(os.environ["WORLD_REPO"]),
+    Path(os.environ["CORE_REPO"]),
+    Path(os.environ["ENH_REPO"]),
+    Path(os.environ["BENCH_REPO"]),
+]
+home = Path.home()
+scanned_dirs: list[str] = []
+orphan_rules: list[dict[str, str]] = []
+declared_nested_rules: list[Path] = []
+rules_json_errors: list[str] = []
+
+rule_roots: list[tuple[Path, Path | None]] = []
+for repo in repo_candidates:
+    rdir = repo / ".agents" / "rules"
+    if rdir.is_dir():
+        rule_roots.append((rdir, repo / ".agents" / "rules.json"))
+
+global_rules_dir = Path(os.environ["RUNTIME_ENH_RULES_DIR"])
+if global_rules_dir.is_dir():
+    rule_roots.append((global_rules_dir, None))
+
+for rdir, manifest_path in rule_roots:
+    scanned_dirs.append(str(rdir))
+    declared: set[str] = set()
+    if manifest_path and manifest_path.is_file():
+        try:
+            loaded = json.loads(manifest_path.read_text(encoding="utf-8"))
+            collect_json_strings(loaded, declared)
+        except (OSError, json.JSONDecodeError) as exc:
+            rules_json_errors.append(f"{manifest_path}: {exc}")
+    for md in sorted(rdir.rglob("*.md")):
+        if not md.is_file():
+            continue
+        rel_from_rules = md.relative_to(rdir)
+        if len(rel_from_rules.parts) < 2:
+            continue
+        rel_str = rel_from_rules.as_posix()
+        rel_agents = f"rules/{rel_str}"
+        rel_dot = f".agents/rules/{rel_str}"
+        if (
+            rel_str in declared
+            or rel_agents in declared
+            or rel_dot in declared
+            or str(md) in declared
+        ):
+            declared_nested_rules.append(md)
+            continue
+        orphan_rules.append({
+            "file": str(md),
+            "relative": rel_str,
+            "manifest": str(manifest_path) if manifest_path else None,
+        })
+
+check7_status = "FAIL" if (orphan_rules or rules_json_errors) else "PASS"
+
+# --- Check 8: Limites de SKILL.md ---
+warn_bytes = int(os.environ["SKILL_WARN_BYTES"])
+fail_bytes = int(os.environ["SKILL_FAIL_BYTES"])
+fail_lines = int(os.environ["SKILL_FAIL_LINES"])
+skills_dir = Path(os.environ["SKILLS_DIR"])
+
+user_skill_files: list[Path] = []
+seen_real: set[str] = set()
+if skills_dir.is_dir():
+    for root, dirs, files in os.walk(skills_dir, followlinks=True):
+        depth = Path(root).relative_to(skills_dir).parts
+        if len(depth) > 3:
+            dirs[:] = []
+            continue
+        if "SKILL.md" in files:
+            p = Path(root) / "SKILL.md"
+            try:
+                rp = str(p.resolve())
+            except OSError:
+                rp = str(p)
+            if rp not in seen_real:
+                seen_real.add(rp)
+                user_skill_files.append(p)
+
+skill_warn: list[dict[str, object]] = []
+skill_fail: list[dict[str, object]] = []
+for p in sorted(user_skill_files):
+    try:
+        raw_bytes = p.read_bytes()
+    except OSError:
+        continue
+    sz = len(raw_bytes)
+    lines_cnt = raw_bytes.count(b"\n") + (1 if raw_bytes and not raw_bytes.endswith(b"\n") else 0)
+    entry = {
+        "path": str(p),
+        "bytes": sz,
+        "lines": lines_cnt,
+        "reasons": [],
+    }
+    reasons: list[str] = []
+    if sz > fail_bytes:
+        reasons.append(f"bytes>{fail_bytes}")
+    if lines_cnt > fail_lines:
+        reasons.append(f"lines>{fail_lines}")
+    if reasons:
+        entry["reasons"] = reasons
+        skill_fail.append(entry)
+    elif sz > warn_bytes:
+        entry["reasons"] = [f"bytes>{warn_bytes}"]
+        skill_warn.append(entry)
+
+# Varredura informativa em plugins instalados (não altera status de user skills)
+plugins_dir = Path(os.environ["PLUGINS_DIR"])
+plugin_warn_count = 0
+plugin_fail_count = 0
+plugin_fail_list: list[dict[str, object]] = []
+if plugins_dir.is_dir():
+    for md in sorted(plugins_dir.rglob("SKILL.md")):
+        if not md.is_file():
+            continue
+        try:
+            raw_bytes = md.read_bytes()
+        except OSError:
+            continue
+        sz = len(raw_bytes)
+        lines_cnt = raw_bytes.count(b"\n") + (1 if raw_bytes and not raw_bytes.endswith(b"\n") else 0)
+        if sz > fail_bytes or lines_cnt > fail_lines:
+            plugin_fail_count += 1
+            plugin_fail_list.append({"path": str(md), "bytes": sz, "lines": lines_cnt})
+        elif sz > warn_bytes:
+            plugin_warn_count += 1
+
+if skill_fail:
+    check8_status = "FAIL"
+elif skill_warn:
+    check8_status = "WARN"
+else:
+    check8_status = "PASS"
+
+# --- Check 9: Separação dos dois orçamentos de 20K tokens ---
+token_limit = int(os.environ["TOKEN_BUDGET_LIMIT"])
+token_warn_limit = int(token_limit * 0.85)
+
+# Bloco A: Rules (AGENTS.md, GEMINI.md, .agents/rules/*.md e runtime always_on)
+rules_files_seen: set[str] = set()
+rules_items: list[dict[str, object]] = []
+rules_total_bytes = 0
+
+def add_rule_file(p: Path) -> None:
+    global rules_total_bytes
+    if not p.is_file():
+        return
+    try:
+        rp = str(p.resolve())
+    except OSError:
+        rp = str(p)
+    if rp in rules_files_seen:
+        return
+    if not is_always_on_file(p):
+        return
+    try:
+        sz = p.stat().st_size
+    except OSError:
+        return
+    rules_files_seen.add(rp)
+    rules_total_bytes += sz
+    rules_items.append({"path": str(p), "bytes": sz})
+
+for rdir_env in ("RUNTIME_CORE_RULES_DIR", "RUNTIME_ENH_RULES_DIR"):
+    rd = Path(os.environ[rdir_env])
+    if rd.is_dir():
+        for md in sorted(rd.glob("*.md")):
+            add_rule_file(md)
+
+if not rules_items:
+    for rdir_env in ("CORE_RULES_DIR", "ENH_RULES_DIR"):
+        rd = Path(os.environ[rdir_env])
+        if rd.is_dir():
+            for md in sorted(rd.glob("*.md")):
+                add_rule_file(md)
+
+for extra_md in (
+    home / ".gemini" / "AGENTS.md",
+    home / ".gemini" / "GEMINI.md",
+    Path(os.environ["WORLD_REPO"]) / "AGENTS.md",
+    Path(os.environ["WORLD_REPO"]) / "GEMINI.md",
+):
+    add_rule_file(extra_md)
+
+world_dot_rules = Path(os.environ["WORLD_REPO"]) / ".agents" / "rules"
+if world_dot_rules.is_dir():
+    for md in sorted(world_dot_rules.glob("*.md")):
+        add_rule_file(md)
+
+for md in sorted(declared_nested_rules):
+    add_rule_file(md)
+
+rules_tokens_est = est_tokens(rules_total_bytes)
+if rules_tokens_est > token_limit:
+    rules_budget_status = "FAIL"
+elif rules_tokens_est > token_warn_limit:
+    rules_budget_status = "WARN"
+else:
+    rules_budget_status = "PASS"
+
+# Bloco B: Customizations (name + path + description de user skills, subagentes, workflows, MCP names)
+cust_breakdown = {
+    "skills": {"count": 0, "bytes": 0, "tokens_est": 0},
+    "agents": {"count": 0, "bytes": 0, "tokens_est": 0},
+    "workflows": {"count": 0, "bytes": 0, "tokens_est": 0},
+    "mcp_servers": {"count": 0, "bytes": 0, "tokens_est": 0},
+}
+
+def meta_bytes(name: str, path: str, desc: str) -> int:
+    return len(f"- {name} ({path}): {desc}\n".encode("utf-8"))
+
+for p in sorted(user_skill_files):
+    try:
+        raw = p.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        continue
+    fm = parse_frontmatter(raw)
+    name = fm.get("name") or p.parent.name
+    desc = fm.get("description", "")
+    b = meta_bytes(name, str(p), desc)
+    cust_breakdown["skills"]["count"] += 1
+    cust_breakdown["skills"]["bytes"] += b
+
+agents_dir = Path(os.environ["AGENTS_DIR"])
+if agents_dir.is_dir():
+    for entry in sorted(agents_dir.iterdir()):
+        if entry.is_file() and entry.suffix == ".md":
+            raw = entry.read_text(encoding="utf-8", errors="replace")
+            fm = parse_frontmatter(raw)
+            b = meta_bytes(fm.get("name") or entry.stem, str(entry), fm.get("description", ""))
+            cust_breakdown["agents"]["count"] += 1
+            cust_breakdown["agents"]["bytes"] += b
+        elif entry.is_dir():
+            md_candidates = sorted(entry.glob("*.md"))
+            if md_candidates:
+                raw = md_candidates[0].read_text(encoding="utf-8", errors="replace")
+                fm = parse_frontmatter(raw)
+                desc = fm.get("description", "")
+            else:
+                desc = ""
+            b = meta_bytes(entry.name, str(entry), desc)
+            cust_breakdown["agents"]["count"] += 1
+            cust_breakdown["agents"]["bytes"] += b
+
+wf_seen: set[str] = set()
+for wf_env in ("WORKFLOWS_DIR", "GLOBAL_WORKFLOWS_DIR"):
+    wdir = Path(os.environ[wf_env])
+    if not wdir.is_dir():
+        continue
+    for md in sorted(wdir.glob("*.md")):
+        if not md.is_file():
+            continue
+        rp = str(md.resolve())
+        if rp in wf_seen:
+            continue
+        wf_seen.add(rp)
+        raw = md.read_text(encoding="utf-8", errors="replace")
+        fm = parse_frontmatter(raw)
+        b = meta_bytes(fm.get("name") or md.stem, str(md), fm.get("description", ""))
+        cust_breakdown["workflows"]["count"] += 1
+        cust_breakdown["workflows"]["bytes"] += b
+
+mcp_servers_seen: set[str] = set()
+for mcp_env in ("MCP_CFG_JSON", "MCP_AGY_JSON"):
+    mp = Path(os.environ[mcp_env])
+    if not mp.is_file():
+        continue
+    try:
+        data = json.loads(mp.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        continue
+    servers = data.get("mcpServers") if isinstance(data, dict) else None
+    if isinstance(servers, dict):
+        for sname in sorted(servers.keys()):
+            if sname not in mcp_servers_seen:
+                mcp_servers_seen.add(sname)
+                b = meta_bytes(str(sname), str(mp), "mcp_server")
+                cust_breakdown["mcp_servers"]["count"] += 1
+                cust_breakdown["mcp_servers"]["bytes"] += b
+
+cust_total_bytes = 0
+for cat, info in cust_breakdown.items():
+    info["tokens_est"] = est_tokens(int(info["bytes"]))
+    cust_total_bytes += int(info["bytes"])
+cust_tokens_est = est_tokens(cust_total_bytes)
+
+if cust_tokens_est > token_limit:
+    cust_budget_status = "FAIL"
+elif cust_tokens_est > token_warn_limit:
+    cust_budget_status = "WARN"
+else:
+    cust_budget_status = "PASS"
+
+if "FAIL" in (rules_budget_status, cust_budget_status):
+    check9_status = "FAIL"
+elif "WARN" in (rules_budget_status, cust_budget_status):
+    check9_status = "WARN"
+else:
+    check9_status = "PASS"
+
+out = {
+    "rules_shallow_scan": {
+        "status": check7_status,
+        "scanned_dirs": scanned_dirs,
+        "orphan_subdir_rules": orphan_rules,
+        "manifest_errors": rules_json_errors,
+    },
+    "skill_md_limits": {
+        "status": check8_status,
+        "warn_bytes_limit": warn_bytes,
+        "fail_bytes_limit": fail_bytes,
+        "fail_lines_limit": fail_lines,
+        "user_skills_checked": len(user_skill_files),
+        "warn_skills": skill_warn,
+        "fail_skills": skill_fail,
+        "plugin_skills_info": {
+            "warn_count": plugin_warn_count,
+            "fail_count": plugin_fail_count,
+            "fail_samples": plugin_fail_list[:10],
+        },
+    },
+    "token_budgets_20k": {
+        "status": check9_status,
+        "limit_tokens": token_limit,
+        "warn_threshold_tokens": token_warn_limit,
+        "estimator": "ceil(bytes / 4)",
+        "rules_block": {
+            "status": rules_budget_status,
+            "files_count": len(rules_items),
+            "bytes": rules_total_bytes,
+            "tokens_est": rules_tokens_est,
+            "limit_tokens": token_limit,
+        },
+        "customizations_block": {
+            "status": cust_budget_status,
+            "bytes": cust_total_bytes,
+            "tokens_est": cust_tokens_est,
+            "limit_tokens": token_limit,
+            "breakdown": cust_breakdown,
+        },
+    },
+}
+print(json.dumps(out, ensure_ascii=False))
+PYEOF
+)"
+
+CHECK7_STATUS="$(printf '%s' "$WAVE5_JSON" | python3 -c 'import json,sys; print(json.load(sys.stdin)["rules_shallow_scan"]["status"])')"
+CHECK8_STATUS="$(printf '%s' "$WAVE5_JSON" | python3 -c 'import json,sys; print(json.load(sys.stdin)["skill_md_limits"]["status"])')"
+CHECK9_STATUS="$(printf '%s' "$WAVE5_JSON" | python3 -c 'import json,sys; print(json.load(sys.stdin)["token_budgets_20k"]["status"])')"
+
+if [[ "$CHECK7_STATUS" == "FAIL" || "$CHECK8_STATUS" == "FAIL" || "$CHECK9_STATUS" == "FAIL" ]]; then
+  mark_fail
+fi
+
+# ---------------------------------------------------------------------------
 # Output
 # ---------------------------------------------------------------------------
 if (( OUTPUT_JSON == 1 )); then
@@ -353,7 +787,7 @@ if (( OUTPUT_JSON == 1 )); then
     CHECK6_STATUS AGY_AVAILABLE AGY_BIN_PATH MCP_AGY_JSON MCP_AGY_EXISTS \
     MCP_AGY_VALID MCP_CFG_JSON MCP_CFG_EXISTS MCP_CFG_VALID CEH_CORE_API \
     CEH_CORE_API_EXISTS RUNTIME_CEH_CORE_API RUNTIME_CEH_CORE_API_EXISTS \
-    APP_DESKTOP_STATUS \
+    APP_DESKTOP_STATUS WAVE5_JSON \
     REPOS_DATA MATCHES_DATA WRAPPERS_DATA LEGACY_HOOKS_DATA BROKEN_DATA
 
   python3 - <<'PYEOF'
@@ -454,6 +888,10 @@ payload = {
     },
 }
 
+wave5 = json.loads(os.environ.get("WAVE5_JSON", "{}"))
+for k, v in wave5.items():
+    payload["checks"][k] = v
+
 print(json.dumps(payload, indent=2, ensure_ascii=False))
 PYEOF
   exit "$EXIT_CODE"
@@ -461,7 +899,7 @@ fi
 
 echo "=== Antigravity Drift Check (Read-Only) ==="
 echo ""
-echo "[1/6] Repositorios Git: ${CHECK1_STATUS}"
+echo "[1/9] Repositorios Git: ${CHECK1_STATUS}"
 for row in "${REPOS_REPORT_LINES[@]}"; do
   IFS='|' read -r name path exists branch describe <<< "$row"
   if [[ "$exists" == "true" ]]; then
@@ -474,7 +912,7 @@ for row in "${REPOS_REPORT_LINES[@]}"; do
 done
 
 echo ""
-echo "[2/6] Ausencia de paths hardcoded em hooks_dispatcher.py: ${CHECK2_STATUS}"
+echo "[2/9] Ausencia de paths hardcoded em hooks_dispatcher.py: ${CHECK2_STATUS}"
 if [[ "$CHECK2_EXISTS" == "false" ]]; then
   echo "  - Arquivo ausente: ${DISPATCHER_FILE}"
 elif (( ${#CHECK2_MATCHES[@]} == 0 )); then
@@ -487,7 +925,7 @@ else
 fi
 
 echo ""
-echo "[3/6] Orcamento always_on (<= ${BUDGET_LIMIT} bytes): ${CHECK3_STATUS}"
+echo "[3/9] Orcamento always_on (<= ${BUDGET_LIMIT} bytes): ${CHECK3_STATUS}"
 echo "  - Repo Core bytes:         ${CORE_BYTES}"
 echo "  - Repo Enhancements bytes: ${ENH_BYTES}"
 echo "  - Repo Total bytes:        ${TOTAL_BYTES} / ${BUDGET_LIMIT}"
@@ -497,7 +935,7 @@ echo "  - Runtime Total bytes:     ${RUNTIME_TOTAL_BYTES} / ${BUDGET_LIMIT}"
 echo "  - guardrails-safety sync:  ${RUNTIME_GUARDRAILS_SYNCED}"
 
 echo ""
-echo "[4/6] Hooks JSON, contrato context-mode, rtk e wrappers bin: ${CHECK4_STATUS}"
+echo "[4/9] Hooks JSON, contrato context-mode, rtk e wrappers bin: ${CHECK4_STATUS}"
 echo "  - hooks.json (${HOOKS_JSON}): exists=${HOOKS_JSON_EXISTS} valid_json=${HOOKS_JSON_VALID}"
 echo "  - rtk disponivel: ${RTK_AVAILABLE}"
 if (( ${#LEGACY_HOOK_CALLS[@]} == 0 )); then
@@ -515,7 +953,7 @@ else
 fi
 
 echo ""
-echo "[5/6] Symlinks quebrados em ~/.gemini/config/skills/: ${CHECK5_STATUS}"
+echo "[5/9] Symlinks quebrados em ~/.gemini/config/skills/: ${CHECK5_STATUS}"
 if [[ "$SKILLS_DIR_EXISTS" == "false" ]]; then
   echo "  - Diretorio ausente: ${SKILLS_DIR}"
 elif (( ${#BROKEN_SYMLINKS[@]} == 0 )); then
@@ -528,13 +966,60 @@ else
 fi
 
 echo ""
-echo "[6/6] Paridade de superficies (surface_parity): ${CHECK6_STATUS}"
+echo "[6/9] Paridade de superficies (surface_parity): ${CHECK6_STATUS}"
 echo "  - CLI agy: available=${AGY_AVAILABLE} path=${AGY_BIN_PATH:-none}"
 echo "  - mcp_config (${MCP_AGY_JSON}): exists=${MCP_AGY_EXISTS} valid_json=${MCP_AGY_VALID}"
 echo "  - mcp_config (${MCP_CFG_JSON}): exists=${MCP_CFG_EXISTS} valid_json=${MCP_CFG_VALID}"
 echo "  - ceh_core.api (repo: ${CEH_CORE_API}): exists=${CEH_CORE_API_EXISTS}"
 echo "  - ceh_core.api (runtime: ${RUNTIME_CEH_CORE_API}): exists=${RUNTIME_CEH_CORE_API_EXISTS}"
 echo "  - APP Desktop 2.0: app_desktop_status=${APP_DESKTOP_STATUS}"
+
+export WAVE5_JSON
+python3 - <<'PYEOF'
+import json
+import os
+
+w = json.loads(os.environ["WAVE5_JSON"])
+c7 = w["rules_shallow_scan"]
+print("")
+print(f"[7/9] Varredura rasa de .agents/rules/: {c7['status']}")
+print(f"  - Diretorios verificados: {len(c7['scanned_dirs'])}")
+if c7["orphan_subdir_rules"]:
+    print(f"  - Regras em subdiretorio fora de rules.json ({len(c7['orphan_subdir_rules'])}):")
+    for item in c7["orphan_subdir_rules"]:
+        print(f"    * {item['file']}")
+else:
+    print("  - Nenhum *.md orfao em subdiretorios de rules/")
+for err in c7["manifest_errors"]:
+    print(f"  - Erro de manifest: {err}")
+
+c8 = w["skill_md_limits"]
+print("")
+print(f"[8/9] Limites de SKILL.md (WARN>{c8['warn_bytes_limit']}B / FAIL>{c8['fail_bytes_limit']}B ou >{c8['fail_lines_limit']}L): {c8['status']}")
+print(f"  - User skills verificadas: {c8['user_skills_checked']}")
+if c8["fail_skills"]:
+    print(f"  - FAIL ({len(c8['fail_skills'])}):")
+    for item in c8["fail_skills"]:
+        print(f"    * {item['path']} ({item['bytes']} B, {item['lines']} L, {','.join(item['reasons'])})")
+if c8["warn_skills"]:
+    print(f"  - WARN ({len(c8['warn_skills'])}):")
+    for item in c8["warn_skills"]:
+        print(f"    * {item['path']} ({item['bytes']} B, {item['lines']} L)")
+if not c8["fail_skills"] and not c8["warn_skills"]:
+    print("  - Todas as user skills dentro do teto preventivo")
+pi = c8["plugin_skills_info"]
+print(f"  - Plugins (informativo): warn={pi['warn_count']} fail={pi['fail_count']}")
+
+c9 = w["token_budgets_20k"]
+rb = c9["rules_block"]
+cb = c9["customizations_block"]
+print("")
+print(f"[9/9] Orcamentos separados de 20K tokens ({c9['estimator']}): {c9['status']}")
+print(f"  - Bloco Rules:          {rb['bytes']} B (~{rb['tokens_est']} / {rb['limit_tokens']} tokens, {rb['files_count']} arq, {rb['status']})")
+print(f"  - Bloco Customizations: {cb['bytes']} B (~{cb['tokens_est']} / {cb['limit_tokens']} tokens, {cb['status']})")
+for cat, info in cb["breakdown"].items():
+    print(f"    * {cat}: {info['count']} itens, {info['bytes']} B (~{info['tokens_est']} tokens)")
+PYEOF
 
 echo ""
 echo "Resultado geral: ${OVERALL_STATUS} (exit ${EXIT_CODE})"

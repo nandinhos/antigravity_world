@@ -2,8 +2,8 @@
 
 - **Escopo:** `ST-04` — Paridade entre superfícies do ecossistema Antigravity (`RADAR-02` Fase 1)
 - **ADR de Referência:** [ADR-003-paridade-app-ide-cli.md](ADRs/ADR-003-paridade-app-ide-cli.md)
-- **Validação Automatizada:** [scripts/drift-check.sh](scripts/drift-check.sh) (`Check [6/6] surface_parity`)
-- **Última Validação no APP Desktop 2.0:** `2026-12-18` — cliente **`Antigravity App 2.42.0`** (`ANTIGRAVITY_LS_VERSION=hub-2.42.0`, CLI **`agy 1.6.0`**, WSL2 Linux).
+- **Validação Automatizada:** [scripts/drift-check.sh](scripts/drift-check.sh) (`Check [6/9] surface_parity` + `[7/9]–[9/9]` invariantes Onda 5)
+- **Última Validação no APP Desktop 2.0:** `2026-12-21` — cliente **`Antigravity App 2.42.0`** (`ANTIGRAVITY_LS_VERSION=hub-2.42.0`, CLI **`agy 1.6.1`**, WSL2 Linux).
 - **Política de Evidência:** Apenas estados comprovados por inspeção local, testes ou execução direta são marcados como `OBSERVED`. Qualquer item sem evidência direta na UI do Antigravity Desktop 2.0 é explicitamente marcado como `UNKNOWN`.
 
 ---
@@ -30,7 +30,30 @@
 | `rules/guardrails-safety.md` | `~/.gemini/config/rules/guardrails-safety.md` (origem: `rules/guardrails-safety.md`) | `OBSERVED` | `OBSERVED` | `OBSERVED` | Carregado no contexto `always_on` (`988 B`, sincronizado com o repo; `hub-2.42.0`). `macos-symlink-resolution.md` em `trigger: glob` (`RULE-OPT-02`). |
 | `EXPERIENCE.md` | `antigravity-harness-enhancements/EXPERIENCE.md` | `OBSERVED` | `OBSERVED` | `OBSERVED` | `7` entradas incluindo `OPT-005` (`ARQUIVADO (SEM REGISTRO)`), `RULE-OPT-02` e `HOOK-OPT-04`; consumido por `dashboard/server.py` e `scripts/radar-check.py`. |
 
-### 1.3 Achados de Superfície no `APP Desktop 2.0` (`hub-2.42.0` / `agy 1.6.0` — 2026-12-18)
+### 1.3 Modelos (`CLI` × `IDE` × `APP Desktop 2.0` — Onda 5, `2026-12-21`)
+
+| Modelo | Papel / Origem | `CLI` (`agy 1.6.1`) | `IDE` (Antigravity IDE / Workspace) | `APP Desktop 2.0` (`hub-2.42.0`) | Evidência / Observação |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Gemini Helium** (`low/medium/high/xhigh`) | Executor no Orchestrator; `Index v5.1: 55` (`xhigh`), `-54%` releituras, `>40%` menos saída vs Hydrogen | `OBSERVED` | `UNKNOWN` | `OBSERVED` | Listado em `agy models` (`gemini-helium-{low,medium,high,xhigh}`); fonte oficial [blog Helium](https://antigravity.google/blog/gemini-helium-in-google-antigravity/) (HTTP `200`, `2026-12-18`). |
+| **Gemini 4 Hydrogen** (`low/medium/high/xhigh`) | Controle / geração anterior para comparação A/B | `OBSERVED` | `UNKNOWN` | `OBSERVED` | Listado em `agy models` (`gemini-4-hydrogen-{low,medium,high,xhigh}`). |
+| **Gemini 4 Neon** | Default em novas conversas pagas / Orchestrator | `UNKNOWN` | `UNKNOWN` | `UNKNOWN (doc)` | Não listado no `agy models` local desta conta/sessão (`2026-12-21`); manter como `UNKNOWN` até confirmação direta. |
+| **Claude Sonnet / Opus 5.5** (`thinking`) | Modelos parceiros nativos | `UNKNOWN` | `UNKNOWN` | `UNKNOWN (doc)` | Não listados no `agy models` local desta conta/sessão (`2026-12-21`). |
+| **Gemini Decision 2** (`gemini-decision-2`) | Classificador / pré-gate *System One* (`noul` `0–1`, `120–170 ms`, `$0.10/1M` input / `$0` output) | `OBSERVED` (`API`) | `OBSERVED` (`API`) | `OBSERVED` (`API`) | Ativo em `clearer-engineering-harness/scripts/ceh_decisions.py` (`NOUL_POSITIVE_THRESHOLD=0.70`) e validado `LIVE_API` em `W4-01` (`12/12`, `100%`, multimodal PNG `385.86 ms`). |
+
+### 1.4 Recursos `v2.32–v2.42.0` & Comandos de Barra (`CLI` × `IDE` × `APP Desktop 2.0`)
+
+| Recurso / Comando | Versão de Origem | `CLI` (`agy 1.6.1`) | `IDE` (Antigravity IDE / Workspace) | `APP Desktop 2.0` (`hub-2.42.0`) | Evidência / Observação |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`/run-workflow` (Python)** | `v2.32+` | `UNKNOWN` | `UNKNOWN` | `OBSERVED` | Ferramenta ativa no runtime e homologada com AST *top-level await* em `hooks_dispatcher.py` (`HOOK-OPT-04`). |
+| **SSH remoto** | `v2.33+` | `UNKNOWN` | `UNKNOWN` | `UNKNOWN (doc)` | Citado nas notas de release `v2.33+`; não testado localmente nesta sessão headless. |
+| **GitHub PR live pills** | `v2.33+` | `N/A` | `UNKNOWN` | `UNKNOWN (doc)` | Recurso visual de UI; exige validação manual na interface Desktop. |
+| **Conversation forking local** | `v2.39+` | `UNKNOWN` | `UNKNOWN` | `UNKNOWN (doc)` | Recurso de ramificação local de conversas (`v2.39`); sem teste direto nesta sessão. |
+| **BYOK Gemini API Key** | `v2.39+` | `UNKNOWN` | `UNKNOWN` | `UNKNOWN (doc)` | Suporte a chave própria Gemini API (`v2.39`); não configurado/exercitado nesta sessão. |
+| **Built-in Browser + *Add to Chat*** | `v2.30+` / `v2.42.0` | `N/A` | `UNKNOWN` | `OBSERVED` (tool) / `UNKNOWN` (Add to Chat UI) | Subagente `browser` integrado disponível; picker *Add to Chat* (`v2.42.0`) exige verificação visual manual. |
+| **Settings seccionadas & 16 plugins Marketplace** | `v2.42.0` | `N/A` | `UNKNOWN` | `UNKNOWN (doc)` | Mudanças visuais do release `v2.42.0` (`2026-12-17`); plugin parceiro Graphify já avaliado e descartado (`YAGNI`). |
+| **`/grill-me`, `/plan`, `/learn`, `/boost`, `/teamwork`** | `v2.40–v2.42` | `UNKNOWN` | `UNKNOWN` | `OBSERVED` (catálogo) | Comandos listados oficialmente nas instruções de sessão do cliente (`hub-2.42.0`). |
+
+### 1.5 Achados de Superfície no `APP Desktop 2.0` (`hub-2.42.0` / `agy 1.6.1` — 2026-12-21)
 
 1. **Rollout `App v2.42.0` & Badge *"Needs review"* (`PASS`):** cliente ativo em `ANTIGRAVITY_LS_VERSION=hub-2.42.0`; plugin `clearer-engineering` e `hooks_dispatcher.py` permanecem ativos sem bloqueio de pausa por hooks locais, com `always_on = 5.466 / 22.000 B` (`drift-check.sh 6/6 PASS`) e `probe parity PASS`.
 2. **Hardening MCP & Workspace Trust (`PASS`):** `~/.gemini/config/mcp_config.json` e `~/.gemini/antigravity/mcp_config.json` em `0600` (`stat 600`); `context-mode`, `dev-memory` e `graphify-mcp 0.9.130` carregados normalmente.
@@ -38,13 +61,18 @@
 
 ---
 
-## 2. Evidências de Superfície Verificadas Automaticamente (`drift-check.sh [6/6]`)
+## 2. Evidências de Superfície Verificadas Automaticamente (`drift-check.sh [6/9]`–`[9/9]`)
 
-O check `[6/6]` (`surface_parity`) em [scripts/drift-check.sh](scripts/drift-check.sh) valida de forma determinística e somente leitura:
-1. **CLI `agy`:** presença e permissão de execução via `command -v agy` ou `$HOME/.local/bin/agy` (`OBSERVED` em `$HOME/.local/bin/agy`).
+O check `[6/9]` (`surface_parity`) em [scripts/drift-check.sh](scripts/drift-check.sh) valida de forma determinística e somente leitura:
+1. **CLI `agy`:** presença e permissão de execução via `command -v agy` ou `$HOME/.local/bin/agy` (`OBSERVED` em `$HOME/.local/bin/agy`, `v1.6.1`).
 2. **Configuração MCP (`mcp_config.json`):** existência de pelo menos um arquivo entre `$HOME/.gemini/antigravity/mcp_config.json` e `$HOME/.gemini/config/mcp_config.json`, exigindo JSON válido em todo arquivo existente (`OBSERVED` em ambos).
 3. **Contrato público `ceh_core.api`:** presença de `$ANTIGRAVITY_PROJECTS_DIR/clearer-engineering-harness/clearer-engineering/scripts/ceh_core/api.py` e da cópia instalada em `$HOME/.gemini/config/plugins/clearer-engineering/scripts/ceh_core/api.py` (`OBSERVED`).
 4. **APP Desktop 2.0:** reportado explicitamente como `app_desktop_status="UNKNOWN"` sem falhar o script, pois sua validação exige inspeção manual na UI conforme [ADR-003](ADRs/ADR-003-paridade-app-ide-cli.md).
+
+Na Onda 5 (`2026-12-21`), o [scripts/drift-check.sh](scripts/drift-check.sh) foi estendido com 3 novas checagens oficiais:
+- **`[7/9] rules_shallow_scan`:** detecta `*.md` em subdiretórios de `.agents/rules/` não declarados em `.agents/rules.json` (`PASS`).
+- **`[8/9] skill_md_limits`:** alerta (`WARN`) acima de `22.000 B` e falha (`FAIL`) acima de `46.080 B` ou `800` linhas (`FAIL` observado em 2 user skills: `graphify/SKILL.md` com `52.253 B / 836 L` e `laravel-design-system-v3/SKILL.md` com `43.849 B / 1.031 L`).
+- **`[9/9] token_budgets_20k`:** mede separadamente os dois orçamentos oficiais de `20.000` tokens (`Rules`: `6.999 B / ~1.750 tok`; `Customizations`: `10.512 B / ~2.628 tok` — ambos `PASS`).
 
 ---
 

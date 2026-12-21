@@ -236,6 +236,87 @@ class RadarCheckTests(unittest.TestCase):
         self.assertIn("20k tokens", titles)
         self.assertIn("env-hijack e bypass por symlink", titles)
 
+    def test_decision2_pregate_happy_retry_and_fallback(self) -> None:
+        urls = [
+            "https://antigravity.google/docs/hooks-v2.md",
+            "https://antigravity.google/learn/launch-brief.md",
+        ]
+
+        # Happy path: classifica relevante vs baixa prioridade e alerta baixa confianca
+        def ok_transport(_url: str, payload: dict, _key: str, timeout: float) -> dict:
+            self.assertEqual(payload["model"], "gemini-decision-2")
+            self.assertLessEqual(timeout, 15.0)
+            return {
+                "answers": {
+                    "url_0": {"noul": 0.91, "confidence": 0.94},
+                    "url_1": {"noul": 0.22, "confidence": 0.58},
+                }
+            }
+
+        res = radar_check.classify_radar_urls_with_decision2(urls, api_key="dummy-test-key", transport=ok_transport)
+        self.assertEqual(res["status"], "OK")
+        self.assertEqual(res["attempts"], 1)
+        self.assertEqual(res["items"][0]["priority"], "RELEVANT")
+        self.assertEqual(res["items"][1]["priority"], "LOW_PRIORITY")
+        self.assertEqual(len(res["low_confidence_alerts"]), 1)
+        self.assertEqual(res["low_confidence_alerts"][0]["url"], urls[1])
+
+        # Retry policy: falha transitoria 1x, sucesso no retry #1 (attempts == 2)
+        calls = {"n": 0}
+
+        def flaky_transport(_url: str, _payload: dict, _key: str, _timeout: float) -> dict:
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise TimeoutError("transient timeout")
+            return {"answers": {"url_0": {"noul": 0.85, "confidence": 0.88}}}
+
+        res_retry = radar_check.classify_radar_urls_with_decision2(
+            [urls[0]], api_key="dummy-test-key", max_retries=5, transport=flaky_transport
+        )
+        self.assertEqual(res_retry["status"], "OK")
+        self.assertEqual(res_retry["attempts"], 2)  # teto max_retries=1 respeitado
+
+        # Falha persistente para em 2 tentativas (1 inicial + 1 retry)
+        fail_calls = {"n": 0}
+
+        def always_fail(_url: str, _payload: dict, _key: str, _timeout: float) -> dict:
+            fail_calls["n"] += 1
+            raise RuntimeError("boom")
+
+        res_fail = radar_check.classify_radar_urls_with_decision2(
+            [urls[0]], api_key="dummy-test-key", max_retries=10, transport=always_fail
+        )
+        self.assertEqual(res_fail["status"], "ERROR")
+        self.assertEqual(fail_calls["n"], 2)
+        self.assertEqual(res_fail["attempts"], 2)
+
+        # Respostas malformadas (null, string nao numerica, bool, NaN) retornam ERROR seguro
+        for bad_ans in (
+            {"noul": None, "confidence": 0.9},
+            {"noul": "abc", "confidence": 0.9},
+            {"noul": True, "confidence": 0.9},
+            {"noul": float("nan"), "confidence": 0.9},
+            {"noul": 0.8, "confidence": None},
+        ):
+            def bad_transport(_url: str, _payload: dict, _key: str, _timeout: float, ans=bad_ans) -> dict:
+                return {"answers": {"url_0": ans}}
+
+            res_bad = radar_check.classify_radar_urls_with_decision2(
+                [urls[0]], api_key="dummy-test-key", transport=bad_transport
+            )
+            self.assertEqual(res_bad["status"], "ERROR")
+            self.assertEqual(res_bad["items"], [])
+
+        # Sem chave e sem transport -> SKIPPED seguro
+        orig = radar_check.os.environ.pop("GEMINI_API_KEY", None)
+        try:
+            res_skip = radar_check.classify_radar_urls_with_decision2([urls[0]])
+            self.assertEqual(res_skip["status"], "SKIPPED")
+            self.assertEqual(res_skip["attempts"], 0)
+        finally:
+            if orig is not None:
+                radar_check.os.environ["GEMINI_API_KEY"] = orig
+
 
 if __name__ == "__main__":
     unittest.main()
