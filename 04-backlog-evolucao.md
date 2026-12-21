@@ -1,7 +1,7 @@
 # 04 — Backlog Priorizado de Evolução do Ecossistema
 
-**Data:** 2026-12-18
-**Status Geral:** **11/11 Concluídos (Ondas 1–3) + 3/3 Ativos da Onda 4 Concluídos** *(`APP Desktop 2.0` revalidado em `App 2.42.0` / `hub-2.42.0` / `agy 1.6.0` conforme [PARITY-MATRIX.md](./PARITY-MATRIX.md)).*
+**Data:** 2026-12-21
+**Status Geral:** **11/11 Concluídos (Ondas 1–3) + 3/3 Ativos da Onda 4 + Onda 5 Encerrada (6/6 PRs `main`) + Ciclo Radar `2026-12-21` (`9eb0736`)** *(`APP Desktop 2.0` revalidado em `App 2.42.0` / `hub-2.42.0` / `agy 1.6.1` conforme [PARITY-MATRIX.md](./PARITY-MATRIX.md) e [10-plano-cirurgico-onda5.md](./10-plano-cirurgico-onda5.md)).*
 **Regra de Execução:** Nenhuma alteração de código nos 3 repositórios deve ser iniciada sem aprovação explícita por item ou lote.
 
 ---
@@ -46,3 +46,16 @@
 | **W4-02** | `enhancements` | `memory` | **P** | **Concluído** | Auditar histórico pré-`v3.0.0` e arquivar formalmente `OPT-005` (`UNKNOWN`) em `EXPERIENCE.md`. | Zero entradas `UNKNOWN` órfãs em `EXPERIENCE.md`; `34/34` `pytest` `PASS` (`main @ f1a1368`, PR #8/#9). | GV-02 |
 | **W4-03** | `antigravity_world` | `PARITY-MATRIX` | **P** | **Concluído** | Revalidar `APP Desktop 2.0` em `v2.42.0` (badge *"Needs review"* + plugin parceiro Graphify vs `graphify-mcp`). | Checklist Seção 3 atualizado (`hub-2.42.0` / `agy 1.6.0`) + plugin Marketplace Graphify avaliado (YAGNI) + `radar-check.py --save-baseline`. | ST-04 |
 | **W4-04** | `enhancements` + `world` | `plugins` | **M** | **Adiado (YAGNI)** | Empacotamento do Enhancements como Agent Plugin `1.1.0` (`RADAR-02-F2`). | Abrir proposta apenas se surgir necessidade de distribuição sem `bootstrap-workstation.sh`. | — |
+
+---
+
+## Fase E — Onda 5 & Ciclo Radar `2026-12-21`
+
+| ID | Repositório(s) | Componente *Harness²* | Esforço | Status | Descrição | Critério de Pronto (DoD) | Depende de |
+| :--- | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
+| **W5-C1** | 4 repos (`world`, `enhancements`, `benchmark`, `skills`) | `governance` | **M** | **Concluído** | Merge dos 6 PRs da Onda 5 em `main` mantendo Core (`clearer-engineering-harness @ e3ae2cc`) congelado. | `world#1`, `enhancements#12/#13`, `benchmark#8/#9`, `skills#1` mergeados; `drift-check.sh` em `PASS (exit 0)`. | W4-03 |
+| **W5-C2** | `benchmark` + `enhancements` | `probe` / `RTK` | **M** | **Concluído (`COMPOSE`)** | A/B real `H0` vs `H_cand` (bundle 4 módulos) sob **Gemini Helium** em workload verboso (`n=3`/braço). | `total_tokens -70,1%`, `input -73,1%`, `output -22,5%`, mediana `-31,9%` (`probe-e2e-20261221T055226Z-bfe86cc7`); `W5-HELIUM-01: COMPOSE`. | GV-01 |
+| **W5-C3** | `antigravity_world` | `radar` / `models` | **P** | **Concluído** | Pré-gate opt-in `--with-decision2` em `scripts/radar-check.py` (`max_retries=1`, timeout `<= 15s`, validação estrita `noul`/`confidence`). | `ROUTE-03` confirmado como incerteza calibrada legítima (`confidence = max(noul, 1 - noul)`); suíte `unittest` verde. | W4-01 |
+| **W5-C4** | `skills` + `antigravity_world` | `skills` / `drift-check` | **P** | **Concluído** | Checks `[7/9..9/9]` em `drift-check.sh` + remediação de `laravel-design-system-v3` (`247 L / 11.296 B`). | `drift-check.sh PASS (exit 0)`; `graphify` em `WARN` consciente (`623 L / 38.648 B`). | QW-04 |
+| **RADAR-2026-12-21** | `antigravity_world` | `radar` / `docs` | **P** | **Concluído** | Persistir [2026-12-21-deep-radar-dossier.md](./reports/radar/2026-12-21-deep-radar-dossier.md), atualizar `RESEARCH-SOURCES*.md` (`Firecrawl/Alexandria`, `Agent Skills Spec`, `τ-bench`, `The Scaffold Effect`) e faixa informativa não-bloqueante `upstream_info` (`500 L / 5.000 tokens`) no Check `[8/9]`. | `19/19` `unittest OK`; `drift-check.sh PASS (exit 0)` (`main @ 9eb0736`); 2 skills visíveis em `upstream_info`: `graphify` (`623 L`) e `laravel-frontend-design` (`528 L`). | W5-C4 |
+| **NEXT-SKILLS-500L** | `skills` / `~/.gemini/config/skills` | `skills` | **P** | **Candidato (`Propose → Probe`)** | Avaliar poda de *progressive disclosure* de `graphify/SKILL.md` (`623 L / ~9.662 tok`) e `laravel-frontend-design/SKILL.md` (`528 L / ~5.231 tok`) para `< 500 L` / `< 5.000 tok`. | Somente após aprovação explícita; sem perda de gatilhos nem regressão em `drift-check.sh`. | RADAR-2026-12-21 |
