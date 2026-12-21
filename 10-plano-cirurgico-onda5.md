@@ -1,7 +1,7 @@
 # 10 — Plano Cirúrgico de Execução (Onda 5)
 
 **Data:** `2026-12-21`  
-**Status:** Concluído no workspace autorizado (`antigravity_world`, branch `feat/onda-5-helium-decision2-v242`). Escritas em `antigravity-harness-enhancements` e `benchmark-antigravity` bloqueadas pelo guardrail `CEH WORKSPACE CONFINEMENT` (workspace ativo único). Core (`clearer-engineering-harness`) mantido **100% congelado**.
+**Status:** Onda 5 concluída com 3 PRs abertos (`antigravity_world#1`, `antigravity-harness-enhancements#12`, `benchmark-antigravity#8`), `C2` (`CONTROLLED — CANDIDATE`, `10/10`) e `C3` (`--with-decision2`, `17/17 PASS`) entregues; `C4` permanece pendente fora do workspace (`~/.gemini/config/skills/`). Core (`clearer-engineering-harness @ e3ae2cc`) mantido **100% congelado**.
 
 ---
 
@@ -27,7 +27,7 @@
 | **T2** — Alinhamento `PARITY-MATRIX`, `RESEARCH-SOURCES` e Firecrawl | [PARITY-MATRIX.md](PARITY-MATRIX.md), [RESEARCH-SOURCES.md](RESEARCH-SOURCES.md), [RESEARCH-SOURCES_EN.md](RESEARCH-SOURCES_EN.md), [reports/radar/firecrawl-ingestion-plan.md](reports/radar/firecrawl-ingestion-plan.md) | 3 URLs oficiais validadas via HTTP `200`; Firecrawl isolado na camada Radar com gatilho negativo anti-colisão com `/browser`. |
 | **T3 (Camada 1)** — Probe determinístico | [reports/wave5-helium-det/manifest.json](reports/wave5-helium-det/manifest.json), [reports/wave5-helium-det/report.md](reports/wave5-helium-det/report.md) | `0.0000 USD`, `rules/*.md = 7 (8.549 B)`, `3/5` matches contra Core isolado. |
 | **T3 & T4 (`enhancements`)** — `PROP-005`, `PROP-006` e `EXPERIENCE.md` | `antigravity-harness-enhancements` (`feat/onda-5-helium-decision2 @ 8c304fa`) | `3` arquivos (`+114/-0`), `guardrails-safety.md = 988 B` (inalterado), `34 passed, 136 subtests passed`. |
-| **T3 (`benchmark`)** — `--model` + baseline E2E A/A (`Helium` vs `Hydrogen`) | `benchmark-antigravity` (`feat/onda-5-helium-decision2 @ d8bda47`) | `cli.py` + `test_probe_cli.py` (`+89/-9`) + artefatos `wave5-helium-e2e/` (`23` arq, `+2531/-9`), `38 passed`, `parity PASS`. `Helium` vs `Hydrogen` (`n=6` cada): saída `-8.1%`, thinking `-7.8%`, total `-5.1%`, mediana `-5.3%`; variância A/A intra-modelo `~4.874 ms` (não mede `H0` vs `H_cand`). |
+| **T3 (`benchmark`)** — `--model` + A/B C2 real (`n=5` por braço) | `benchmark-antigravity` (`feat/onda-5-helium-decision2 @ 5715d69`, [PR #8](https://github.com/nandinhos/benchmark-antigravity/pull/8)) | `39 passed`, `parity PASS`, `hooks.json` intacto. Core vs Core+`hooks_dispatcher.py` (`gemini-helium-high`): `total_tokens -0.4%`, `output +6.6%`, `thinking +8.0%`, mediana `+178.81 ms (+1.7%)`. |
 | **T5** — Auditoria `max_retries=1` | `scripts/radar-check.py`, `hooks/`, `scripts/probe/` | Zero loops de retry ilimitados; `radar-check.py` L1394–1397 executa exatamente `1` tentativa inicial + `1` retry dirigido (`max_retries=1`). |
 
 ---
@@ -40,15 +40,17 @@
 - [x] `EXPERIENCE.md` (`+30` linhas: `W5-HELIUM-01` e `W5-DEC2-01` em `2026-12-21`).
 - [x] `guardrails-safety.md` intacto (`988 B` via `stat`); commit verificado (`3 arquivos, +114`).
 
-### B. `benchmark-antigravity` — **Commitado (`feat/onda-5-helium-decision2 @ d8bda47`); A/B real `H0` vs `H_cand` pendente**
-- [x] Flag `--model` (derivando `effort` do sufixo `-low|-medium|-high|-xhigh`) em `scripts/probe/cli.py` + testes em `test_probe_cli.py` (`+89/-9`).
-- [x] Bateria E2E exploratória `gemini-helium-high` vs `gemini-4-hydrogen-high` (`benchmarks/wave5-helium-e2e/summary.md`, `hooks.json` global intacto).
-- [x] `uv run pytest -q` (`38 passed`) e `uv run probe parity` (`PASS`).
-- [x] Commit `d8bda47` verificado (`23` arquivos, `+2531/-9`, working tree limpa).
-- [ ] **Veredito `W5-HELIUM-01`:** reclassificar para **`MODELO VALIDADO / HARNESS A/B PENDENTE`** (não `COMPOSE`), pois a bateria rodou A/A sobre o mesmo Core (`variância A/A = 14.794,69 vs 9.920,27 ms`), sem isolar `RTK` / `context-mode v2` ON vs OFF.
+### B. `benchmark-antigravity` — **Concluído (`feat/onda-5-helium-decision2 @ 5715d69`, [PR #8](https://github.com/nandinhos/benchmark-antigravity/pull/8))**
+- [x] Flag `--model` (derivando `effort` do sufixo `-low|-medium|-high|-xhigh`) + override `candidate_hooks_json` / `candidate_hooks_dispatcher` em `e2e_runner.py` e `cli.py`.
+- [x] Bateria E2E exploratória (`d8bda47`) + bateria real A/B C2 (`5715d69`, `10/10`, `CONTROLLED — CANDIDATE`, `hooks.json` global intacto).
+- [x] `uv run pytest -q` (`39 passed`), `uv run probe parity` (`PASS`), certificado Pre-Push Gate emitido para `5715d69`.
+- [x] **Veredito `W5-HELIUM-01`:** **`MANTER (neutro em tokens curtos / essencial para segurança)`** — overhead mediano `+178.81 ms (+1.7%)` e tokens totais `-0.4%`, preservando bloqueio `CMD-04`/`CMD-05` ausente no Core isolado.
 
 ### C. Status dos Pacotes C1–C4 (Contrato de Implementação — `2026-12-21`)
-- **C1 (PRs/Merge Onda 5):** PR de `antigravity_world` (`feat/onda-5-helium-decision2-v242`) aberto via `gh pr create` (ver seção final). `antigravity-harness-enhancements` (`8c304fa`, CI `ci.yml`) e `benchmark-antigravity` (`d8bda47`, CI `ci.yml`) ficam prontos para push/PR nos respectivos workspaces.
-- **C2 (A/B real `H0` vs `H_cand` sob Helium):** **BLOQUEADO POR ARQUITETURA** em `benchmark-antigravity/scripts/probe/e2e_runner.py` (L523–L556) — `setup_isolated_e2e_home()` nunca projeta `~/.gemini/config` e sempre escreve `hooks.json` executando **apenas** `{virtual_plugin_dir}/scripts/safety-gate.py`, sem carregar `hooks_dispatcher.py`, `rtk` ou `context-mode v2`. Exige evolução dedicada em `e2e_runner.py` dentro de `benchmark-antigravity` antes de gastar cota E2E.
+- **C1 (PRs/Merge Onda 5):** **CONCLUÍDO (PRs abertos):**
+  - `antigravity_world`: [PR #1](https://github.com/nandinhos/antigravity_world/pull/1) (`feat/onda-5-helium-decision2-v242` → `main`)
+  - `antigravity-harness-enhancements`: [PR #12](https://github.com/nandinhos/antigravity-harness-enhancements/pull/12) (`feat/onda-5-helium-decision2 @ 8c304fa` → `dev`)
+  - `benchmark-antigravity`: [PR #8](https://github.com/nandinhos/benchmark-antigravity/pull/8) (`feat/onda-5-helium-decision2 @ 5715d69` → `dev`)
+- **C2 (A/B real `H0` vs `H_cand` sob Helium):** **CONCLUÍDO (`CONTROLLED — CANDIDATE`, `10/10`)** — `e2e_runner.py` evoluído com override isolado exclusivo para `candidate`; em workload curto (`git status` + `git log -n 5`), `hooks_dispatcher.py` é neutro em tokens (`-0.4%` total) com `+178.81 ms (+1.7%)` mediano. Para isolar `RTK` (`HOOK-OPT-03`), fica registrado como opcional rodar futuro workload de saída verbosa.
 - **C3 (Pré-gate `Decision 2` no `radar-check.py`):** **CONCLUÍDO** — flag opt-in `--with-decision2`, `max_retries=1` (teto imposto em código), timeout `<= 15s`, zero segredo em repo (`GEMINI_API_KEY` via env), fallback `SKIPPED`/`ERROR`, limiares `noul >= 0.70` e alerta `confidence < 0.75`. Suíte: **`17/17 PASS`**.
-- **C4 (Remediação Check `[8/9]`):** **FORA DO WORKSPACE (`CEH WORKSPACE CONFINEMENT`)** — ambos os arquivos vivem em `~/.gemini/config/skills/` (já possuem pastas `references/`). Atenção: `graphify/SKILL.md` (`52.253 B / 836 L`) é versionado por `.graphify_version` (pode ser sobrescrito ao atualizar `graphify`); `laravel-design-system-v3/SKILL.md` (`43.849 B / 1.031 L`) pode ser fatiado com segurança movendo seções para `references/`.
+- **C4 (Remediação Check `[8/9]`):** **PENDENTE (fora do workspace)** — `~/.gemini/config/skills/`: `graphify/SKILL.md` (`52.253 B / 836 L`, gerenciado por `.graphify_version`) e `laravel-design-system-v3/SKILL.md` (`43.849 B / 1.031 L`, fatiável para `references/*.md`).
