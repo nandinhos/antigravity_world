@@ -423,6 +423,7 @@ repo_candidates = [
 home = Path.home()
 scanned_dirs: list[str] = []
 orphan_rules: list[dict[str, str]] = []
+declared_nested_rules: list[Path] = []
 rules_json_errors: list[str] = []
 
 rule_roots: list[tuple[Path, Path | None]] = []
@@ -459,6 +460,7 @@ for rdir, manifest_path in rule_roots:
             or rel_dot in declared
             or str(md) in declared
         ):
+            declared_nested_rules.append(md)
             continue
         orphan_rules.append({
             "file": str(md),
@@ -601,6 +603,9 @@ world_dot_rules = Path(os.environ["WORLD_REPO"]) / ".agents" / "rules"
 if world_dot_rules.is_dir():
     for md in sorted(world_dot_rules.glob("*.md")):
         add_rule_file(md)
+
+for md in sorted(declared_nested_rules):
+    add_rule_file(md)
 
 rules_tokens_est = est_tokens(rules_total_bytes)
 if rules_tokens_est > token_limit:

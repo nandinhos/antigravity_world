@@ -290,6 +290,23 @@ class RadarCheckTests(unittest.TestCase):
         self.assertEqual(fail_calls["n"], 2)
         self.assertEqual(res_fail["attempts"], 2)
 
+        # Respostas malformadas (null, string nao numerica, bool, NaN) retornam ERROR seguro
+        for bad_ans in (
+            {"noul": None, "confidence": 0.9},
+            {"noul": "abc", "confidence": 0.9},
+            {"noul": True, "confidence": 0.9},
+            {"noul": float("nan"), "confidence": 0.9},
+            {"noul": 0.8, "confidence": None},
+        ):
+            def bad_transport(_url: str, _payload: dict, _key: str, _timeout: float, ans=bad_ans) -> dict:
+                return {"answers": {"url_0": ans}}
+
+            res_bad = radar_check.classify_radar_urls_with_decision2(
+                [urls[0]], api_key="dummy-test-key", transport=bad_transport
+            )
+            self.assertEqual(res_bad["status"], "ERROR")
+            self.assertEqual(res_bad["items"], [])
+
         # Sem chave e sem transport -> SKIPPED seguro
         orig = radar_check.os.environ.pop("GEMINI_API_KEY", None)
         try:

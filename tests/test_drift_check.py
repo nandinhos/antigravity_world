@@ -158,6 +158,21 @@ class DriftCheckWave5Tests(unittest.TestCase):
         self.assertEqual(c9["rules_block"]["status"], "FAIL")
         self.assertEqual(c9["customizations_block"]["status"], "PASS")
 
+    def test_manifest_declared_nested_rule_counted_in_token_budget(self) -> None:
+        nested = self.enh / ".agents" / "rules" / "sub" / "large.md"
+        nested.parent.mkdir(parents=True)
+        nested.write_text("---\ntrigger: always_on\n---\n" + ("y" * 81000), encoding="utf-8")
+        (self.enh / ".agents" / "rules.json").write_text(
+            json.dumps({"include": ["sub/large.md"]}), encoding="utf-8"
+        )
+
+        rc, data = self._run_json()
+        self.assertEqual(rc, 1)
+        self.assertEqual(data["checks"]["rules_shallow_scan"]["status"], "PASS")
+        c9 = data["checks"]["token_budgets_20k"]
+        self.assertEqual(c9["rules_block"]["status"], "FAIL")
+        self.assertGreater(c9["rules_block"]["tokens_est"], 20000)
+
 
 if __name__ == "__main__":
     unittest.main()

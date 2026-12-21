@@ -1491,10 +1491,46 @@ def classify_radar_urls_with_decision2(
 
     items: list[dict[str, Any]] = []
     low_conf: list[dict[str, Any]] = []
+
+    def _safe_float(raw_val: Any, field: str) -> float:
+        if isinstance(raw_val, bool) or raw_val is None:
+            raise ValueError(f"invalid_{field}")
+        parsed = float(raw_val)
+        if not math.isfinite(parsed):
+            raise ValueError(f"non_finite_{field}")
+        return round(parsed, 4)
+
     for qid, url in url_by_qid.items():
-        ans = answers.get(qid) if isinstance(answers.get(qid), dict) else {}
-        noul_val = round(float(ans.get("noul", 0.0)), 4)
-        conf_val = round(float(ans.get("confidence", 0.0)), 4)
+        raw_ans = answers.get(qid)
+        if not isinstance(raw_ans, dict):
+            return {
+                "enabled": True,
+                "status": "ERROR",
+                "reason": "resposta invalida da Decisions API (item de resposta ausente)",
+                "model": model,
+                "threshold_noul": DECISION2_NOUL_THRESHOLD,
+                "low_confidence_threshold": DECISION2_LOW_CONFIDENCE_THRESHOLD,
+                "items": [],
+                "low_confidence_alerts": [],
+                "attempts": attempts,
+                "error": f"invalid_answer_entry:{qid}",
+            }
+        try:
+            noul_val = _safe_float(raw_ans.get("noul", 0.0), "noul")
+            conf_val = _safe_float(raw_ans.get("confidence", 0.0), "confidence")
+        except (TypeError, ValueError) as exc:
+            return {
+                "enabled": True,
+                "status": "ERROR",
+                "reason": "resposta invalida da Decisions API (valores noul/confidence invalidos)",
+                "model": model,
+                "threshold_noul": DECISION2_NOUL_THRESHOLD,
+                "low_confidence_threshold": DECISION2_LOW_CONFIDENCE_THRESHOLD,
+                "items": [],
+                "low_confidence_alerts": [],
+                "attempts": attempts,
+                "error": f"{type(exc).__name__}: {exc}",
+            }
         priority = "RELEVANT" if noul_val >= DECISION2_NOUL_THRESHOLD else "LOW_PRIORITY"
         entry = {
             "url": url,
