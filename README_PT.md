@@ -94,3 +94,33 @@ Guia operacional completo de pesquisa e monitoramento contínuo em **[RESEARCH-S
 | **Visualizador Interativo** | [studio/index.html](./studio/index.html) · [presets](./studio/projects/) | Simulação animada da Plataforma CEH / Fábrica de Software com dados trocáveis em JSON |
 | **Dashboard Operacional CEH** | [dashboard/server.py](./dashboard/server.py) · [UI](./dashboard/index.html) | Painel em tempo real de features no Harness CEH (`python3 dashboard/server.py`) |
 | **Radar Check (Read-Only)** | [scripts/radar-check.py](./scripts/radar-check.py) · [relatórios](./reports/radar/index.html) | Auditoria manual read-only Google-First com relatórios HTML datados em `reports/radar/` |
+
+---
+
+## 6. Habilitar Pré-Gate Gemini Decision 2 (Opt-In)
+
+O pré-gate `gemini-decision-2` em [scripts/radar-check.py](./scripts/radar-check.py) é opcional (`--with-decision2`). Sem `GEMINI_API_KEY` no ambiente, ele retorna fallback seguro (`status: "SKIPPED"`).
+
+**1. Definir a chave apenas na sessão atual (recomendado — não grava no histórico nem em disco):**
+
+```bash
+read -rs -p "Cole sua GEMINI_API_KEY: " GEMINI_API_KEY && export GEMINI_API_KEY && echo -e "\nOK (variavel definida na sessao)"
+```
+
+**2. Alternativa persistente fora do Git (`chmod 600`):**
+
+```bash
+mkdir -p ~/.config/antigravity && read -rs -p "Cole sua GEMINI_API_KEY: " _k && printf 'export GEMINI_API_KEY=%q\n' "$_k" > ~/.config/antigravity/gemini.env && chmod 600 ~/.config/antigravity/gemini.env && unset _k && echo -e "\nSalvo em ~/.config/antigravity/gemini.env (0600)"
+```
+
+Para carregar em uma nova sessão: `source ~/.config/antigravity/gemini.env`.
+
+**3. Executar e inspecionar apenas o resultado do pré-gate:**
+
+```bash
+python3 scripts/radar-check.py --with-decision2 --no-html --json | python3 -c "import sys,json; print(json.dumps(json.load(sys.stdin)['decision2_pregate'], indent=2, ensure_ascii=False))"
+```
+
+- **Saídas válidas:** `noul` e `confidence` estritamente em `[0.0, 1.0]` (fora dessa faixa retorna `ERROR` com `items: []`).
+- **Classificação (3 faixas):** `RELEVANT` (`noul >= 0.70`), `UNCERTAIN` (`confidence < 0.75`) e `LOW_PRIORITY` (caso contrário).
+- **Segurança:** nunca cole chaves de API em chats, commits ou arquivos versionados.

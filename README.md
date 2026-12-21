@@ -94,3 +94,33 @@ See the complete continuous monitoring protocol in **[RESEARCH-SOURCES_EN.md](./
 | **Interactive Studio** | [studio/index.html](./studio/index.html) · [presets](./studio/projects/) | Animated CEH Platform / Software Factory diagram with swappable JSON project presets |
 | **CEH Live Dashboard** | [dashboard/server.py](./dashboard/server.py) · [UI](./dashboard/index.html) | Real-time feature tracking dashboard for CEH (`python3 dashboard/server.py`) |
 | **Radar Check (Read-Only)** | [scripts/radar-check.py](./scripts/radar-check.py) · [reports](./reports/radar/index.html) | On-demand read-only Google-First audit generating dated HTML reports in `reports/radar/` |
+
+---
+
+## 6. Enabling the Gemini Decision 2 Pre-Gate (Opt-In)
+
+The `gemini-decision-2` pre-gate in [scripts/radar-check.py](./scripts/radar-check.py) is opt-in (`--with-decision2`). When `GEMINI_API_KEY` is not set, it falls back safely with `status: "SKIPPED"`.
+
+**1. Set the key for the current terminal session only (recommended — not written to history or disk):**
+
+```bash
+read -rs -p "Paste your GEMINI_API_KEY: " GEMINI_API_KEY && export GEMINI_API_KEY && echo -e "\nOK (variable set for this session)"
+```
+
+**2. Optional persistent local file outside Git (`chmod 600`):**
+
+```bash
+mkdir -p ~/.config/antigravity && read -rs -p "Paste your GEMINI_API_KEY: " _k && printf 'export GEMINI_API_KEY=%q\n' "$_k" > ~/.config/antigravity/gemini.env && chmod 600 ~/.config/antigravity/gemini.env && unset _k && echo -e "\nSaved to ~/.config/antigravity/gemini.env (0600)"
+```
+
+To load in a new session: `source ~/.config/antigravity/gemini.env`.
+
+**3. Run and inspect only the pre-gate output:**
+
+```bash
+python3 scripts/radar-check.py --with-decision2 --no-html --json | python3 -c "import sys,json; print(json.dumps(json.load(sys.stdin)['decision2_pregate'], indent=2, ensure_ascii=False))"
+```
+
+- **Valid outputs:** `noul` and `confidence` strictly within `[0.0, 1.0]` (out-of-range values fail safely with `ERROR` and `items: []`).
+- **Priority bands (3):** `RELEVANT` (`noul >= 0.70`), `UNCERTAIN` (`confidence < 0.75`), and `LOW_PRIORITY` (otherwise).
+- **Security:** never paste API keys into chats, commits, or versioned files.
