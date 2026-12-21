@@ -24,3 +24,11 @@ Para evitar colisão com o subagente interativo `/browser` (e com a skill `chrom
 ## 4. Invariante de Retry & Custo (T5)
 - Qualquer script de ingestão em lote deve impor **`max_retries=1`** (1 tentativa inicial + 1 retry dirigido com o erro real; falha persistente registra erro e escala ao humano), evitando loops que drenam cota.
 - Timeout explícito por requisição (`<= 30s`) e descarte seguro de HTML/scripts ao salvar Markdown.
+
+## 5. Aprendizados Operacionais (`OBSERVED` — `2026-12-21`)
+- **Monitoramento de releases do SDK:** `github-com/repositories/latest_release` retornou `found: false` para `google-antigravity/antigravity-sdk-python` (ausência de release não-*prerelease*). Combinar `github-com/repositories/releases` com `changelog.md`.
+- **Janelas de feedback Firecrawl (recuperação de créditos):**
+  - `firecrawl_search_feedback`: janela `~2 min`, obrigatório `searchId` e `rating`. Em `good`, `valuableResults` exige array de objetos `{"source": "web" | "images" | "news", "position": int, "reason"?: string}` (não números puros).
+  - `firecrawl_feedback` (`endpoint: "alexandria"`): janela `20 min`, sem `jobId`, obrigatório `requestedWebsite`, `objective`, `rationale`, `rating` (teto padrão: `10/dia por site`, `100/dia por time`).
+- **Uso opcional de `firecrawl_monitor_*`:** avaliar apenas fora do caminho crítico de sessão e com aprovação explícita (zero cron/daemon acoplado ao Core).
+- **Calibração `NoulAnswer` (`ROUTE-03` / `Gemini Decision 2`):** `confidence = max(noul, 1 - noul)` no contrato oficial da Decisions API (`gemini-api-docs`). Portanto, `confidence: 0.5384` reflete incerteza calibrada legítima (`~54/46`), não bug de escala; manter o limiar `confidence < 0.75 -> UNCERTAIN/HIGH` em `scripts/radar-check.py`.

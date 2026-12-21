@@ -71,6 +71,8 @@ BUDGET_LIMIT=22000
 SKILL_WARN_BYTES=22000
 SKILL_FAIL_BYTES=46080
 SKILL_FAIL_LINES=800
+SKILL_INFO_LINES=500
+SKILL_INFO_TOKENS=5000
 TOKEN_BUDGET_LIMIT=20000
 AGENTS_DIR="${HOME}/.gemini/config/agents"
 WORKFLOWS_DIR="${HOME}/.gemini/config/workflows"
@@ -357,7 +359,7 @@ APP_DESKTOP_STATUS="UNKNOWN"
 export CORE_REPO ENH_REPO BENCH_REPO WORLD_REPO SKILLS_DIR AGENTS_DIR \
   WORKFLOWS_DIR GLOBAL_WORKFLOWS_DIR PLUGINS_DIR RUNTIME_CORE_RULES_DIR \
   RUNTIME_ENH_RULES_DIR CORE_RULES_DIR ENH_RULES_DIR MCP_AGY_JSON MCP_CFG_JSON \
-  SKILL_WARN_BYTES SKILL_FAIL_BYTES SKILL_FAIL_LINES TOKEN_BUDGET_LIMIT
+  SKILL_WARN_BYTES SKILL_FAIL_BYTES SKILL_FAIL_LINES SKILL_INFO_LINES SKILL_INFO_TOKENS TOKEN_BUDGET_LIMIT
 
 WAVE5_JSON="$(python3 - <<'PYEOF'
 import json
@@ -474,6 +476,8 @@ check7_status = "FAIL" if (orphan_rules or rules_json_errors) else "PASS"
 warn_bytes = int(os.environ["SKILL_WARN_BYTES"])
 fail_bytes = int(os.environ["SKILL_FAIL_BYTES"])
 fail_lines = int(os.environ["SKILL_FAIL_LINES"])
+info_lines = int(os.environ["SKILL_INFO_LINES"])
+info_tokens = int(os.environ["SKILL_INFO_TOKENS"])
 skills_dir = Path(os.environ["SKILLS_DIR"])
 
 user_skill_files: list[Path] = []
@@ -496,6 +500,7 @@ if skills_dir.is_dir():
 
 skill_warn: list[dict[str, object]] = []
 skill_fail: list[dict[str, object]] = []
+skill_info: list[dict[str, object]] = []
 for p in sorted(user_skill_files):
     try:
         raw_bytes = p.read_bytes()
@@ -503,6 +508,20 @@ for p in sorted(user_skill_files):
         continue
     sz = len(raw_bytes)
     lines_cnt = raw_bytes.count(b"\n") + (1 if raw_bytes and not raw_bytes.endswith(b"\n") else 0)
+    tokens_est = est_tokens(sz)
+    info_reasons: list[str] = []
+    if lines_cnt > info_lines:
+        info_reasons.append(f"lines>{info_lines}")
+    if tokens_est > info_tokens:
+        info_reasons.append(f"tokens_est>{info_tokens}")
+    if info_reasons:
+        skill_info.append({
+            "path": str(p),
+            "bytes": sz,
+            "lines": lines_cnt,
+            "tokens_est": tokens_est,
+            "reasons": info_reasons,
+        })
     entry = {
         "path": str(p),
         "bytes": sz,
@@ -730,6 +749,12 @@ out = {
         "user_skills_checked": len(user_skill_files),
         "warn_skills": skill_warn,
         "fail_skills": skill_fail,
+        "upstream_info": {
+            "spec": "agentskills.io/specification#progressive-disclosure",
+            "info_lines_limit": info_lines,
+            "info_tokens_limit": info_tokens,
+            "info_skills": skill_info,
+        },
         "plugin_skills_info": {
             "warn_count": plugin_warn_count,
             "fail_count": plugin_fail_count,
@@ -1007,6 +1032,12 @@ if c8["warn_skills"]:
         print(f"    * {item['path']} ({item['bytes']} B, {item['lines']} L)")
 if not c8["fail_skills"] and not c8["warn_skills"]:
     print("  - Todas as user skills dentro do teto preventivo")
+ui = c8.get("upstream_info") or {}
+info_skills = ui.get("info_skills") or []
+if info_skills:
+    print(f"  - Upstream INFO (>{ui.get('info_lines_limit')}L ou >{ui.get('info_tokens_limit')} tokens est., nao-bloqueante): {len(info_skills)}")
+    for item in info_skills:
+        print(f"    * {item['path']} ({item['bytes']} B, {item['lines']} L, ~{item['tokens_est']} tokens, {','.join(item['reasons'])})")
 pi = c8["plugin_skills_info"]
 print(f"  - Plugins (informativo): warn={pi['warn_count']} fail={pi['fail_count']}")
 

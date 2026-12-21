@@ -173,6 +173,38 @@ class DriftCheckWave5Tests(unittest.TestCase):
         self.assertEqual(c9["rules_block"]["status"], "FAIL")
         self.assertGreater(c9["rules_block"]["tokens_est"], 20000)
 
+    def test_skill_md_upstream_info_is_non_blocking(self) -> None:
+        # > 500 linhas mas < 22000 B: status PASS (exit 0), reportado em upstream_info
+        sk_lines = self.home / ".gemini" / "config" / "skills" / "info-lines-skill"
+        sk_lines.mkdir(parents=True)
+        (sk_lines / "SKILL.md").write_text(
+            "---\nname: info-lines-skill\ndescription: Many short lines\n---\n" + ("x\n" * 520),
+            encoding="utf-8",
+        )
+        # > 20000 B (~5125 tokens) mas < 22000 B: status PASS (exit 0), reportado em upstream_info
+        sk_tokens = self.home / ".gemini" / "config" / "skills" / "info-tokens-skill"
+        sk_tokens.mkdir(parents=True)
+        (sk_tokens / "SKILL.md").write_text(
+            "---\nname: info-tokens-skill\ndescription: Above 5k est tokens\n---\n" + ("a" * 20500),
+            encoding="utf-8",
+        )
+
+        rc, data = self._run_json()
+        self.assertEqual(rc, 0)
+        self.assertEqual(data["status"], "PASS")
+        c8 = data["checks"]["skill_md_limits"]
+        self.assertEqual(c8["status"], "PASS")
+        self.assertEqual(c8["warn_skills"], [])
+        self.assertEqual(c8["fail_skills"], [])
+        ui = c8["upstream_info"]
+        self.assertEqual(ui["info_lines_limit"], 500)
+        self.assertEqual(ui["info_tokens_limit"], 5000)
+        by_name = {Path(item["path"]).parent.name: item for item in ui["info_skills"]}
+        self.assertIn("info-lines-skill", by_name)
+        self.assertIn("lines>500", by_name["info-lines-skill"]["reasons"])
+        self.assertIn("info-tokens-skill", by_name)
+        self.assertIn("tokens_est>5000", by_name["info-tokens-skill"]["reasons"])
+
 
 if __name__ == "__main__":
     unittest.main()
