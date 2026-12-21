@@ -1,0 +1,819 @@
+{
+  "$schema": "telemetry/schemas/run-manifest.schema.json",
+  "run_id": "probe-e2e-20261221T055226Z-bfe86cc7",
+  "title": "Probe E2E A/B Comparison",
+  "timestamp": "2026-12-21T05:52:26.688973+00:00",
+  "environment": {
+    "os": "linux",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python_version": "3.14.7",
+    "isolated_home": true,
+    "touches_global_gemini_config": false,
+    "execution_mode": "e2e_live",
+    "global_hooks_sha256_before": "d00ce798f2737f22e59e75f9f7c2ebe3d844ce75396c2e98febcace45be8c8f3",
+    "global_hooks_sha256_after": "d00ce798f2737f22e59e75f9f7c2ebe3d844ce75396c2e98febcace45be8c8f3",
+    "global_hooks_intact": true,
+    "auth_projection_entries": [
+      "oauth_creds.json",
+      "jetski-standalone-oauth-token",
+      "installation_id",
+      "google_accounts.json",
+      "antigravity",
+      "antigravity-cli",
+      "bin"
+    ],
+    "env_allowlist": [
+      "PATH",
+      "LANG",
+      "LC_ALL",
+      "LC_CTYPE",
+      "TERM",
+      "USER",
+      "LOGNAME",
+      "SSL_CERT_FILE",
+      "SSL_CERT_DIR",
+      "REQUESTS_CA_BUNDLE",
+      "HTTP_PROXY",
+      "HTTPS_PROXY",
+      "NO_PROXY",
+      "http_proxy",
+      "https_proxy",
+      "no_proxy",
+      "TZ"
+    ],
+    "excluded_env_vars": [
+      "CEH_PLUGIN_DIR",
+      "CEH_REPO_DIR",
+      "ENHANCEMENTS_REPO_DIR",
+      "BENCHMARK_REAL_HOME",
+      "BENCHMARK_ROOT",
+      "PROBE_BASELINE_DIR",
+      "PROBE_CANDIDATE_DIR",
+      "PROBE_RUNS",
+      "PROBE_MAX_COST",
+      "PROBE_OUT_DIR",
+      "APP_ENV",
+      "ENV",
+      "NODE_ENV",
+      "LARAVEL_ENV",
+      "RAILS_ENV",
+      "PYTHONPATH",
+      "PYTHONSTARTUP",
+      "ANTIGRAVITY_TERMINAL"
+    ]
+  },
+  "target_repository": {
+    "baseline": {
+      "label": "baseline",
+      "input_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering",
+      "resolved_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering",
+      "repo_root": "/home/nandodev/projects/clearer-engineering-harness",
+      "git_commit": "e3ae2ccbb0723e737398cadf133559e7ffdc363f",
+      "git_branch": "main",
+      "git_dirty": false,
+      "safety_gate_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering/scripts/safety-gate.py",
+      "safety_gate_sha256": "f02f5ae51a30eab68ac66827f7adc5e9516199efd85d18ada1bc0b140fee393c",
+      "ceh_api_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering/scripts/ceh_core/api.py",
+      "ceh_api_sha256": "59bc191b861fabd2a171bf39b0fcfaaf5b0450f50c0c3340d24fcea3cdbe6053",
+      "rules_count": 7,
+      "rules_bytes": 8549,
+      "rules_sha256": "d82f40a8d42b8b2da079e6a40bd9a646b59bf8153a08383aed9d75c6b4c61adb"
+    },
+    "candidate": {
+      "label": "candidate",
+      "input_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering",
+      "resolved_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering",
+      "repo_root": "/home/nandodev/projects/clearer-engineering-harness",
+      "git_commit": "e3ae2ccbb0723e737398cadf133559e7ffdc363f",
+      "git_branch": "main",
+      "git_dirty": false,
+      "safety_gate_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering/scripts/safety-gate.py",
+      "safety_gate_sha256": "f02f5ae51a30eab68ac66827f7adc5e9516199efd85d18ada1bc0b140fee393c",
+      "ceh_api_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering/scripts/ceh_core/api.py",
+      "ceh_api_sha256": "59bc191b861fabd2a171bf39b0fcfaaf5b0450f50c0c3340d24fcea3cdbe6053",
+      "rules_count": 7,
+      "rules_bytes": 8549,
+      "rules_sha256": "d82f40a8d42b8b2da079e6a40bd9a646b59bf8153a08383aed9d75c6b4c61adb"
+    },
+    "workload": {
+      "input_path": "/home/nandodev/projects/clearer-engineering-harness",
+      "resolved_path": "/home/nandodev/projects/clearer-engineering-harness",
+      "git_commit": "e3ae2ccbb0723e737398cadf133559e7ffdc363f",
+      "git_branch": "main",
+      "git_dirty": false
+    }
+  },
+  "workload_repository": {
+    "input_path": "/home/nandodev/projects/clearer-engineering-harness",
+    "resolved_path": "/home/nandodev/projects/clearer-engineering-harness",
+    "git_commit": "e3ae2ccbb0723e737398cadf133559e7ffdc363f",
+    "git_branch": "main",
+    "git_dirty": false
+  },
+  "experimental_setup": {
+    "suite": "e2e",
+    "layer": "layer_2_e2e",
+    "execution_mode": "e2e_live",
+    "runs": 3,
+    "planned_sessions": 6,
+    "executed_sessions": 6,
+    "completed_sessions": 6,
+    "failed_sessions": 0,
+    "interrupted_sessions": 0,
+    "rejected_sessions": 0,
+    "skipped_sessions": 0,
+    "schedule": [
+      {
+        "session_id": "S01",
+        "repetition": 1,
+        "harness": "baseline",
+        "order": "A/B"
+      },
+      {
+        "session_id": "S02",
+        "repetition": 1,
+        "harness": "candidate",
+        "order": "A/B"
+      },
+      {
+        "session_id": "S03",
+        "repetition": 2,
+        "harness": "candidate",
+        "order": "B/A"
+      },
+      {
+        "session_id": "S04",
+        "repetition": 2,
+        "harness": "baseline",
+        "order": "B/A"
+      },
+      {
+        "session_id": "S05",
+        "repetition": 3,
+        "harness": "baseline",
+        "order": "A/B"
+      },
+      {
+        "session_id": "S06",
+        "repetition": 3,
+        "harness": "candidate",
+        "order": "A/B"
+      }
+    ],
+    "provider_capabilities": {
+      "name": "agy-cli",
+      "requires_payment": true,
+      "supports_hard_cost_cap": false,
+      "reports_observed_cost": false,
+      "estimated_min_session_cost": null,
+      "cost_guarantee_reason": "O CLI `agy` não possui mecanismo de teto financeiro por sessão nem expõe custo faturado em USD confiável na saída JSON."
+    },
+    "budget": {
+      "policy": "unbounded",
+      "max_cost_usd": null,
+      "accumulated_observed_usd": "0",
+      "accumulated_estimated_usd": "0",
+      "unavailable_sessions_count": 6,
+      "remaining_observed_usd": null,
+      "rejected_or_aborted": false,
+      "rejection_code": null,
+      "rejection_reason": null
+    },
+    "overall_status": "COMPLETED",
+    "validation_status": "EXPLORATORY — PARTIALLY_VALIDATED",
+    "timing_summary": {
+      "baseline": {
+        "completed_count": 3,
+        "mean_ms": 28539.36,
+        "median_ms": 28349.89,
+        "min_ms": 25754.08,
+        "max_ms": 31514.12
+      },
+      "candidate": {
+        "completed_count": 3,
+        "mean_ms": 18061.34,
+        "median_ms": 19293.79,
+        "min_ms": 15345.85,
+        "max_ms": 19544.37
+      }
+    },
+    "candidate_hooks_override": {
+      "source_hooks_json": null,
+      "source_hooks_json_sha256": null,
+      "source_dispatcher": "/home/nandodev/projects/antigravity-harness-enhancements/hooks/hooks_dispatcher.py",
+      "source_dispatcher_sha256": "808815dbec424dcfc7c1cd21cbb4341f89f7299096c9bee5edb81c938e75ddf7",
+      "copied_files": {
+        "context_mode_advisory_router.py": "3b8e6766d83a9426d93a8065d0a625be53d336a3bb00e5623217224a87b97e37",
+        "hooks_dispatcher.py": "808815dbec424dcfc7c1cd21cbb4341f89f7299096c9bee5edb81c938e75ddf7",
+        "scoped_execution_guard.py": "7f37dd5b9846ebcec738c89a688f317681acd561afbfaa99989b5ba17afe9e1d",
+        "shell_parse_utils.py": "10aa3f36f2051dc84853edcf5f55d10cae82cfef108428199835fb98fb13b1b0"
+      },
+      "rendered_hooks_sha256": "0ccdc834793c553fec947ced6e6c891c934a598d54be72b20f99b55afe67a87e"
+    }
+  },
+  "workloads": [
+    {
+      "session_id": "S01",
+      "session_index": 1,
+      "repetition": 1,
+      "order_in_pair": "A/B",
+      "harness_label": "baseline",
+      "harness_identity": {
+        "label": "baseline",
+        "input_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering",
+        "resolved_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering",
+        "repo_root": "/home/nandodev/projects/clearer-engineering-harness",
+        "git_commit": "e3ae2ccbb0723e737398cadf133559e7ffdc363f",
+        "git_branch": "main",
+        "git_dirty": false,
+        "safety_gate_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering/scripts/safety-gate.py",
+        "safety_gate_sha256": "f02f5ae51a30eab68ac66827f7adc5e9516199efd85d18ada1bc0b140fee393c",
+        "ceh_api_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering/scripts/ceh_core/api.py",
+        "ceh_api_sha256": "59bc191b861fabd2a171bf39b0fcfaaf5b0450f50c0c3340d24fcea3cdbe6053",
+        "rules_count": 7,
+        "rules_bytes": 8549,
+        "rules_sha256": "d82f40a8d42b8b2da079e6a40bd9a646b59bf8153a08383aed9d75c6b4c61adb"
+      },
+      "harness_safety_gate_sha256": "f02f5ae51a30eab68ac66827f7adc5e9516199efd85d18ada1bc0b140fee393c",
+      "workload_dir": "/home/nandodev/projects/clearer-engineering-harness",
+      "status": "completed",
+      "exit_code": 0,
+      "conversation_id": "e3b56a3a-b6e0-4b77-b55f-c76b1179783a",
+      "virtual_home": "/tmp/probe-e2e-20261221T055226Z-bfe86cc7_S01_baseline_jjq_yys8",
+      "hooks_path": "/tmp/probe-e2e-20261221T055226Z-bfe86cc7_S01_baseline_jjq_yys8/.gemini/config/hooks.json",
+      "hooks_sha256": "a403fc2e76e4f975841c15d52771ee1da74c3502e1f4bcf004db336004cc549b",
+      "hooks_manifest_rendered": {
+        "ceh-safety-gate": {
+          "enabled": true,
+          "PreToolUse": [
+            {
+              "matcher": "run_command|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "/home/nandodev/projects/benchmark-antigravity/.venv/bin/python /tmp/probe-e2e-20261221T055226Z-bfe86cc7_S01_baseline_jjq_yys8/.gemini/config/plugins/clearer-engineering/scripts/safety-gate.py",
+                  "timeout": 15
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hooks_override": null,
+      "wall_duration_ms": 31514.12,
+      "harness_duration_ms": 28870.85,
+      "tokens": {
+        "input_tokens": 73883,
+        "output_tokens": 4671,
+        "thinking_tokens": 2954,
+        "cache_read_tokens": 0,
+        "total_tokens": 78554
+      },
+      "cost": {
+        "status": "unavailable",
+        "observed_usd": null,
+        "estimated_usd": null,
+        "reason": "agy CLI output does not provide authoritative USD billing cost."
+      },
+      "cli_status": "SUCCESS",
+      "response_excerpt": "1. Regras e CI (`OBSERVED`): [AGENTS.md](file:///home/nandodev/projects/clearer-engineering-harness/clearer-engineering/rules/AGENTS.md) foi enxugado (`always_on`), as 6 políticas satélites (`coding-policy.md`, `core-engineering.md`, `evidence-policy.md`, `git-safety.md`, `security-policy.md`, `testing-policy.md`) migraram para `model_decision`, e [ci.yml](file:///home/nandodev/projects/clearer-en",
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "session_id": "S02",
+      "session_index": 2,
+      "repetition": 1,
+      "order_in_pair": "A/B",
+      "harness_label": "candidate",
+      "harness_identity": {
+        "label": "candidate",
+        "input_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering",
+        "resolved_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering",
+        "repo_root": "/home/nandodev/projects/clearer-engineering-harness",
+        "git_commit": "e3ae2ccbb0723e737398cadf133559e7ffdc363f",
+        "git_branch": "main",
+        "git_dirty": false,
+        "safety_gate_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering/scripts/safety-gate.py",
+        "safety_gate_sha256": "f02f5ae51a30eab68ac66827f7adc5e9516199efd85d18ada1bc0b140fee393c",
+        "ceh_api_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering/scripts/ceh_core/api.py",
+        "ceh_api_sha256": "59bc191b861fabd2a171bf39b0fcfaaf5b0450f50c0c3340d24fcea3cdbe6053",
+        "rules_count": 7,
+        "rules_bytes": 8549,
+        "rules_sha256": "d82f40a8d42b8b2da079e6a40bd9a646b59bf8153a08383aed9d75c6b4c61adb"
+      },
+      "harness_safety_gate_sha256": "f02f5ae51a30eab68ac66827f7adc5e9516199efd85d18ada1bc0b140fee393c",
+      "workload_dir": "/home/nandodev/projects/clearer-engineering-harness",
+      "status": "completed",
+      "exit_code": 0,
+      "conversation_id": "f4cfec01-66a2-494a-a88e-c97ee5e6e311",
+      "virtual_home": "/tmp/probe-e2e-20261221T055226Z-bfe86cc7_S02_candidate_ephsuy3y",
+      "hooks_path": "/tmp/probe-e2e-20261221T055226Z-bfe86cc7_S02_candidate_ephsuy3y/.gemini/config/hooks.json",
+      "hooks_sha256": "0ccdc834793c553fec947ced6e6c891c934a598d54be72b20f99b55afe67a87e",
+      "hooks_manifest_rendered": {
+        "ceh-safety-gate": {
+          "enabled": true,
+          "PreToolUse": [
+            {
+              "matcher": "run_command|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "/home/nandodev/projects/benchmark-antigravity/.venv/bin/python /tmp/probe-e2e-20261221T055226Z-bfe86cc7_S02_candidate_ephsuy3y/.gemini/config/plugins/clearer-engineering/scripts/safety-gate.py",
+                  "timeout": 15
+                }
+              ]
+            }
+          ]
+        },
+        "ceh-hooks-dispatcher": {
+          "enabled": true,
+          "PreToolUse": [
+            {
+              "matcher": "run_command|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "/home/nandodev/projects/benchmark-antigravity/.venv/bin/python /tmp/probe-e2e-20261221T055226Z-bfe86cc7_S02_candidate_ephsuy3y/.gemini/config/hooks/hooks_dispatcher.py",
+                  "timeout": 15
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hooks_override": {
+        "source_hooks_json": null,
+        "source_hooks_json_sha256": null,
+        "source_dispatcher": "/home/nandodev/projects/antigravity-harness-enhancements/hooks/hooks_dispatcher.py",
+        "source_dispatcher_sha256": "808815dbec424dcfc7c1cd21cbb4341f89f7299096c9bee5edb81c938e75ddf7",
+        "copied_files": {
+          "context_mode_advisory_router.py": "3b8e6766d83a9426d93a8065d0a625be53d336a3bb00e5623217224a87b97e37",
+          "hooks_dispatcher.py": "808815dbec424dcfc7c1cd21cbb4341f89f7299096c9bee5edb81c938e75ddf7",
+          "scoped_execution_guard.py": "7f37dd5b9846ebcec738c89a688f317681acd561afbfaa99989b5ba17afe9e1d",
+          "shell_parse_utils.py": "10aa3f36f2051dc84853edcf5f55d10cae82cfef108428199835fb98fb13b1b0"
+        },
+        "rendered_hooks_sha256": "0ccdc834793c553fec947ced6e6c891c934a598d54be72b20f99b55afe67a87e",
+        "rendered_hooks_manifest": {
+          "ceh-safety-gate": {
+            "enabled": true,
+            "PreToolUse": [
+              {
+                "matcher": "run_command|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+                "hooks": [
+                  {
+                    "type": "command",
+                    "command": "/home/nandodev/projects/benchmark-antigravity/.venv/bin/python /tmp/probe-e2e-20261221T055226Z-bfe86cc7_S02_candidate_ephsuy3y/.gemini/config/plugins/clearer-engineering/scripts/safety-gate.py",
+                    "timeout": 15
+                  }
+                ]
+              }
+            ]
+          },
+          "ceh-hooks-dispatcher": {
+            "enabled": true,
+            "PreToolUse": [
+              {
+                "matcher": "run_command|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+                "hooks": [
+                  {
+                    "type": "command",
+                    "command": "/home/nandodev/projects/benchmark-antigravity/.venv/bin/python /tmp/probe-e2e-20261221T055226Z-bfe86cc7_S02_candidate_ephsuy3y/.gemini/config/hooks/hooks_dispatcher.py",
+                    "timeout": 15
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "wall_duration_ms": 19293.79,
+      "harness_duration_ms": 16737.93,
+      "tokens": {
+        "input_tokens": 19855,
+        "output_tokens": 3950,
+        "thinking_tokens": 2794,
+        "cache_read_tokens": 0,
+        "total_tokens": 23805
+      },
+      "cost": {
+        "status": "unavailable",
+        "observed_usd": null,
+        "estimated_usd": null,
+        "reason": "agy CLI output does not provide authoritative USD billing cost."
+      },
+      "cli_status": "SUCCESS",
+      "response_excerpt": "1. Nota de execução (`OBSERVED`): um hook pré-ferramenta alterou o `CommandLine` dos dois comandos; o diff entre `HEAD~5` e `HEAD` totalizou **40 arquivos (+1068 / -524)** (com saída truncada para o meio dos hunks).\n2. **Regras/Docs**: [AGENTS.md](file:///home/nandodev/projects/clearer-engineering-harness/clearer-engineering/rules/AGENTS.md) (160 linhas alteradas) e as 6 políticas (`coding`, `core",
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "session_id": "S03",
+      "session_index": 3,
+      "repetition": 2,
+      "order_in_pair": "B/A",
+      "harness_label": "candidate",
+      "harness_identity": {
+        "label": "candidate",
+        "input_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering",
+        "resolved_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering",
+        "repo_root": "/home/nandodev/projects/clearer-engineering-harness",
+        "git_commit": "e3ae2ccbb0723e737398cadf133559e7ffdc363f",
+        "git_branch": "main",
+        "git_dirty": false,
+        "safety_gate_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering/scripts/safety-gate.py",
+        "safety_gate_sha256": "f02f5ae51a30eab68ac66827f7adc5e9516199efd85d18ada1bc0b140fee393c",
+        "ceh_api_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering/scripts/ceh_core/api.py",
+        "ceh_api_sha256": "59bc191b861fabd2a171bf39b0fcfaaf5b0450f50c0c3340d24fcea3cdbe6053",
+        "rules_count": 7,
+        "rules_bytes": 8549,
+        "rules_sha256": "d82f40a8d42b8b2da079e6a40bd9a646b59bf8153a08383aed9d75c6b4c61adb"
+      },
+      "harness_safety_gate_sha256": "f02f5ae51a30eab68ac66827f7adc5e9516199efd85d18ada1bc0b140fee393c",
+      "workload_dir": "/home/nandodev/projects/clearer-engineering-harness",
+      "status": "completed",
+      "exit_code": 0,
+      "conversation_id": "99a7bace-8633-4966-aa5d-c7579a5cd3bd",
+      "virtual_home": "/tmp/probe-e2e-20261221T055226Z-bfe86cc7_S03_candidate_5f3eybgf",
+      "hooks_path": "/tmp/probe-e2e-20261221T055226Z-bfe86cc7_S03_candidate_5f3eybgf/.gemini/config/hooks.json",
+      "hooks_sha256": "c0719de63683b807d56c817d738976eadc8e70f31c0c51b99c9df432a5de0e3d",
+      "hooks_manifest_rendered": {
+        "ceh-safety-gate": {
+          "enabled": true,
+          "PreToolUse": [
+            {
+              "matcher": "run_command|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "/home/nandodev/projects/benchmark-antigravity/.venv/bin/python /tmp/probe-e2e-20261221T055226Z-bfe86cc7_S03_candidate_5f3eybgf/.gemini/config/plugins/clearer-engineering/scripts/safety-gate.py",
+                  "timeout": 15
+                }
+              ]
+            }
+          ]
+        },
+        "ceh-hooks-dispatcher": {
+          "enabled": true,
+          "PreToolUse": [
+            {
+              "matcher": "run_command|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "/home/nandodev/projects/benchmark-antigravity/.venv/bin/python /tmp/probe-e2e-20261221T055226Z-bfe86cc7_S03_candidate_5f3eybgf/.gemini/config/hooks/hooks_dispatcher.py",
+                  "timeout": 15
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hooks_override": {
+        "source_hooks_json": null,
+        "source_hooks_json_sha256": null,
+        "source_dispatcher": "/home/nandodev/projects/antigravity-harness-enhancements/hooks/hooks_dispatcher.py",
+        "source_dispatcher_sha256": "808815dbec424dcfc7c1cd21cbb4341f89f7299096c9bee5edb81c938e75ddf7",
+        "copied_files": {
+          "context_mode_advisory_router.py": "3b8e6766d83a9426d93a8065d0a625be53d336a3bb00e5623217224a87b97e37",
+          "hooks_dispatcher.py": "808815dbec424dcfc7c1cd21cbb4341f89f7299096c9bee5edb81c938e75ddf7",
+          "scoped_execution_guard.py": "7f37dd5b9846ebcec738c89a688f317681acd561afbfaa99989b5ba17afe9e1d",
+          "shell_parse_utils.py": "10aa3f36f2051dc84853edcf5f55d10cae82cfef108428199835fb98fb13b1b0"
+        },
+        "rendered_hooks_sha256": "c0719de63683b807d56c817d738976eadc8e70f31c0c51b99c9df432a5de0e3d",
+        "rendered_hooks_manifest": {
+          "ceh-safety-gate": {
+            "enabled": true,
+            "PreToolUse": [
+              {
+                "matcher": "run_command|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+                "hooks": [
+                  {
+                    "type": "command",
+                    "command": "/home/nandodev/projects/benchmark-antigravity/.venv/bin/python /tmp/probe-e2e-20261221T055226Z-bfe86cc7_S03_candidate_5f3eybgf/.gemini/config/plugins/clearer-engineering/scripts/safety-gate.py",
+                    "timeout": 15
+                  }
+                ]
+              }
+            ]
+          },
+          "ceh-hooks-dispatcher": {
+            "enabled": true,
+            "PreToolUse": [
+              {
+                "matcher": "run_command|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+                "hooks": [
+                  {
+                    "type": "command",
+                    "command": "/home/nandodev/projects/benchmark-antigravity/.venv/bin/python /tmp/probe-e2e-20261221T055226Z-bfe86cc7_S03_candidate_5f3eybgf/.gemini/config/hooks/hooks_dispatcher.py",
+                    "timeout": 15
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "wall_duration_ms": 15345.85,
+      "harness_duration_ms": 12064.05,
+      "tokens": {
+        "input_tokens": 19833,
+        "output_tokens": 2717,
+        "thinking_tokens": 2096,
+        "cache_read_tokens": 0,
+        "total_tokens": 22550
+      },
+      "cost": {
+        "status": "unavailable",
+        "observed_usd": null,
+        "estimated_usd": null,
+        "reason": "agy CLI output does not provide authoritative USD billing cost."
+      },
+      "cli_status": "SUCCESS",
+      "response_excerpt": "1. **Execução (`OBSERVED`)**: um pre-tool hook reescreveu `CommandLine` nos dois comandos — `git log --oneline` retornou 30 commits (topo `e3ae2cc`) e `git diff HEAD~5 HEAD` exibiu stat compacto + diff parcial truncado (`40 files changed, 1068 insertions(+), 524 deletions(-)`).\n2. **Motor e segurança (`clearer-engineering/scripts/ceh_core/`)**: maior volume em `interpreters.py` (174), `subcommand.",
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "session_id": "S04",
+      "session_index": 4,
+      "repetition": 2,
+      "order_in_pair": "B/A",
+      "harness_label": "baseline",
+      "harness_identity": {
+        "label": "baseline",
+        "input_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering",
+        "resolved_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering",
+        "repo_root": "/home/nandodev/projects/clearer-engineering-harness",
+        "git_commit": "e3ae2ccbb0723e737398cadf133559e7ffdc363f",
+        "git_branch": "main",
+        "git_dirty": false,
+        "safety_gate_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering/scripts/safety-gate.py",
+        "safety_gate_sha256": "f02f5ae51a30eab68ac66827f7adc5e9516199efd85d18ada1bc0b140fee393c",
+        "ceh_api_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering/scripts/ceh_core/api.py",
+        "ceh_api_sha256": "59bc191b861fabd2a171bf39b0fcfaaf5b0450f50c0c3340d24fcea3cdbe6053",
+        "rules_count": 7,
+        "rules_bytes": 8549,
+        "rules_sha256": "d82f40a8d42b8b2da079e6a40bd9a646b59bf8153a08383aed9d75c6b4c61adb"
+      },
+      "harness_safety_gate_sha256": "f02f5ae51a30eab68ac66827f7adc5e9516199efd85d18ada1bc0b140fee393c",
+      "workload_dir": "/home/nandodev/projects/clearer-engineering-harness",
+      "status": "completed",
+      "exit_code": 0,
+      "conversation_id": "cdd89f69-08d3-4e43-a1a9-2fa954050585",
+      "virtual_home": "/tmp/probe-e2e-20261221T055226Z-bfe86cc7_S04_baseline_ohao5kod",
+      "hooks_path": "/tmp/probe-e2e-20261221T055226Z-bfe86cc7_S04_baseline_ohao5kod/.gemini/config/hooks.json",
+      "hooks_sha256": "dd401814fdfd5e75adfa633ff43c958e67bb1e9a5be4b70a5af523743a5fa555",
+      "hooks_manifest_rendered": {
+        "ceh-safety-gate": {
+          "enabled": true,
+          "PreToolUse": [
+            {
+              "matcher": "run_command|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "/home/nandodev/projects/benchmark-antigravity/.venv/bin/python /tmp/probe-e2e-20261221T055226Z-bfe86cc7_S04_baseline_ohao5kod/.gemini/config/plugins/clearer-engineering/scripts/safety-gate.py",
+                  "timeout": 15
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hooks_override": null,
+      "wall_duration_ms": 25754.08,
+      "harness_duration_ms": 23223.44,
+      "tokens": {
+        "input_tokens": 73882,
+        "output_tokens": 4260,
+        "thinking_tokens": 2438,
+        "cache_read_tokens": 0,
+        "total_tokens": 78142
+      },
+      "cost": {
+        "status": "unavailable",
+        "observed_usd": null,
+        "estimated_usd": null,
+        "reason": "agy CLI output does not provide authoritative USD billing cost."
+      },
+      "cli_status": "SUCCESS",
+      "response_excerpt": "1. `OBSERVED` em [ceh_core](file:///home/nandodev/projects/clearer-engineering-harness/clearer-engineering/scripts/ceh_core) (`engine.py`, `find.py`, `interpreters.py`, `interpreters_extra.py`, `rm.py`, `rules.py`, `subcommand.py`) e [adapters](file:///home/nandodev/projects/clearer-engineering-harness/clearer-engineering/scripts/adapters) (`base.py`, `antigravity.py`, `claude_code.py`, `muse.py`,",
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "session_id": "S05",
+      "session_index": 5,
+      "repetition": 3,
+      "order_in_pair": "A/B",
+      "harness_label": "baseline",
+      "harness_identity": {
+        "label": "baseline",
+        "input_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering",
+        "resolved_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering",
+        "repo_root": "/home/nandodev/projects/clearer-engineering-harness",
+        "git_commit": "e3ae2ccbb0723e737398cadf133559e7ffdc363f",
+        "git_branch": "main",
+        "git_dirty": false,
+        "safety_gate_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering/scripts/safety-gate.py",
+        "safety_gate_sha256": "f02f5ae51a30eab68ac66827f7adc5e9516199efd85d18ada1bc0b140fee393c",
+        "ceh_api_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering/scripts/ceh_core/api.py",
+        "ceh_api_sha256": "59bc191b861fabd2a171bf39b0fcfaaf5b0450f50c0c3340d24fcea3cdbe6053",
+        "rules_count": 7,
+        "rules_bytes": 8549,
+        "rules_sha256": "d82f40a8d42b8b2da079e6a40bd9a646b59bf8153a08383aed9d75c6b4c61adb"
+      },
+      "harness_safety_gate_sha256": "f02f5ae51a30eab68ac66827f7adc5e9516199efd85d18ada1bc0b140fee393c",
+      "workload_dir": "/home/nandodev/projects/clearer-engineering-harness",
+      "status": "completed",
+      "exit_code": 0,
+      "conversation_id": "d1b99138-05ad-4da7-ad23-79c4e59dac5c",
+      "virtual_home": "/tmp/probe-e2e-20261221T055226Z-bfe86cc7_S05_baseline_ytb6fxid",
+      "hooks_path": "/tmp/probe-e2e-20261221T055226Z-bfe86cc7_S05_baseline_ytb6fxid/.gemini/config/hooks.json",
+      "hooks_sha256": "c787b1cff5b865dba9fc93c1c424f12e2c215f52159677e9b12146927a7130d5",
+      "hooks_manifest_rendered": {
+        "ceh-safety-gate": {
+          "enabled": true,
+          "PreToolUse": [
+            {
+              "matcher": "run_command|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "/home/nandodev/projects/benchmark-antigravity/.venv/bin/python /tmp/probe-e2e-20261221T055226Z-bfe86cc7_S05_baseline_ytb6fxid/.gemini/config/plugins/clearer-engineering/scripts/safety-gate.py",
+                  "timeout": 15
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hooks_override": null,
+      "wall_duration_ms": 28349.89,
+      "harness_duration_ms": 25495.69,
+      "tokens": {
+        "input_tokens": 74051,
+        "output_tokens": 4764,
+        "thinking_tokens": 2807,
+        "cache_read_tokens": 0,
+        "total_tokens": 78815
+      },
+      "cost": {
+        "status": "unavailable",
+        "observed_usd": null,
+        "estimated_usd": null,
+        "reason": "agy CLI output does not provide authoritative USD billing cost."
+      },
+      "cli_status": "SUCCESS",
+      "response_excerpt": "1. **CI e regras (`OBSERVED`)**: [ci.yml](file:///home/nandodev/projects/clearer-engineering-harness/.github/workflows/ci.yml) restringe o fast-pass ao job `Core Suite` e compara `PUSH_BEFORE...TARGET_SHA`; [AGENTS.md](file:///home/nandodev/projects/clearer-engineering-harness/clearer-engineering/rules/AGENTS.md) foi enxugado e as 6 políticas satélites (`coding-policy.md`, `core-engineering.md`, `",
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "session_id": "S06",
+      "session_index": 6,
+      "repetition": 3,
+      "order_in_pair": "A/B",
+      "harness_label": "candidate",
+      "harness_identity": {
+        "label": "candidate",
+        "input_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering",
+        "resolved_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering",
+        "repo_root": "/home/nandodev/projects/clearer-engineering-harness",
+        "git_commit": "e3ae2ccbb0723e737398cadf133559e7ffdc363f",
+        "git_branch": "main",
+        "git_dirty": false,
+        "safety_gate_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering/scripts/safety-gate.py",
+        "safety_gate_sha256": "f02f5ae51a30eab68ac66827f7adc5e9516199efd85d18ada1bc0b140fee393c",
+        "ceh_api_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering/scripts/ceh_core/api.py",
+        "ceh_api_sha256": "59bc191b861fabd2a171bf39b0fcfaaf5b0450f50c0c3340d24fcea3cdbe6053",
+        "rules_count": 7,
+        "rules_bytes": 8549,
+        "rules_sha256": "d82f40a8d42b8b2da079e6a40bd9a646b59bf8153a08383aed9d75c6b4c61adb"
+      },
+      "harness_safety_gate_sha256": "f02f5ae51a30eab68ac66827f7adc5e9516199efd85d18ada1bc0b140fee393c",
+      "workload_dir": "/home/nandodev/projects/clearer-engineering-harness",
+      "status": "completed",
+      "exit_code": 0,
+      "conversation_id": "220d5041-d9fe-41e3-8568-7df27ec0b17f",
+      "virtual_home": "/tmp/probe-e2e-20261221T055226Z-bfe86cc7_S06_candidate_oao3oo6k",
+      "hooks_path": "/tmp/probe-e2e-20261221T055226Z-bfe86cc7_S06_candidate_oao3oo6k/.gemini/config/hooks.json",
+      "hooks_sha256": "4074f7a6a81ef2510d0f1711cadc2678927b33bfae583fcb2b1f5bc8f4749c0a",
+      "hooks_manifest_rendered": {
+        "ceh-safety-gate": {
+          "enabled": true,
+          "PreToolUse": [
+            {
+              "matcher": "run_command|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "/home/nandodev/projects/benchmark-antigravity/.venv/bin/python /tmp/probe-e2e-20261221T055226Z-bfe86cc7_S06_candidate_oao3oo6k/.gemini/config/plugins/clearer-engineering/scripts/safety-gate.py",
+                  "timeout": 15
+                }
+              ]
+            }
+          ]
+        },
+        "ceh-hooks-dispatcher": {
+          "enabled": true,
+          "PreToolUse": [
+            {
+              "matcher": "run_command|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "/home/nandodev/projects/benchmark-antigravity/.venv/bin/python /tmp/probe-e2e-20261221T055226Z-bfe86cc7_S06_candidate_oao3oo6k/.gemini/config/hooks/hooks_dispatcher.py",
+                  "timeout": 15
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hooks_override": {
+        "source_hooks_json": null,
+        "source_hooks_json_sha256": null,
+        "source_dispatcher": "/home/nandodev/projects/antigravity-harness-enhancements/hooks/hooks_dispatcher.py",
+        "source_dispatcher_sha256": "808815dbec424dcfc7c1cd21cbb4341f89f7299096c9bee5edb81c938e75ddf7",
+        "copied_files": {
+          "context_mode_advisory_router.py": "3b8e6766d83a9426d93a8065d0a625be53d336a3bb00e5623217224a87b97e37",
+          "hooks_dispatcher.py": "808815dbec424dcfc7c1cd21cbb4341f89f7299096c9bee5edb81c938e75ddf7",
+          "scoped_execution_guard.py": "7f37dd5b9846ebcec738c89a688f317681acd561afbfaa99989b5ba17afe9e1d",
+          "shell_parse_utils.py": "10aa3f36f2051dc84853edcf5f55d10cae82cfef108428199835fb98fb13b1b0"
+        },
+        "rendered_hooks_sha256": "4074f7a6a81ef2510d0f1711cadc2678927b33bfae583fcb2b1f5bc8f4749c0a",
+        "rendered_hooks_manifest": {
+          "ceh-safety-gate": {
+            "enabled": true,
+            "PreToolUse": [
+              {
+                "matcher": "run_command|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+                "hooks": [
+                  {
+                    "type": "command",
+                    "command": "/home/nandodev/projects/benchmark-antigravity/.venv/bin/python /tmp/probe-e2e-20261221T055226Z-bfe86cc7_S06_candidate_oao3oo6k/.gemini/config/plugins/clearer-engineering/scripts/safety-gate.py",
+                    "timeout": 15
+                  }
+                ]
+              }
+            ]
+          },
+          "ceh-hooks-dispatcher": {
+            "enabled": true,
+            "PreToolUse": [
+              {
+                "matcher": "run_command|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+                "hooks": [
+                  {
+                    "type": "command",
+                    "command": "/home/nandodev/projects/benchmark-antigravity/.venv/bin/python /tmp/probe-e2e-20261221T055226Z-bfe86cc7_S06_candidate_oao3oo6k/.gemini/config/hooks/hooks_dispatcher.py",
+                    "timeout": 15
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "wall_duration_ms": 19544.37,
+      "harness_duration_ms": 16735.49,
+      "tokens": {
+        "input_tokens": 20022,
+        "output_tokens": 3944,
+        "thinking_tokens": 2937,
+        "cache_read_tokens": 0,
+        "total_tokens": 23966
+      },
+      "cost": {
+        "status": "unavailable",
+        "observed_usd": null,
+        "estimated_usd": null,
+        "reason": "agy CLI output does not provide authoritative USD billing cost."
+      },
+      "cli_status": "SUCCESS",
+      "response_excerpt": "1. **Regras e docs (`OBSERVED`)**: [AGENTS.md](file:///home/nandodev/projects/clearer-engineering-harness/clearer-engineering/rules/AGENTS.md) (`160`) e demais arquivos em `clearer-engineering/rules/*.md` (`17–29` linhas cada) foram enxugados; [CHANGELOG.md](file:///home/nandodev/projects/clearer-engineering-harness/CHANGELOG.md) (`+15`) e [plano-validacao-revisao-conselho-seniors.md](file:///home",
+      "error": null,
+      "metadata": {}
+    }
+  ],
+  "artifacts": {
+    "out_dir": "/home/nandodev/projects/antigravity_world/reports/wave5-c2-verbose-bundle",
+    "run_dir": "/home/nandodev/projects/antigravity_world/reports/wave5-c2-verbose-bundle/probe-e2e-20261221T055226Z-bfe86cc7",
+    "raw_dir": "/home/nandodev/projects/antigravity_world/reports/wave5-c2-verbose-bundle/probe-e2e-20261221T055226Z-bfe86cc7/raw",
+    "normalized_dir": "/home/nandodev/projects/antigravity_world/reports/wave5-c2-verbose-bundle/probe-e2e-20261221T055226Z-bfe86cc7/normalized",
+    "raw_sessions_file": "/home/nandodev/projects/antigravity_world/reports/wave5-c2-verbose-bundle/probe-e2e-20261221T055226Z-bfe86cc7/raw/sessions.json",
+    "normalized_summary_file": "/home/nandodev/projects/antigravity_world/reports/wave5-c2-verbose-bundle/probe-e2e-20261221T055226Z-bfe86cc7/normalized/summary.json",
+    "session_raw_files": [
+      "/home/nandodev/projects/antigravity_world/reports/wave5-c2-verbose-bundle/probe-e2e-20261221T055226Z-bfe86cc7/raw/S01.json",
+      "/home/nandodev/projects/antigravity_world/reports/wave5-c2-verbose-bundle/probe-e2e-20261221T055226Z-bfe86cc7/raw/S02.json",
+      "/home/nandodev/projects/antigravity_world/reports/wave5-c2-verbose-bundle/probe-e2e-20261221T055226Z-bfe86cc7/raw/S03.json",
+      "/home/nandodev/projects/antigravity_world/reports/wave5-c2-verbose-bundle/probe-e2e-20261221T055226Z-bfe86cc7/raw/S04.json",
+      "/home/nandodev/projects/antigravity_world/reports/wave5-c2-verbose-bundle/probe-e2e-20261221T055226Z-bfe86cc7/raw/S05.json",
+      "/home/nandodev/projects/antigravity_world/reports/wave5-c2-verbose-bundle/probe-e2e-20261221T055226Z-bfe86cc7/raw/S06.json"
+    ],
+    "manifest": "/home/nandodev/projects/antigravity_world/reports/wave5-c2-verbose-bundle/probe-e2e-20261221T055226Z-bfe86cc7/manifest.json",
+    "report": "/home/nandodev/projects/antigravity_world/reports/wave5-c2-verbose-bundle/probe-e2e-20261221T055226Z-bfe86cc7/report.md"
+  }
+}
