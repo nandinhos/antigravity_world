@@ -110,7 +110,7 @@ read -rs -p "Cole sua GEMINI_API_KEY: " GEMINI_API_KEY && export GEMINI_API_KEY 
 **2. Alternativa persistente fora do Git (`chmod 600`):**
 
 ```bash
-mkdir -p ~/.config/antigravity && read -rs -p "Cole sua GEMINI_API_KEY: " _k && printf 'export GEMINI_API_KEY=%q\n' "$_k" > ~/.config/antigravity/gemini.env && chmod 600 ~/.config/antigravity/gemini.env && unset _k && echo -e "\nSalvo em ~/.config/antigravity/gemini.env (0600)"
+(umask 077 && mkdir -p ~/.config/antigravity && touch ~/.config/antigravity/gemini.env && chmod 600 ~/.config/antigravity/gemini.env && read -rs -p "Cole sua GEMINI_API_KEY: " _k && printf 'export GEMINI_API_KEY=%q\n' "$_k" > ~/.config/antigravity/gemini.env && unset _k && echo -e "\nSalvo em ~/.config/antigravity/gemini.env (0600)")
 ```
 
 Para carregar em uma nova sessão: `source ~/.config/antigravity/gemini.env`.

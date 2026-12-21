@@ -110,7 +110,7 @@ read -rs -p "Paste your GEMINI_API_KEY: " GEMINI_API_KEY && export GEMINI_API_KE
 **2. Optional persistent local file outside Git (`chmod 600`):**
 
 ```bash
-mkdir -p ~/.config/antigravity && read -rs -p "Paste your GEMINI_API_KEY: " _k && printf 'export GEMINI_API_KEY=%q\n' "$_k" > ~/.config/antigravity/gemini.env && chmod 600 ~/.config/antigravity/gemini.env && unset _k && echo -e "\nSaved to ~/.config/antigravity/gemini.env (0600)"
+(umask 077 && mkdir -p ~/.config/antigravity && touch ~/.config/antigravity/gemini.env && chmod 600 ~/.config/antigravity/gemini.env && read -rs -p "Paste your GEMINI_API_KEY: " _k && printf 'export GEMINI_API_KEY=%q\n' "$_k" > ~/.config/antigravity/gemini.env && unset _k && echo -e "\nSaved to ~/.config/antigravity/gemini.env (0600)")
 ```
 
 To load in a new session: `source ~/.config/antigravity/gemini.env`.
