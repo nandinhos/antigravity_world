@@ -65,6 +65,72 @@
               <td>
                 <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-0">
                   <span class="chev" aria-hidden="true">▸</span>
+                  <span class="desc-text">Ciclo Onda 5 &amp; Firecrawl/Alexandria — Faixa Informativa 500L/5K, build-mcp-servers.md, Poda de Skills e Baseline Congelado</span>
+                </button>
+              </td>
+              <td>
+                <div class="slug-code"><code>ciclo-2026-12-21-firecrawl-alexandria-500l-mcp</code></div>
+                <a class="open-link" href="./2026-12-21-radar-report.html">Abrir relatorio completo ↗</a>
+              </td>
+              <td class="date-cell">21/12/2026 09:01</td>
+              <td><span class="pill-imp">4 implementado(s)</span> <span class="pill-disc">0 descartado(s)</span></td>
+            </tr>
+            <tr id="detail-0" class="detail-row" hidden>
+              <td colspan="4">
+                <div class="detail-box">
+                  <div class="detail-head">
+                    <strong>Super Resumo dos Topicos Macros</strong>
+                    <a class="open-link" href="./2026-12-21-radar-report.html">Ver relatorio completo (39 KB) ↗</a>
+                  </div>
+                  <div class="topics-grid">
+                <div class="topic-card topic-implemented">
+                  <div class="topic-head">
+                    <span class="pill-imp">IMPLEMENTADO</span>
+                    <code>RADAR-2026-12-21</code>
+                  </div>
+                  <div class="topic-title">Dossiê Firecrawl/Alexandria + faixa informativa 500L/5K no Check [8/9]</div>
+                  <div class="topic-summary">Dossiê aprofundado persistido em reports/radar/2026-12-21-deep-radar-dossier.md; RESEARCH-SOURCES*.md atualizados; faixa não-bloqueante upstream_info adicionada em scripts/drift-check.sh.</div>
+                  <div class="topic-evidence">Commit 9eb0736 · 19/19 unittest OK · drift-check PASS (exit 0)</div>
+                </div>
+
+                <div class="topic-card topic-implemented">
+                  <div class="topic-head">
+                    <span class="pill-imp">INCORPORADO</span>
+                    <code>BUILD-MCP-SERVERS</code>
+                  </div>
+                  <div class="topic-title">Nova especificação oficial antigravity.google/docs/build-mcp-servers.md</div>
+                  <div class="topic-summary">Espelho oficial inspecionado (stdio / Streamable HTTP sem HTTP+SSE legado, OAuth PKCE/CIMD/DCR, lazy loading e timeouts 5m/3m) e adicionado em RESEARCH-SOURCES*.md; 04-backlog-evolucao.md consolidado com a Onda 5.</div>
+                  <div class="topic-evidence">Commit ce6636f · baseline .ceh/radar-baseline.json congelado (195 URLs)</div>
+                </div>
+
+                <div class="topic-card topic-implemented">
+                  <div class="topic-head">
+                    <span class="pill-imp">VALIDADO (0 CÓDIGO)</span>
+                    <code>ROUTE-03</code>
+                  </div>
+                  <div class="topic-title">Diagnóstico NoulAnswer (Gemini Decision 2): confidence 0.5384</div>
+                  <div class="topic-summary">Contrato oficial gemini-api-docs confirma confidence = max(noul, 1 - noul); 0.5384 é incerteza calibrada legítima (~54/46), sem bug de escala em radar-check.py.</div>
+                  <div class="topic-evidence">Documentado em reports/radar/firecrawl-ingestion-plan.md</div>
+                </div>
+
+                <div class="topic-card topic-implemented">
+                  <div class="topic-head">
+                    <span class="pill-imp">IMPLEMENTADO</span>
+                    <code>NEXT-SKILLS-500L</code>
+                  </div>
+                  <div class="topic-title">Poda progressive disclosure: graphify e laravel-frontend-design (&lt;500L / &lt;5K tok)</div>
+                  <div class="topic-summary">Extraídos Steps 4–9 de graphify/SKILL.md para references/execution-steps.md e templates Blade/Filament de laravel-frontend-design/SKILL.md para references/templates-blade-filament.md.</div>
+                  <div class="topic-evidence">drift-check Check [8/9] PASS (0 WARN, 0 FAIL, 0 INFO)</div>
+                </div>
+                </div>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="summary-row" data-target="detail-1">
+              <td>
+                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-1">
+                  <span class="chev" aria-hidden="true">▸</span>
                   <span class="desc-text">Ciclo Pós-Onda 4 — Consolidação App v2.42.0 (hub-2.42.0) / CLI v1.6.0, W4-01..W4-03 Concluídos e Baseline Congelado</span>
                 </button>
               </td>
@@ -75,7 +141,7 @@
               <td class="date-cell">18/12/2026 15:30</td>
               <td><span class="pill-imp">3 implementado(s)</span> <span class="pill-disc">0 descartado(s)</span></td>
             </tr>
-            <tr id="detail-0" class="detail-row" hidden>
+            <tr id="detail-1" class="detail-row" hidden>
               <td colspan="4">
                 <div class="detail-box">
                   <div class="detail-head">
@@ -117,9 +183,9 @@
               </td>
             </tr>
 
-            <tr class="summary-row" data-target="detail-1">
+            <tr class="summary-row" data-target="detail-2">
               <td>
-                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-1">
+                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-2">
                   <span class="chev" aria-hidden="true">▸</span>
                   <span class="desc-text">Ciclo Google-First App v2.42.0 (local 2.41.3 / hub-2.41.3) &amp; CLI v1.6.0 — Paridade ADR-003, Workspace Trust e Anti-Over-Scaffolding</span>
                 </button>
@@ -131,7 +197,7 @@
               <td class="date-cell">17/12/2026 22:00</td>
               <td><span class="pill-imp">3 implementado(s)</span> <span class="pill-disc">0 descartado(s)</span></td>
             </tr>
-            <tr id="detail-1" class="detail-row" hidden>
+            <tr id="detail-2" class="detail-row" hidden>
               <td colspan="4">
                 <div class="detail-box">
                   <div class="detail-head">
@@ -173,9 +239,9 @@
               </td>
             </tr>
 
-            <tr class="summary-row" data-target="detail-2">
+            <tr class="summary-row" data-target="detail-3">
               <td>
-                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-2">
+                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-3">
                   <span class="chev" aria-hidden="true">▸</span>
                   <span class="desc-text">Ciclo Google-First App v2.41.0 (hub-2.40.1) / CLI v1.5.31 — Ganhos Nativos (0 Código), Revalidação ADR-003 e Novos Índices llms.txt</span>
                 </button>
@@ -187,7 +253,7 @@
               <td class="date-cell">15/12/2026 00:22</td>
               <td><span class="pill-imp">2 implementado(s)</span> <span class="pill-disc">1 descartado(s)</span></td>
             </tr>
-            <tr id="detail-2" class="detail-row" hidden>
+            <tr id="detail-3" class="detail-row" hidden>
               <td colspan="4">
                 <div class="detail-box">
                   <div class="detail-head">
@@ -229,9 +295,9 @@
               </td>
             </tr>
 
-            <tr class="summary-row" data-target="detail-3">
+            <tr class="summary-row" data-target="detail-4">
               <td>
-                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-3">
+                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-4">
                   <span class="chev" aria-hidden="true">▸</span>
                   <span class="desc-text">Ciclo Google-First v2.40.0 / CLI v1.5.30 — Hardening 0600 MCP, Guard AST run_workflow e Paridade APP 2.0</span>
                 </button>
@@ -243,7 +309,7 @@
               <td class="date-cell">13/12/2026 03:38</td>
               <td><span class="pill-imp">4 implementado(s)</span> <span class="pill-disc">1 descartado(s)</span></td>
             </tr>
-            <tr id="detail-3" class="detail-row" hidden>
+            <tr id="detail-4" class="detail-row" hidden>
               <td colspan="4">
                 <div class="detail-box">
                   <div class="detail-head">
@@ -305,9 +371,9 @@
               </td>
             </tr>
 
-            <tr class="summary-row" data-target="detail-4">
+            <tr class="summary-row" data-target="detail-5">
               <td>
-                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-4">
+                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-5">
                   <span class="chev" aria-hidden="true">▸</span>
                   <span class="desc-text">Ciclo Google-First v2.39.0 — Poda always_on, Paridade APP 2.0, MCP Graphify e Probe de Segurança</span>
                 </button>
@@ -319,7 +385,7 @@
               <td class="date-cell">10/12/2026 00:49</td>
               <td><span class="pill-imp">4 implementado(s)</span> <span class="pill-disc">3 descartado(s)</span></td>
             </tr>
-            <tr id="detail-4" class="detail-row" hidden>
+            <tr id="detail-5" class="detail-row" hidden>
               <td colspan="4">
                 <div class="detail-box">
                   <div class="detail-head">

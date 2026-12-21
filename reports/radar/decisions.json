@@ -207,6 +207,45 @@
           "evidence": "antigravity_world main @ 68f8061 · drift-check 6/6 PASS · 12/12 unittest PASS"
         }
       ]
+    },
+    "2026-12-21-radar-report.html": {
+      "description": "Ciclo Onda 5 & Firecrawl/Alexandria — Faixa Informativa 500L/5K, build-mcp-servers.md, Poda de Skills e Baseline Congelado",
+      "slug": "ciclo-2026-12-21-firecrawl-alexandria-500l-mcp",
+      "date_ptbr": "21/12/2026 09:01",
+      "topics": [
+        {
+          "id": "RADAR-2026-12-21",
+          "title": "Dossiê Firecrawl/Alexandria + faixa informativa 500L/5K no Check [8/9]",
+          "status": "implemented",
+          "status_label": "IMPLEMENTADO",
+          "summary": "Dossiê aprofundado persistido em reports/radar/2026-12-21-deep-radar-dossier.md; RESEARCH-SOURCES*.md atualizados; faixa não-bloqueante upstream_info adicionada em scripts/drift-check.sh.",
+          "evidence": "Commit 9eb0736 · 19/19 unittest OK · drift-check PASS (exit 0)"
+        },
+        {
+          "id": "BUILD-MCP-SERVERS",
+          "title": "Nova especificação oficial antigravity.google/docs/build-mcp-servers.md",
+          "status": "implemented",
+          "status_label": "INCORPORADO",
+          "summary": "Espelho oficial inspecionado (stdio / Streamable HTTP sem HTTP+SSE legado, OAuth PKCE/CIMD/DCR, lazy loading e timeouts 5m/3m) e adicionado em RESEARCH-SOURCES*.md; 04-backlog-evolucao.md consolidado com a Onda 5.",
+          "evidence": "Commit ce6636f · baseline .ceh/radar-baseline.json congelado (195 URLs)"
+        },
+        {
+          "id": "ROUTE-03",
+          "title": "Diagnóstico NoulAnswer (Gemini Decision 2): confidence 0.5384",
+          "status": "implemented",
+          "status_label": "VALIDADO (0 CÓDIGO)",
+          "summary": "Contrato oficial gemini-api-docs confirma confidence = max(noul, 1 - noul); 0.5384 é incerteza calibrada legítima (~54/46), sem bug de escala em radar-check.py.",
+          "evidence": "Documentado em reports/radar/firecrawl-ingestion-plan.md"
+        },
+        {
+          "id": "NEXT-SKILLS-500L",
+          "title": "Poda progressive disclosure: graphify e laravel-frontend-design (<500L / <5K tok)",
+          "status": "implemented",
+          "status_label": "IMPLEMENTADO",
+          "summary": "Extraídos Steps 4–9 de graphify/SKILL.md para references/execution-steps.md e templates Blade/Filament de laravel-frontend-design/SKILL.md para references/templates-blade-filament.md.",
+          "evidence": "drift-check Check [8/9] PASS (0 WARN, 0 FAIL, 0 INFO)"
+        }
+      ]
     }
   }
 }
