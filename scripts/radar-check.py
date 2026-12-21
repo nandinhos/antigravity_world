@@ -1498,6 +1498,8 @@ def classify_radar_urls_with_decision2(
         parsed = float(raw_val)
         if not math.isfinite(parsed):
             raise ValueError(f"non_finite_{field}")
+        if parsed < 0.0 or parsed > 1.0:
+            raise ValueError(f"out_of_range_{field}")
         return round(parsed, 4)
 
     for qid, url in url_by_qid.items():
@@ -1531,7 +1533,12 @@ def classify_radar_urls_with_decision2(
                 "attempts": attempts,
                 "error": f"{type(exc).__name__}: {exc}",
             }
-        priority = "RELEVANT" if noul_val >= DECISION2_NOUL_THRESHOLD else "LOW_PRIORITY"
+        if noul_val >= DECISION2_NOUL_THRESHOLD:
+            priority = "RELEVANT"
+        elif conf_val < DECISION2_LOW_CONFIDENCE_THRESHOLD:
+            priority = "UNCERTAIN"
+        else:
+            priority = "LOW_PRIORITY"
         entry = {
             "url": url,
             "noul": noul_val,

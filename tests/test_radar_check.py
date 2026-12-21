@@ -240,9 +240,10 @@ class RadarCheckTests(unittest.TestCase):
         urls = [
             "https://antigravity.google/docs/hooks-v2.md",
             "https://antigravity.google/learn/launch-brief.md",
+            "https://antigravity.google/blog/release-notes-misc.md",
         ]
 
-        # Happy path: classifica relevante vs baixa prioridade e alerta baixa confianca
+        # Happy path: classifica relevante vs incerto (baixa confianca) vs baixa prioridade
         def ok_transport(_url: str, payload: dict, _key: str, timeout: float) -> dict:
             self.assertEqual(payload["model"], "gemini-decision-2")
             self.assertLessEqual(timeout, 15.0)
@@ -250,6 +251,7 @@ class RadarCheckTests(unittest.TestCase):
                 "answers": {
                     "url_0": {"noul": 0.91, "confidence": 0.94},
                     "url_1": {"noul": 0.22, "confidence": 0.58},
+                    "url_2": {"noul": 0.18, "confidence": 0.89},
                 }
             }
 
@@ -257,7 +259,8 @@ class RadarCheckTests(unittest.TestCase):
         self.assertEqual(res["status"], "OK")
         self.assertEqual(res["attempts"], 1)
         self.assertEqual(res["items"][0]["priority"], "RELEVANT")
-        self.assertEqual(res["items"][1]["priority"], "LOW_PRIORITY")
+        self.assertEqual(res["items"][1]["priority"], "UNCERTAIN")
+        self.assertEqual(res["items"][2]["priority"], "LOW_PRIORITY")
         self.assertEqual(len(res["low_confidence_alerts"]), 1)
         self.assertEqual(res["low_confidence_alerts"][0]["url"], urls[1])
 
@@ -290,13 +293,17 @@ class RadarCheckTests(unittest.TestCase):
         self.assertEqual(fail_calls["n"], 2)
         self.assertEqual(res_fail["attempts"], 2)
 
-        # Respostas malformadas (null, string nao numerica, bool, NaN) retornam ERROR seguro
+        # Respostas malformadas (null, string nao numerica, bool, NaN, fora de [0, 1]) retornam ERROR seguro
         for bad_ans in (
             {"noul": None, "confidence": 0.9},
             {"noul": "abc", "confidence": 0.9},
             {"noul": True, "confidence": 0.9},
             {"noul": float("nan"), "confidence": 0.9},
             {"noul": 0.8, "confidence": None},
+            {"noul": 1.25, "confidence": 0.9},
+            {"noul": -0.05, "confidence": 0.9},
+            {"noul": 0.5, "confidence": 1.5},
+            {"noul": 0.5, "confidence": -0.1},
         ):
             def bad_transport(_url: str, _payload: dict, _key: str, _timeout: float, ans=bad_ans) -> dict:
                 return {"answers": {"url_0": ans}}
