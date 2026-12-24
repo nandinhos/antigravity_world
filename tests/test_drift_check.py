@@ -96,7 +96,7 @@ class DriftCheckWave5Tests(unittest.TestCase):
 
         nested = self.enh / ".agents" / "rules" / "sub" / "declared.md"
         nested.parent.mkdir(parents=True)
-        nested.write_text("# declared\n", encoding="utf-8")
+        nested.write_text("---\ntrigger: always_on\n---\n# declared\n", encoding="utf-8")
         (self.enh / ".agents" / "rules.json").write_text(
             json.dumps({"include": ["sub/declared.md"]}), encoding="utf-8"
         )
@@ -204,6 +204,79 @@ class DriftCheckWave5Tests(unittest.TestCase):
         self.assertIn("lines>500", by_name["info-lines-skill"]["reasons"])
         self.assertIn("info-tokens-skill", by_name)
         self.assertIn("tokens_est>5000", by_name["info-tokens-skill"]["reasons"])
+
+    def test_detects_invalid_rule_trigger_frontmatter(self) -> None:
+        rt_enh_rules = self.home / ".gemini" / "config" / "rules"
+        (rt_enh_rules / "bad-trigger.md").write_text(
+            "---\ntrigger: invalido\n---\nRegra com trigger fora do enum oficial\n",
+            encoding="utf-8",
+        )
+        (rt_enh_rules / "no-frontmatter.md").write_text(
+            "# Regra sem frontmatter YAML\n",
+            encoding="utf-8",
+        )
+
+        rc, data = self._run_json()
+        self.assertEqual(rc, 1)
+        c7 = data["checks"]["rules_shallow_scan"]
+        self.assertEqual(c7["status"], "FAIL")
+        errs = c7["frontmatter_errors"]
+        self.assertEqual(len(errs), 2)
+        by_name = {Path(item["file"]).name: item for item in errs}
+        self.assertIn("bad-trigger.md", by_name)
+        self.assertIn("no-frontmatter.md", by_name)
+
+    def test_detects_skill_top_level_version_and_non_string_compatibility(self) -> None:
+        sk = self.home / ".gemini" / "config" / "skills" / "legacy-fm-skill"
+        sk.mkdir(parents=True)
+        (sk / "SKILL.md").write_text(
+            "---\nname: legacy-fm-skill\ndescription: Skill com frontmatter legado\n"
+            "version: 2.0.0\ncompatibility:\n  - antigravity\n  - claude-code\n---\nBody\n",
+            encoding="utf-8",
+        )
+
+        rc, data = self._run_json()
+        self.assertEqual(rc, 0)
+        c8 = data["checks"]["skill_md_limits"]
+        warnings = c8["frontmatter_warnings"]
+        self.assertTrue(len(warnings) >= 2)
+        reasons = {w["reason"] for w in warnings}
+        self.assertIn("top_level_version", reasons)
+        self.assertIn("non_string_compatibility", reasons)
+
+    def test_detects_skill_missing_name_or_description(self) -> None:
+        sk = self.home / ".gemini" / "config" / "skills" / "incomplete-skill"
+        sk.mkdir(parents=True)
+        (sk / "SKILL.md").write_text(
+            "---\nname: incomplete-skill\n---\nBody sem description\n",
+            encoding="utf-8",
+        )
+
+        rc, data = self._run_json()
+        self.assertEqual(rc, 1)
+        c8 = data["checks"]["skill_md_limits"]
+        self.assertEqual(c8["status"], "FAIL")
+        errors = c8["frontmatter_errors"]
+        self.assertEqual(len(errors), 1)
+        self.assertEqual(Path(errors[0]["path"]).parent.name, "incomplete-skill")
+        self.assertIn("missing_description", errors[0]["reasons"])
+
+    def test_reports_mcp_eager_servers_info(self) -> None:
+        (self.home / ".gemini" / "config" / "mcp_config.json").write_text(
+            json.dumps({
+                "mcpServers": {
+                    "context-mode": {"eager": True},
+                    "dev-memory": {"eager": False},
+                }
+            }),
+            encoding="utf-8",
+        )
+
+        rc, data = self._run_json()
+        self.assertEqual(rc, 0)
+        self.assertEqual(data["status"], "PASS")
+        mcp_info = data["checks"]["token_budgets_20k"]["customizations_block"]["breakdown"]["mcp_servers"]
+        self.assertEqual(mcp_info["eager_servers"], ["context-mode"])
 
 
 if __name__ == "__main__":

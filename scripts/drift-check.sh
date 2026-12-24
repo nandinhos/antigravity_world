@@ -371,25 +371,44 @@ from pathlib import Path
 def est_tokens(num_bytes: int) -> int:
     return math.ceil(num_bytes / 4) if num_bytes > 0 else 0
 
-def parse_frontmatter(text: str) -> dict[str, str]:
+def parse_frontmatter_detailed(text: str) -> tuple[bool, dict[str, str], dict[str, str]]:
     lines = text.splitlines()
     if not lines or lines[0].strip() != "---":
-        return {}
+        return False, {}, {}
     data: dict[str, str] = {}
+    val_types: dict[str, str] = {}
     current_key: str | None = None
+    found_end = False
     for line in lines[1:]:
         if line.strip() == "---":
+            found_end = True
             break
         m = re.match(r"^([A-Za-z0-9_-]+)\s*:\s*(.*)$", line)
         if m:
             key = m.group(1).strip().lower()
-            val = m.group(2).strip().strip('"').strip("'")
+            raw_val = m.group(2).strip()
+            val = raw_val.strip('"').strip("'")
             data[key] = val
             current_key = key
+            if raw_val.startswith("[") and raw_val.endswith("]"):
+                val_types[key] = "list"
+            else:
+                val_types[key] = "scalar"
         elif current_key and line.startswith((" ", "\t")):
             extra = line.strip()
-            if extra and extra != "|-" and extra != ">-":
-                data[current_key] = (data[current_key] + " " + extra).strip()
+            if not extra or extra in ("|-", ">-"):
+                continue
+            if extra.startswith("- "):
+                val_types[current_key] = "list"
+            elif re.match(r"^[A-Za-z0-9_-]+\s*:", extra) and val_types.get(current_key) == "scalar" and data[current_key] == "":
+                val_types[current_key] = "dict"
+            data[current_key] = (data[current_key] + " " + extra).strip()
+    if not found_end:
+        return False, {}, {}
+    return True, data, val_types
+
+def parse_frontmatter(text: str) -> dict[str, str]:
+    _, data, _ = parse_frontmatter_detailed(text)
     return data
 
 def is_always_on_file(path: Path) -> bool:
@@ -438,6 +457,22 @@ global_rules_dir = Path(os.environ["RUNTIME_ENH_RULES_DIR"])
 if global_rules_dir.is_dir():
     rule_roots.append((global_rules_dir, None))
 
+rule_frontmatter_errors: list[dict[str, str]] = []
+valid_rule_triggers = {"always_on", "model_decision", "glob", "manual"}
+
+def check_rule_frontmatter(md: Path) -> None:
+    try:
+        raw = md.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return
+    has_fm, fm, _ = parse_frontmatter_detailed(raw)
+    if not has_fm:
+        rule_frontmatter_errors.append({"file": str(md), "reason": "missing_frontmatter"})
+        return
+    trig = fm.get("trigger", "").replace(" ", "").lower()
+    if trig not in valid_rule_triggers:
+        rule_frontmatter_errors.append({"file": str(md), "reason": f"invalid_trigger:{trig or 'empty'}"})
+
 for rdir, manifest_path in rule_roots:
     scanned_dirs.append(str(rdir))
     declared: set[str] = set()
@@ -452,6 +487,7 @@ for rdir, manifest_path in rule_roots:
             continue
         rel_from_rules = md.relative_to(rdir)
         if len(rel_from_rules.parts) < 2:
+            check_rule_frontmatter(md)
             continue
         rel_str = rel_from_rules.as_posix()
         rel_agents = f"rules/{rel_str}"
@@ -463,6 +499,7 @@ for rdir, manifest_path in rule_roots:
             or str(md) in declared
         ):
             declared_nested_rules.append(md)
+            check_rule_frontmatter(md)
             continue
         orphan_rules.append({
             "file": str(md),
@@ -470,7 +507,7 @@ for rdir, manifest_path in rule_roots:
             "manifest": str(manifest_path) if manifest_path else None,
         })
 
-check7_status = "FAIL" if (orphan_rules or rules_json_errors) else "PASS"
+check7_status = "FAIL" if (orphan_rules or rules_json_errors or rule_frontmatter_errors) else "PASS"
 
 # --- Check 8: Limites de SKILL.md ---
 warn_bytes = int(os.environ["SKILL_WARN_BYTES"])
@@ -501,12 +538,30 @@ if skills_dir.is_dir():
 skill_warn: list[dict[str, object]] = []
 skill_fail: list[dict[str, object]] = []
 skill_info: list[dict[str, object]] = []
+skill_fm_errors: list[dict[str, object]] = []
+skill_fm_warnings: list[dict[str, str]] = []
 for p in sorted(user_skill_files):
     try:
         raw_bytes = p.read_bytes()
     except OSError:
         continue
     sz = len(raw_bytes)
+    raw_text = raw_bytes.decode("utf-8", errors="replace")
+    has_fm, fm, fm_types = parse_frontmatter_detailed(raw_text)
+    fm_err_reasons: list[str] = []
+    if not has_fm:
+        fm_err_reasons.append("missing_frontmatter")
+    else:
+        if not fm.get("name"):
+            fm_err_reasons.append("missing_name")
+        if not fm.get("description"):
+            fm_err_reasons.append("missing_description")
+        if "version" in fm:
+            skill_fm_warnings.append({"path": str(p), "reason": "top_level_version"})
+        if "compatibility" in fm and fm_types.get("compatibility") in ("list", "dict"):
+            skill_fm_warnings.append({"path": str(p), "reason": "non_string_compatibility"})
+    if fm_err_reasons:
+        skill_fm_errors.append({"path": str(p), "reasons": fm_err_reasons})
     lines_cnt = raw_bytes.count(b"\n") + (1 if raw_bytes and not raw_bytes.endswith(b"\n") else 0)
     tokens_est = est_tokens(sz)
     info_reasons: list[str] = []
@@ -560,8 +615,18 @@ if plugins_dir.is_dir():
             plugin_fail_list.append({"path": str(md), "bytes": sz, "lines": lines_cnt})
         elif sz > warn_bytes:
             plugin_warn_count += 1
+        try:
+            p_text = raw_bytes.decode("utf-8", errors="replace")
+            p_has_fm, p_fm, p_types = parse_frontmatter_detailed(p_text)
+            if p_has_fm:
+                if "version" in p_fm:
+                    skill_fm_warnings.append({"path": str(md), "reason": "top_level_version"})
+                if "compatibility" in p_fm and p_types.get("compatibility") in ("list", "dict"):
+                    skill_fm_warnings.append({"path": str(md), "reason": "non_string_compatibility"})
+        except OSError:
+            pass
 
-if skill_fail:
+if skill_fail or skill_fm_errors:
     check8_status = "FAIL"
 elif skill_warn:
     check8_status = "WARN"
@@ -639,7 +704,7 @@ cust_breakdown = {
     "skills": {"count": 0, "bytes": 0, "tokens_est": 0},
     "agents": {"count": 0, "bytes": 0, "tokens_est": 0},
     "workflows": {"count": 0, "bytes": 0, "tokens_est": 0},
-    "mcp_servers": {"count": 0, "bytes": 0, "tokens_est": 0},
+    "mcp_servers": {"count": 0, "bytes": 0, "tokens_est": 0, "eager_servers": []},
 }
 
 def meta_bytes(name: str, path: str, desc: str) -> int:
@@ -708,6 +773,10 @@ for mcp_env in ("MCP_CFG_JSON", "MCP_AGY_JSON"):
     servers = data.get("mcpServers") if isinstance(data, dict) else None
     if isinstance(servers, dict):
         for sname in sorted(servers.keys()):
+            sconf = servers.get(sname)
+            if isinstance(sconf, dict) and sconf.get("eager") is True:
+                if sname not in cust_breakdown["mcp_servers"]["eager_servers"]:
+                    cust_breakdown["mcp_servers"]["eager_servers"].append(str(sname))
             if sname not in mcp_servers_seen:
                 mcp_servers_seen.add(sname)
                 b = meta_bytes(str(sname), str(mp), "mcp_server")
@@ -740,6 +809,7 @@ out = {
         "scanned_dirs": scanned_dirs,
         "orphan_subdir_rules": orphan_rules,
         "manifest_errors": rules_json_errors,
+        "frontmatter_errors": rule_frontmatter_errors,
     },
     "skill_md_limits": {
         "status": check8_status,
@@ -749,6 +819,8 @@ out = {
         "user_skills_checked": len(user_skill_files),
         "warn_skills": skill_warn,
         "fail_skills": skill_fail,
+        "frontmatter_errors": skill_fm_errors,
+        "frontmatter_warnings": skill_fm_warnings,
         "upstream_info": {
             "spec": "agentskills.io/specification#progressive-disclosure",
             "info_lines_limit": info_lines,
