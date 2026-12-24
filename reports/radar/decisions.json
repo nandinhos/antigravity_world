@@ -362,6 +362,14 @@
           "status_label": "PASS (9/9 HOST)",
           "summary": "Nenhum gatilho de aposentadoria acionado neste ciclo. drift-check.sh no host confirmou PASS 9/9 (always_on 5.466 / 22.000 B, 22 user skills 0 WARN/FAIL/INFO).",
           "evidence": "drift-check.sh --json (host) EXIT=0"
+        },
+        {
+          "id": "ONDA-6-CONSOLIDADA",
+          "title": "Onda 6: Drift-check YAML, Higiene, Colab 0.8.1/1.0, PROP-007 (PARTIAL_COMPOSE) e Core v2.4.0",
+          "status": "implemented",
+          "status_label": "IMPLEMENTADO (GATES 1-4 PASS)",
+          "summary": "Validador YAML e alerta MCP eager em drift-check.sh; GEMINI.md limpo e 6 skills duplicadas removidas (user_skills 22 -> 16); google-colab-cli 0.8.1 + plugin 1.0 homologados (0 VMs orfas); W6-HELIUM-SUBAGENTS concluido com PARTIAL_COMPOSE (nao migrar tools:); Core v2.4.0 ativo (+0 B em always_on = 5.466 / 22.000 B).",
+          "evidence": "world@430471b · enhancements@70d133f · benchmark@6c43947 · core@efdaa8c · handoff 65/65"
         }
       ]
     }
