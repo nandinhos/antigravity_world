@@ -2,7 +2,8 @@
   "hidden_files": [
     "2026-12-10_031014-radar-report.html",
     "2026-12-10_031241-radar-report.html",
-    "2026-12-10_032156-radar-report.html"
+    "2026-12-10_032156-radar-report.html",
+    "2026-12-23-radar-report.html"
   ],
   "reports": {
     "2026-12-10-radar-report.html": {
@@ -244,6 +245,117 @@
           "status_label": "IMPLEMENTADO",
           "summary": "Extraídos Steps 4–9 de graphify/SKILL.md para references/execution-steps.md e templates Blade/Filament de laravel-frontend-design/SKILL.md para references/templates-blade-filament.md.",
           "evidence": "drift-check Check [8/9] PASS (0 WARN, 0 FAIL, 0 INFO)"
+        }
+      ]
+    },
+    "2026-12-23-radar-report.html": {
+      "description": "Ciclo App v2.43.0 / CLI v1.6.2-v1.6.3 — Ganhos Nativos de Permissões, PreToolUse, Compaction e Revalidação ADR-003",
+      "slug": "ciclo-v2-43-cli-1-6-3-permissoes-paridade",
+      "date_ptbr": "23/12/2026 01:35",
+      "topics": [
+        {
+          "id": "RADAR-01",
+          "title": "Precedência ask > allow e fix de startup race (CLI v1.6.2-v1.6.3)",
+          "status": "implemented",
+          "status_label": "VALIDADO (0 CÓDIGO)",
+          "summary": "allow salvo não sobrescreve mais ask; strict confirma downloads; corrigida startup race entre --dangerously-skip-permissions, controles admin e --sandbox. Defesa em profundidade complementar ao safety-gate.py.",
+          "evidence": "agy 1.6.3 local + agy changelog · drift-check 9/9 PASS"
+        },
+        {
+          "id": "RADAR-02",
+          "title": "Revalidação ADR-003 (App v2.43.0 / CLI v1.6.3) e baseline congelado",
+          "status": "implemented",
+          "status_label": "IMPLEMENTADO",
+          "summary": "PARITY-MATRIX.md atualizado com ciclo App v2.43.0 (22/12/2026) e agy 1.6.3; itens dependentes de UI Desktop (Auto mode MCP read-only, Workspace Trust) mantidos como UNKNOWN (UI).",
+          "evidence": "PARITY-MATRIX.md + .ceh/radar-baseline.json atualizados"
+        },
+        {
+          "id": "RADAR-03",
+          "title": "Resiliência de execução, PreToolUse overwrite e compaction de skills (CLI v1.6.2-v1.6.3)",
+          "status": "implemented",
+          "status_label": "VALIDADO (0 CÓDIGO)",
+          "summary": "Preview/prompt exibe comando reescrito por hooks PreToolUse (alinhado ao Elo 3 / rtk), até 16 tool calls paralelas, compaction lembra skills já lidas e fixes de git worktree / symlink AGENTS.md.",
+          "evidence": "agy changelog 1.6.2/1.6.3 · 0 B adicionado em always_on"
+        },
+        {
+          "id": "RADAR-04",
+          "title": "Antigravity Mobile, novos plugins Marketplace e /theme (App v2.43.0 / llms.txt)",
+          "status": "discarded",
+          "status_label": "DESCARTADO (YAGNI)",
+          "summary": "8 novas URLs em llms.txt (mobile/*, download?os=android/ios, apps, cli/agent-view), Robotics x5, Stitch Design, Earth Science e /theme não alteram contratos do CEH/Harness².",
+          "evidence": "Filtro Ponytail · sem impacto em Core/always_on"
+        },
+        {
+          "id": "EXPERIENCE-TRIGGERS",
+          "title": "Manutenção de OPT-002, OPT-003 e HOOK-OPT-03 em EXPERIENCE.md",
+          "status": "implemented",
+          "status_label": "MANTIDO (0 CÓDIGO)",
+          "summary": "Nenhum gatilho de aposentadoria acionado neste ciclo; camadas locais continuam complementares ao runtime.",
+          "evidence": "radar-check.py 2026-12-23 · always_on 5.466 / 22.000 B"
+        }
+      ]
+    },
+    "2026-12-24-radar-report.html": {
+      "version_group": "App v2.43.0 · CLI agy 1.6.3",
+      "description": "Ciclo Consolidado App v2.43.0 / CLI v1.6.2-v1.6.3 (23/12–24/12) — Permissões, PreToolUse, Auto mode MCP, docs/cli/hub/ e Saúde 9/9 PASS",
+      "slug": "ciclo-v2-43-0-cli-1-6-3-consolidado",
+      "date_ptbr": "24/12/2026 00:22",
+      "topics": [
+        {
+          "id": "RADAR-01",
+          "title": "Precedência ask > allow e fix de startup race (CLI v1.6.2-v1.6.3)",
+          "status": "implemented",
+          "status_label": "VALIDADO (0 CÓDIGO)",
+          "summary": "allow salvo não sobrescreve mais ask; strict confirma downloads; corrigida startup race entre --dangerously-skip-permissions, controles admin e --sandbox. Defesa em profundidade complementar ao safety-gate.py.",
+          "evidence": "agy 1.6.3 local + agy changelog · drift-check 9/9 PASS"
+        },
+        {
+          "id": "RADAR-02",
+          "title": "Revalidação ADR-003 (App v2.43.0 / hub-2.43.0 / CLI v1.6.3) e baseline congelado",
+          "status": "implemented",
+          "status_label": "IMPLEMENTADO",
+          "summary": "PARITY-MATRIX.md atualizado com ciclo App v2.43.0 (22/12/2026) e agy 1.6.3; baseline .ceh/radar-baseline.json congelado no host.",
+          "evidence": "PARITY-MATRIX.md + radar-check.py --save-baseline (host)"
+        },
+        {
+          "id": "RADAR-03",
+          "title": "Resiliência, PreToolUse overwrite e compaction de skills (CLI v1.6.2-v1.6.3)",
+          "status": "implemented",
+          "status_label": "VALIDADO (0 CÓDIGO)",
+          "summary": "Preview/prompt exibe comando reescrito por hooks PreToolUse (alinhado ao Elo 3 / rtk), até 16 tool calls paralelas, compaction lembra skills já lidas e fixes de git worktree / symlink AGENTS.md.",
+          "evidence": "agy changelog 1.6.2/1.6.3 · 0 B adicionado em always_on"
+        },
+        {
+          "id": "RADAR-04",
+          "title": "Validação ao vivo Auto mode MCP read-only (hub-2.43.0)",
+          "status": "implemented",
+          "status_label": "OBSERVED (FAIL AUTO-APPROVE)",
+          "summary": "Em modo Automático (Gemini Helium Médio), gemini-api-docs:gemini_search_docs pediu confirmação na UI antes de executar. Sem alteração no Core; avaliar readOnlyHint/annotations ou policy da conta.",
+          "evidence": "PARITY-MATRIX.md §1.5 · testes ao vivo ChoiceAnswer/ScoreAnswer"
+        },
+        {
+          "id": "RADAR-05",
+          "title": "Nova página oficial antigravity.google/docs/cli/hub/ (llms.txt)",
+          "status": "implemented",
+          "status_label": "INCORPORADO (DOC)",
+          "summary": "Única URL nova relevante em 24/12; indexada em RESEARCH-SOURCES.md e RESEARCH-SOURCES_EN.md sem impacto em código ou always_on.",
+          "evidence": "radar-check.py 2026-12-24 · RESEARCH-SOURCES*.md"
+        },
+        {
+          "id": "RADAR-06",
+          "title": "Antigravity Mobile, novos plugins Marketplace e /theme (App v2.43.0 / llms.txt)",
+          "status": "discarded",
+          "status_label": "DESCARTADO / EXTERNO (YAGNI)",
+          "summary": "Mobile (docs/mobile/*, download?os=android/ios, apps, cli/agent-view), Robotics x5, Stitch Design e Earth Science não alteram contratos do CEH. Plugin /theme (matrix-jetbrains-macos) validado externamente em projeto próprio.",
+          "evidence": "Filtro Ponytail · 0 B em always_on · zero alteração no Core"
+        },
+        {
+          "id": "EXPERIENCE-TRIGGERS",
+          "title": "Saúde local 9/9 PASS e manutenção de OPT-002, OPT-003 e HOOK-OPT-03",
+          "status": "implemented",
+          "status_label": "PASS (9/9 HOST)",
+          "summary": "Nenhum gatilho de aposentadoria acionado neste ciclo. drift-check.sh no host confirmou PASS 9/9 (always_on 5.466 / 22.000 B, 22 user skills 0 WARN/FAIL/INFO).",
+          "evidence": "drift-check.sh --json (host) EXIT=0"
         }
       ]
     }

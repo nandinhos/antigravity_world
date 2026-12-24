@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Radar Check CEH — 24/12/2026 00:21</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-alt: #faf8f5;
+      --ink: #18181b;
+      --ink-muted: #52525b;
+      --border: #dcd7ce;
+      --border-strong: #18181b;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 18px 48px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+    .hero {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 22px 26px;
+      box-shadow: 0 10px 30px rgba(24, 24, 27, 0.06);
+    }
+    .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .pill-readonly {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 13px; border-radius: 999px; background: var(--ink); color: #fff;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 800; letter-spacing: 0.04em;
+    }
+    .status-pill {
+      padding: 5px 12px; border-radius: 999px; font-family: var(--font-mono); font-size: 11.5px; font-weight: 800;
+      border: 1.5px solid currentColor;
+    }
+    .status-green { color: var(--green); background: var(--green-soft); }
+    .status-amber { color: var(--amber); background: var(--amber-soft); }
+    .status-red { color: var(--red); background: var(--red-soft); }
+    h1 { margin: 4px 0 6px; font-size: 24px; font-weight: 900; letter-spacing: -0.02em; }
+    .subtitle { margin: 0; color: var(--ink-muted); font-size: 13.5px; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px; margin-top: 18px;
+    }
+    .kpi {
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px;
+    }
+    .kpi-label { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
+    .kpi-val { font-family: var(--font-mono); font-size: 20px; font-weight: 900; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }
+    .section {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 20px 22px;
+    }
+    .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .section-head h2 { margin: 0; font-size: 16px; font-weight: 900; letter-spacing: -0.01em; }
+    .section-head span { font-size: 12px; color: var(--ink-muted); font-family: var(--font-mono); }
+    .findings-list { display: flex; flex-direction: column; gap: 14px; }
+    .finding-card {
+      border: 1.5px solid var(--border); border-left-width: 5px; border-radius: 12px;
+      padding: 14px 16px; background: var(--surface-alt);
+    }
+    .finding-card.sev-high { border-left-color: var(--red); }
+    .finding-card.sev-med { border-left-color: var(--amber); }
+    .finding-card.sev-low { border-left-color: var(--green); }
+    .finding-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .finding-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 6px;
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 800;
+    }
+    .badge.sev-high { background: var(--red-soft); color: var(--red); border: 1px solid #fecaca; }
+    .badge.sev-med { background: var(--amber-soft); color: var(--amber); border: 1px solid #fde68a; }
+    .badge.sev-low { background: var(--green-soft); color: var(--green); border: 1px solid #bbf7d0; }
+    .badge-neutral { background: #f4f4f5; color: var(--ink); border: 1px solid var(--border); }
+    .badge-obs { background: var(--blue-soft); color: var(--blue); border: 1px solid #bfdbfe; }
+    .action-pill {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 800;
+      padding: 3px 9px; border-radius: 6px; background: var(--ink); color: #fff;
+    }
+    .finding-card h3 { margin: 0 0 10px; font-size: 15px; font-weight: 800; }
+    .finding-grid {
+      margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px;
+    }
+    .finding-grid > div { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; }
+    .finding-grid dt { font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 4px; }
+    .finding-grid dd { margin: 0; font-size: 12.5px; word-break: break-word; }
+    .surfaces-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+    .surface-card { border: 1px solid var(--border); border-radius: 11px; padding: 14px; background: var(--surface-alt); }
+    .surface-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .surface-head h4 { margin: 0; font-size: 14px; font-weight: 900; }
+    .surface-sub { font-size: 12px; font-weight: 600; color: var(--ink-muted); margin-bottom: 6px; }
+    .surface-count { font-size: 11.5px; color: var(--blue); margin-bottom: 8px; }
+    .bullet-list { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+    .kw-row { display: inline-flex; gap: 4px; margin-right: 4px; }
+    code { font-family: var(--font-mono); font-size: 11px; background: #edeae4; padding: 1px 5px; border-radius: 4px; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .progress-track { height: 12px; background: #e4e4e7; border-radius: 999px; overflow: hidden; margin: 8px 0 6px; }
+    .progress-fill { height: 100%; background: #2563eb; width: 24.8%; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
+    td.num { font-family: var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .muted { color: var(--ink-muted); }
+    .topics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    .topic-card { border-radius: 11px; padding: 13px 15px; border: 1.5px solid var(--border); border-left-width: 5px; }
+    .topic-implemented { background: #f0fdf4; border-color: #86efac; border-left-color: #16a34a; color: #14532d; }
+    .topic-discarded { background: #f4f4f5; border-color: #d4d4d8; border-left-color: #a1a1aa; color: #71717a; }
+    .topic-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .badge-imp { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .badge-disc { background: #e4e4e7; color: #52525b; border: 1px solid #d4d4d8; }
+    .topic-card h3 { margin: 0 0 6px; font-size: 13.5px; font-weight: 800; color: inherit; }
+    .topic-summary { margin: 0 0 6px; font-size: 12px; color: inherit; }
+    .topic-evidence { font-family: var(--font-mono); font-size: 11px; opacity: 0.88; }
+    .footer-box {
+      background: #18181b; color: #f4f4f5; border-radius: 12px; padding: 16px 20px;
+      font-family: var(--font-mono); font-size: 12px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .footer-box code { background: #27272a; color: #93c5fd; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .hero, .section { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="pill-readonly">READ-ONLY · ZERO ALTERACOES NO HARNESS</span>
+        <span class="status-pill status-green">STATUS: SAUDAVEL</span>
+      </div>
+      <h1>Relatorio Radar Google-First &amp; Saude do Harness CEH</h1>
+      <p class="subtitle">
+        Execucao: <strong>24/12/2026 00:21</strong> · Modo: <strong>ONLINE (Fontes Oficiais)</strong> ·
+        Compressao de changelog: <strong>1,249,090 B → 18,995 B (98.48% reduzido)</strong> ·
+        <a href="./index.html">Ver historico de relatorios</a>
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Achados p/ Decisao</div>
+          <div class="kpi-val">2</div>
+          <div class="kpi-sub">0 alta · 0 media</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Drift Check Local</div>
+          <div class="kpi-val">PASS</div>
+          <div class="kpi-sub">6 invariantes do ecossistema</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Orcamento always_on</div>
+          <div class="kpi-val">5.5 / 22 KB</div>
+          <div class="kpi-sub">24.8% usado · folga 16534 B</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Telemetria (7d)</div>
+          <div class="kpi-val">5752</div>
+          <div class="kpi-sub">p95 107.81 ms · 37 deny</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Links Oficiais</div>
+          <div class="kpi-val">31/31</div>
+          <div class="kpi-sub">RESEARCH-SOURCES.md</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Superficies Upstream</div>
+          <div class="kpi-val">5</div>
+          <div class="kpi-sub">App · CLI · Ext · SDK · IDE</div>
+        </div>
+      </div>
+    </header>
+
+
+    <section class="section">
+      <div class="section-head">
+        <h2>0. Decisoes Humanas do Ciclo (Implementado vs Descartado)</h2>
+        <span>3 implementado(s)/validado(s) · 1 descartado(s)/inativo(s)</span>
+      </div>
+      <div class="topics-grid">
+
+                <article class="topic-card topic-implemented">
+                  <div class="topic-head">
+                    <span class="badge badge-imp">OBSERVED (FAIL AUTO-APPROVE)</span>
+                    <code>RADAR-24-01</code>
+                  </div>
+                  <h3>Validação ao vivo Auto mode MCP read-only (hub-2.43.0)</h3>
+                  <p class="topic-summary">Em modo Automático (Gemini Helium Médio), gemini-api-docs:gemini_search_docs pediu confirmação na UI antes de executar. Sem alteração no Core; avaliar readOnlyHint/annotations ou policy da conta.</p>
+                  <div class="topic-evidence">PARITY-MATRIX.md §1.5 · testes ao vivo ChoiceAnswer/ScoreAnswer</div>
+                </article>
+
+                <article class="topic-card topic-implemented">
+                  <div class="topic-head">
+                    <span class="badge badge-imp">INCORPORADO (DOC)</span>
+                    <code>RADAR-24-02</code>
+                  </div>
+                  <h3>Nova página oficial antigravity.google/docs/cli/hub/ (llms.txt)</h3>
+                  <p class="topic-summary">Única URL nova detectada em 24/12; indexada em RESEARCH-SOURCES.md e RESEARCH-SOURCES_EN.md sem impacto em código ou always_on.</p>
+                  <div class="topic-evidence">radar-check.py 2026-12-24 · RESEARCH-SOURCES*.md</div>
+                </article>
+
+                <article class="topic-card topic-discarded">
+                  <div class="topic-head">
+                    <span class="badge badge-disc">FORA DO ESCOPO (EXTERNO)</span>
+                    <code>RADAR-24-03</code>
+                  </div>
+                  <h3>Plugin de tema /theme (Matrix JetBrains macOS)</h3>
+                  <p class="topic-summary">Plugin validado funcionalmente pelo usuário em ~/.gemini/config/plugins/matrix-jetbrains-macos/ (WCAG AAA/AA). Evolução seguirá em projeto separado.</p>
+                  <div class="topic-evidence">0 B em always_on · zero alteração no Core</div>
+                </article>
+
+                <article class="topic-card topic-implemented">
+                  <div class="topic-head">
+                    <span class="badge badge-imp">PASS (9/9 HOST)</span>
+                    <code>RADAR-24-04</code>
+                  </div>
+                  <h3>Saúde local e zero novas releases desde 23/12</h3>
+                  <p class="topic-summary">App v2.43.0, CLI 1.6.3, IDE v2.10.0 e SDK v0.1.24 sem novas releases. drift-check.sh no host confirmou PASS 9/9 (always_on 5.466 / 22.000 B, 22 user skills 0 WARN/FAIL/INFO).</p>
+                  <div class="topic-evidence">drift-check.sh --json (host) EXIT=0</div>
+                </article>
+
+      </div>
+    </section>
+
+
+    <section class="section">
+      <div class="section-head">
+        <h2>1. Matriz de Beneficios, Evidencias &amp; Decisao Humana</h2>
+        <span>Pipeline: Propose → Probe → Compose → Memory</span>
+      </div>
+      <div class="findings-list">
+
+            <article class="finding-card sev-low">
+              <div class="finding-head">
+                <div class="finding-meta">
+                  <span class="badge sev-low">BAIXA</span>
+                  <span class="badge badge-neutral">RADAR-01 · OPORTUNIDADE_ANTI_OVER_SCAFFOLDING</span>
+                  <span class="badge badge-obs">OBSERVED</span>
+                </div>
+                <span class="action-pill">MONITORAR</span>
+              </div>
+              <h3>Hardening nativo contra env-hijack e bypass por symlink (CLI v1.5.29-v1.5.30) vs camadas do Harness</h3>
+              <dl class="finding-grid">
+                <div><dt>Evidencia Observada</dt><dd>Runtime bloqueia prefix-allow com variaveis sensiveis (PATH, LD_*, PYTHONPATH, GIT_SSH_COMMAND) e loops de symlink, mas NAO substitui topologia DEV/HML/PRD (safety-gate.py), -maxdepth + killpg (OPT-002) nem compressao rtk (HOOK-OPT-03).<br><code>../antigravity-harness-enhancements/EXPERIENCE.md</code></dd></div>
+                <div><dt>Beneficio Esperado</dt><dd>Defesa em profundidade gratuita do runtime sem invalidar nenhum gatilho de EXPERIENCE.md.</dd></div>
+                <div><dt>Custo &amp; Risco no Harness</dt><dd>Zero aposentadoria neste ciclo (evita regressao de protecao por ambiente e economia de tokens).</dd></div>
+                <div><dt>Proximo Passo (Propose → Probe → Compose)</dt><dd>Manter Elos 1, 1.5, 2 e 3 ativos sem alteracao.</dd></div>
+              </dl>
+            </article>
+
+            <article class="finding-card sev-low">
+              <div class="finding-head">
+                <div class="finding-meta">
+                  <span class="badge sev-low">BAIXA</span>
+                  <span class="badge badge-neutral">RADAR-02 · PARIDADE_SUPERFICIE</span>
+                  <span class="badge badge-obs">OBSERVED</span>
+                </div>
+                <span class="action-pill">MONITORAR</span>
+              </div>
+              <h3>1 nova(s) pagina(s) oficial(is) em antigravity.google/llms.txt</h3>
+              <dl class="finding-grid">
+                <div><dt>Evidencia Observada</dt><dd>https://antigravity.google/docs/cli/hub/<br><a href="https://antigravity.google/llms.txt" target="_blank" rel="noopener noreferrer">https://antigravity.google/llms.txt</a></dd></div>
+                <div><dt>Beneficio Esperado</dt><dd>Descobrir novas especificacoes oficiais (hooks, plugins, SDK ou MCP) assim que publicadas.</dd></div>
+                <div><dt>Custo &amp; Risco no Harness</dt><dd>0 B em always_on.</dd></div>
+                <div><dt>Proximo Passo (Propose → Probe → Compose)</dt><dd>Inspecionar novas URLs e incluir em RESEARCH-SOURCES.md apenas se impactarem o Harness².</dd></div>
+              </dl>
+            </article>
+
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>2. Delta Upstream por Superficie (antigravity.google/docs/changelog.md)</h2>
+        <span>1,249,090 B brutos → 18,995 B relevantes</span>
+      </div>
+      <div class="surfaces-grid">
+
+            <div class="surface-card">
+              <div class="surface-head">
+                <h4>Antigravity App</h4>
+                <span class="badge badge-neutral">v2.43.0 · SEM_MUDANCA</span>
+              </div>
+              <div class="surface-sub">December 22, 2026 — Enhanced file viewer, custom themes, and Remote Agents on all personal plans</div>
+              <div class="surface-count">Filtrados para Harness²: <strong>10</strong> de 19 itens</div>
+              <ul class="bullet-list"><li><span class="kw-row"><code>sandbox</code></span> Enabled the enhanced file viewer in the desktop app, adding CSV and TSV table previews, offline sandboxed HTML and SVG previews with a Preview and Raw toggle, a file tree filter bar, a word-wrap toggle, and line-change indicators in the gutter.</li><li><span class="kw-row"><code>hook</code><code>plugin</code></span> Added two-way plugin sync between the desktop app and Remote Agents on the web for personal Google Accounts, syncing supported Marketplace plugin installs, enable and disable changes, and uninstalls, and sharing plugin sign-ins from Remote Agents on desktop. Newly synced plugins with local hooks pause for review before running.</li><li><span class="kw-row"><code>hook</code><code>mcp</code><code>plugin</code></span> Added workspace trust for local projects in the desktop app, rolling out gradually. Untrusted folders open in Restricted Mode and block repository-level MCP servers, hooks, custom agents, workflows, and executable plugin components until you trust them.</li><li><span class="kw-row"><code>plugin</code></span> Added custom theme plugins and `/theme` in the desktop app so you can create and apply light and dark color palettes, syntax highlighting, and optional Home and Chat wallpapers, then switch presets under Settings &gt; Appearance &gt; Preset.</li><li><span class="kw-row"><code>fork</code><code>mcp</code><code>plugin</code></span> Added interactive MCP Apps, conversation forking, custom Orchestrator planner and executor model selection, and multi-account sign-in with Add account for cloud plugins to Remote Agents on the web for personal Google Accounts, along with voice dictation, Live Voice, and `/btw` side questions.</li><li><span class="kw-row"><code>subagent</code></span> Enabled asking a Gemini agent to run a subagent on a specific Gemini model from your model selector, in addition to standard model tiers, on personal Google Accounts in the desktop app.</li></ul>
+            </div>
+
+            <div class="surface-card">
+              <div class="surface-head">
+                <h4>Antigravity CLI</h4>
+                <span class="badge badge-neutral">v1.6.3 · SEM_MUDANCA</span>
+              </div>
+              <div class="surface-sub">CLI Local (agy changelog) — Antigravity CLI v1.6.3 (instalado localmente)</div>
+              <div class="surface-count">Filtrados para Harness²: <strong>7</strong> de 26 itens</div>
+              <ul class="bullet-list"><li><span class="kw-row"><code>permission</code><code>sandbox</code></span> Fixed a startup race where `--dangerously-skip-permissions` could override already-loaded admin controls or a later admin policy refresh could clear `--sandbox`. In `--remote-agent` sessions, the remote permission preset now takes precedence over both flags right away.</li><li><span class="kw-row"><code>subagent</code></span> Fixed `/diff` staying stuck loading when an in-flight load finishes while another panel (such as a waiting subagent) covers it, and cleared active mouse drags when leaving `/diff`.</li><li><span class="kw-row"><code>cli</code><code>subagent</code></span> Fixed Agent View digest approval hints so clipped commands suggest your bound expand key only when the key is active and expanding fits the full command and its approval keys, and otherwise say `open to review it`; approvals that must be opened now also name the requesting subagent.</li><li><span class="kw-row"><code>browser</code><code>mcp</code></span> Fixed OSC 7501 terminal status not reporting `blocked` during MCP OAuth sign-in when the panel is not covered by a higher-priority prompt, and fixed the MCP sign-in panel missing a finished browser sign-in or freezing its spinner after returning from another panel.</li><li><span class="kw-row"><code>mcp</code><code>plugin</code></span> Fixed plugin listings and details dropping metadata or hiding MCP servers when a plugin&#x27;s `plugin.json` or `mcp_config.json` contains comments or trailing commas.</li><li><span class="kw-row"><code>mcp</code><code>plugin</code></span> Fixed plugin MCP servers starting or restarting while a plugin is being installed, upgraded, or uninstalled in a running session, which could lock the plugin folder and cause access-denied errors on Windows.</li></ul>
+            </div>
+
+            <div class="surface-card">
+              <div class="surface-head">
+                <h4>IDE extensions</h4>
+                <span class="badge badge-neutral">v1.14.0 · SEM_MUDANCA</span>
+              </div>
+              <div class="surface-sub">November 30, 2026 — Download Logs for Support, chat link detection, Ctrl+Enter send option, subagent grouping, and conversation scrolling fixes</div>
+              <div class="surface-count">Filtrados para Harness²: <strong>8</strong> de 30 itens</div>
+              <ul class="bullet-list"><li><span class="kw-row"><code>subagent</code></span> Subagent Launch Grouping: Added a single collapsible row that groups consecutive subagent launches in the conversation.</li><li><span class="kw-row"><code>cli</code></span> Middle-Click Links: Fixed middle-clicking links and conversation pills in chat doing nothing.</li><li><span class="kw-row"><code>permission</code></span> Scroll Position After Approval: Fixed the conversation jumping after approving a command or permission request.</li><li><span class="kw-row"><code>cli</code></span> Quote Navigation: Fixed clicking quoted-text chips not jumping to the original passage in long conversations or math content.</li><li><span class="kw-row"><code>cli</code></span> File Change Actions Layout: Fixed **Accept all** and **Reject all** buttons and file counts clipping in narrow sidebars.</li><li><span class="kw-row"><code>permission</code></span> Permission Prompt Selections: Fixed permission prompts resetting a chosen scope or edited details after a connection refresh.</li></ul>
+            </div>
+
+            <div class="surface-card">
+              <div class="surface-head">
+                <h4>Antigravity SDK</h4>
+                <span class="badge badge-neutral">v0.1.24 · SEM_MUDANCA</span>
+              </div>
+              <div class="surface-sub">November 16, 2026 — Default model gemini-4-hydrogen, LiteRT vision and prefix caching, and cancellation cleanup.</div>
+              <div class="surface-count">Filtrados para Harness²: <strong>5</strong> de 13 itens</div>
+              <ul class="bullet-list"><li><span class="kw-row"><code>gemini api</code><code>sdk</code></span> **Default Model (`gemini-4-hydrogen`) &amp; `ThinkingLevel.EXTRA_HIGH` Mapping**: Updated the SDK default model (`DEFAULT_MODEL`) from `&quot;gemini-3.8-flash&quot;` to `&quot;gemini-4-hydrogen&quot;` and mapped `ThinkingLevel.EXTRA_HIGH` to `&quot;xhigh&quot;` across Gemini API, Vertex AI, and Interactions API surfaces (normalizing per-request `&quot;extra_high&quot;` overrides in `localharness`). Override the default anytime via `model` or `ModelTarget` on `LocalAgentConfig`.&lt;pre&gt;&lt;code&gt;from google.antigravity import (</li><li><span class="kw-row"><code>sdk</code></span> **Tool Media Return Values (`struct_converter`)**: Added support for returning SDK media primitives (`Image`, `Audio`, `Video`, `Document`) and Pydantic models directly from custom tools, serializing them as `Content` protos while summarizing inline binary media cleanly in JSON step content.</li><li><span class="kw-row"><code>hook</code></span> **`ToolCall.canonical_path` Path Traversal Normalization**: Wire path normalization now resolves `.` and `..` segments for `file://` URIs and plain paths so traversal paths cannot bypass prefix-based workspace checks in user hooks.</li><li><span class="kw-row"><code>subagent</code></span> **Conversation Compaction Tracking**: `Conversation.compaction_indices` now records only root-level (`depth == 0`) `StepType.COMPACTION` steps once they reach `StepStatus.DONE`, ignoring in-progress `ACTIVE` updates and subagent compactions (`depth &gt; 0`).</li><li><span class="kw-row"><code>permission</code></span> **Documentation &amp; Examples**: Fixed the `types.AntigravityCancelledError` import in the cancellation guide, updated prioritized inference documentation to pass `GeminiAPIEndpoint` via `ModelTarget`, clarified default tool permissions (`confirm_run_command` gating `run_command`) in `README.md`, and updated Gemini documentation URLs to `aistudio.google.com`.</li></ul>
+            </div>
+
+            <div class="surface-card">
+              <div class="surface-head">
+                <h4>Antigravity IDE</h4>
+                <span class="badge badge-neutral">v2.10.0 · SEM_MUDANCA</span>
+              </div>
+              <div class="surface-sub">December 4, 2026 — Download Logs for Support, chat link detection, Ctrl+Enter send option, subagent grouping, and conversation scrolling fixes</div>
+              <div class="surface-count">Filtrados para Harness²: <strong>8</strong> de 30 itens</div>
+              <ul class="bullet-list"><li><span class="kw-row"><code>subagent</code></span> Subagent Launch Grouping: Added a single collapsible row that groups consecutive subagent launches in the conversation.</li><li><span class="kw-row"><code>cli</code></span> Middle-Click Links: Fixed middle-clicking links and conversation pills in chat doing nothing.</li><li><span class="kw-row"><code>permission</code></span> Scroll Position After Approval: Fixed the conversation jumping after approving a command or permission request.</li><li><span class="kw-row"><code>cli</code></span> Quote Navigation: Fixed clicking quoted-text chips not jumping to the original passage in long conversations or math content.</li><li><span class="kw-row"><code>cli</code></span> File Change Actions Layout: Fixed **Accept all** and **Reject all** buttons and file counts clipping in narrow sidebars.</li><li><span class="kw-row"><code>permission</code></span> Permission Prompt Selections: Fixed permission prompts resetting a chosen scope or edited details after a connection refresh.</li></ul>
+            </div>
+
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>3. Orcamento always_on &amp; Telemetria Local (7 dias)</h2>
+        <span>hooks_dispatcher.py · telemetry/runs/*.jsonl</span>
+      </div>
+      <div class="two-col">
+        <div>
+          <h3>Consumo always_on (Teto 22.000 B)</h3>
+          <div class="progress-track"><div class="progress-fill"></div></div>
+          <p class="subtitle">
+            Core: <code>4478 B</code> + Enhancements: <code>988 B</code> =
+            <strong>5466 B</strong> (24.8% do teto).
+          </p>
+          <p class="subtitle" style="margin-top:8px;">
+            Resumo Telemetria: <code>allow=5675</code> · <code>deny=37</code> ·
+            <code>overwrite=36</code> · media <code>44.46 ms</code> · p95 <code>107.81 ms</code>.
+          </p>
+        </div>
+        <div>
+          <h3>Eventos por Estagio (Elo 1–3)</h3>
+          <table>
+            <thead><tr><th>Estagio</th><th style="text-align:right">Eventos</th></tr></thead>
+            <tbody><tr><td><code>passthrough</code></td><td class='num'>2356</td></tr><tr><td><code>elo3_3</code></td><td class='num'>2350</td></tr><tr><td><code>elo3_1</code></td><td class='num'>897</td></tr><tr><td><code>unknown</code></td><td class='num'>72</td></tr><tr><td><code>elo3_2</code></td><td class='num'>36</td></tr><tr><td><code>elo0</code></td><td class='num'>35</td></tr><tr><td><code>elo1_5</code></td><td class='num'>4</td></tr><tr><td><code>elo3_3_timeout</code></td><td class='num'>2</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>4. Integridade de Links Oficiais &amp; Gatilhos EXPERIENCE.md</h2>
+        <span>RESEARCH-SOURCES.md + anti-over-scaffolding</span>
+      </div>
+      <div class="two-col">
+        <div>
+          <h3>Status HTTP das Fontes Oficiais</h3>
+          <table>
+            <thead><tr><th>URL</th><th style="text-align:right">HTTP</th><th>Rota</th></tr></thead>
+            <tbody><tr>
+          <td><a href="https://antigravity.google/llms.txt" target="_blank" rel="noopener noreferrer">https://antigravity.google/llms.txt</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://antigravity.google/docs/changelog.md" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/changelog.md</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://antigravity.google/docs/getting-started.md" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/getting-started.md</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://antigravity.google/docs/hooks.md" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/hooks.md</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://antigravity.google/docs/plugins.md" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/plugins.md</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://antigravity.google/docs/skills.md" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/skills.md</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://antigravity.google/docs/rules.md" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/rules.md</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://antigravity.google/docs/mcp.md" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/mcp.md</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://antigravity.google/docs/build-mcp-servers.md" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/build-mcp-servers.md</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://antigravity.google/docs/permissions.md" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/permissions.md</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://antigravity.google/docs/sandbox.md" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/sandbox.md</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://antigravity.google/docs/workspace-trust.md" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/workspace-trust.md</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://antigravity.google/docs/sidecars.md" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/sidecars.md</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://antigravity.google/docs/ide/browser.md" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/ide/browser.md</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://antigravity.google/docs/cli/hub/" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/cli/hub/</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://antigravity.google/support" target="_blank" rel="noopener noreferrer">https://antigravity.google/support</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Redireciona → https://antigravity.google:443/docs/faq/</td>
+        </tr><tr>
+          <td><a href="https://github.com/google-antigravity/antigravity-sdk-python" target="_blank" rel="noopener noreferrer">https://github.com/google-antigravity/antigravity-sdk-python</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://ai.google.dev/gemini-api/docs" target="_blank" rel="noopener noreferrer">https://ai.google.dev/gemini-api/docs</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Redireciona → https://aistudio.google.com/docs</td>
+        </tr><tr>
+          <td><a href="https://antigravity.google/blog/gemini-helium-in-google-antigravity/" target="_blank" rel="noopener noreferrer">https://antigravity.google/blog/gemini-helium-in-google-antigravity/</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/" target="_blank" rel="noopener noreferrer">https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://aistudio.google.com/docs/decisions-api" target="_blank" rel="noopener noreferrer">https://aistudio.google.com/docs/decisions-api</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://agentskills.io/specification#progressive-disclosure" target="_blank" rel="noopener noreferrer">https://agentskills.io/specification#progressive-disclosure</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2406.12045</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://arxiv.org/abs/2607.22585" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2607.22585</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://deepmind.google/models/model-cards/" target="_blank" rel="noopener noreferrer">https://deepmind.google/models/model-cards/</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://deepmind.google/models/gemini/" target="_blank" rel="noopener noreferrer">https://deepmind.google/models/gemini/</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://deepmind.google/research/evals/" target="_blank" rel="noopener noreferrer">https://deepmind.google/research/evals/</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://docs.cloud.google.com/gemini/platform" target="_blank" rel="noopener noreferrer">https://docs.cloud.google.com/gemini/platform</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer">https://modelcontextprotocol.io/</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Redireciona → https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro</td>
+        </tr><tr>
+          <td><a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener noreferrer">https://docs.astral.sh/uv/</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr><tr>
+          <td><a href="https://docs.github.com/en/actions" target="_blank" rel="noopener noreferrer">https://docs.github.com/en/actions</a></td>
+          <td class="num"><span class="badge sev-low">200</span></td>
+          <td>Direto</td>
+        </tr></tbody>
+          </table>
+        </div>
+        <div>
+          <h3>Gatilhos de Revisao em EXPERIENCE.md</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Otimizacao</th><th>Gatilho de Revisao</th></tr></thead>
+            <tbody><tr><td style='white-space:nowrap'><code>OPT-002</code></td><td>Scoped Execution Guard &amp; Process Confinement</td><td>Reavaliar caso o runtime do Antigravity passe a aplicar nativamente limites de profundidade e encerramento em árvore de processos (`killpg`) para comandos de varredura.</td></tr><tr><td style='white-space:nowrap'><code>OPT-003</code></td><td>Smart Advisory Router (Allowlist Determinística em Memória)</td><td>Reavaliar quando atualizações do `context-mode` ou do runtime do Antigravity deixarem de bloquear comandos curtos/delimitados nativamente.</td></tr><tr><td style='white-space:nowrap'><code>OPT-005</code></td><td>Entrada Histórica sem Etiqueta Literal nos Documentos Locais</td><td>Verificar registro original do backlog que originou `OPT-005` e preencher hipótese, componente e evidência vinculados ao Probe.</td></tr><tr><td style='white-space:nowrap'><code>HOOK-OPT-03</code></td><td>Elo 3 Reescrita Determinística `overwrite`</td><td>Reavaliar se o runtime do Antigravity passar a comprimir saídas longas de shell nativamente ou alterar o schema de resposta `overwrite` em hooks `PreToolUse`.</td></tr><tr><td style='white-space:nowrap'><code>RULE-OPT-01</code></td><td>Versionamento e Compactação *Lossless* de Regras `always_on`</td><td>Reavaliar sempre que o orçamento combinado `always_on` aproximar-se do teto operacional (`22.000 B`), quando o Core incorporar/remover regras base ou quando novos modelos alterarem o teto de truncamento de instruções.</td></tr><tr><td style='white-space:nowrap'><code>RULE-OPT-02</code></td><td>Escopo Determinístico `trigger: glob` para `macos-symlink-resolution.md`</td><td>Reavaliar se surgirem testes em outras linguagens (ex.: Shell/Go/JS) fora do padrão `*.py` que sofram com symlinks `/var -&gt; /private/var` no macOS ou se `antigravity.google/docs/rules.md` alterar a sintaxe do frontmatter `trigger: glob`.</td></tr><tr><td style='white-space:nowrap'><code>HOOK-OPT-04</code></td><td>Hardening `0600` em `mcp_config.json` &amp; Homologação AST *Top-Level Await* para `run_workflow`</td><td>Reavaliar caso o runtime do Antigravity passe a aplicar nativamente análise estática de segurança em `run_workflow` antes de gerar o processo `python3` filho ou descontinue `mcp_config.json` em disco.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-box">
+      <div><strong>Contrato Read-Only:</strong> este relatorio nao alterou nenhum arquivo do Core, Enhancements ou Benchmark.</div>
+      <div>Para congelar este ponto como baseline para os proximos deltas: <code>./scripts/radar-check.py --save-baseline</code></div>
+      <div>Se aprovar algum item acima: abra proposta em <code>enhancements/proposals/TEMPLATE.md</code> e prove ganho com <code>uv run probe compare</code>.</div>
+    </footer>
+  </div>
+</body>
+</html>

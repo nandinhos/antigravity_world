@@ -28,6 +28,7 @@ Every documentation page on `antigravity.google` provides a raw Markdown mirror 
 | [`antigravity.google/docs/workspace-trust.md`](https://antigravity.google/docs/workspace-trust.md) | Restricted Mode, folder/worktree trust, and preservation of global configs (`~/.gemini/config/`) | When validating hooks/MCPs in untrusted repos and symlink normalization | `guardrails`, `hooks`, `mcp` |
 | [`antigravity.google/docs/sidecars.md`](https://antigravity.google/docs/sidecars.md) | Auxiliary panes and sidecars (including Swarm UI) | When integrating `swarm_pane`, `plan.json`, or UI panes | `APP Desktop 2.0`, `IDE` |
 | [`antigravity.google/docs/ide/browser.md`](https://antigravity.google/docs/ide/browser.md) | Browser automation and UI testing | When building visual E2E evals or UI verification flows | `browser`, `benchmark` |
+| [`antigravity.google/docs/cli/hub/`](https://antigravity.google/docs/cli/hub/) | Antigravity CLI reference hub (commands, `settings.json`, sandbox, and extensions) | When auditing CLI parity or headless execution flags | `CLI`, `PARITY-MATRIX.md` |
 | [`antigravity.google/support`](https://antigravity.google/support) | Official troubleshooting & support *(no `.md` mirror)* | Diagnosing Desktop/IDE/CLI client issues | `APP / IDE / CLI` |
 | [`github.com/google-antigravity/antigravity-sdk-python`](https://github.com/google-antigravity/antigravity-sdk-python) | Official Python SDK (orchestration, agent leasing, custom tools) | When evolving `probe` or programmatic Python automations | `scripts`, `benchmark` |
 

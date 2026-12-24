@@ -65,6 +65,102 @@
               <td>
                 <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-0">
                   <span class="chev" aria-hidden="true">▸</span>
+                  <span class="desc-text">Ciclo Consolidado App v2.43.0 / CLI v1.6.2-v1.6.3 (23/12–24/12) — Permissões, PreToolUse, Auto mode MCP, docs/cli/hub/ e Saúde 9/9 PASS</span>
+                </button>
+              </td>
+              <td>
+                <div class="slug-code"><code>ciclo-v2-43-0-cli-1-6-3-consolidado</code></div>
+                <a class="open-link" href="./2026-12-24-radar-report.html">Abrir relatorio completo ↗</a>
+              </td>
+              <td class="date-cell">24/12/2026 00:22</td>
+              <td><span class="pill-imp">6 implementado(s)</span> <span class="pill-disc">1 descartado(s)</span></td>
+            </tr>
+            <tr id="detail-0" class="detail-row" hidden>
+              <td colspan="4">
+                <div class="detail-box">
+                  <div class="detail-head">
+                    <strong>Super Resumo dos Topicos Macros</strong>
+                    <a class="open-link" href="./2026-12-24-radar-report.html">Ver relatorio completo (40 KB) ↗</a>
+                  </div>
+                  <div class="topics-grid">
+                <div class="topic-card topic-implemented">
+                  <div class="topic-head">
+                    <span class="pill-imp">VALIDADO (0 CÓDIGO)</span>
+                    <code>RADAR-01</code>
+                  </div>
+                  <div class="topic-title">Precedência ask &gt; allow e fix de startup race (CLI v1.6.2-v1.6.3)</div>
+                  <div class="topic-summary">allow salvo não sobrescreve mais ask; strict confirma downloads; corrigida startup race entre --dangerously-skip-permissions, controles admin e --sandbox. Defesa em profundidade complementar ao safety-gate.py.</div>
+                  <div class="topic-evidence">agy 1.6.3 local + agy changelog · drift-check 9/9 PASS</div>
+                </div>
+
+                <div class="topic-card topic-implemented">
+                  <div class="topic-head">
+                    <span class="pill-imp">IMPLEMENTADO</span>
+                    <code>RADAR-02</code>
+                  </div>
+                  <div class="topic-title">Revalidação ADR-003 (App v2.43.0 / hub-2.43.0 / CLI v1.6.3) e baseline congelado</div>
+                  <div class="topic-summary">PARITY-MATRIX.md atualizado com ciclo App v2.43.0 (22/12/2026) e agy 1.6.3; baseline .ceh/radar-baseline.json congelado no host.</div>
+                  <div class="topic-evidence">PARITY-MATRIX.md + radar-check.py --save-baseline (host)</div>
+                </div>
+
+                <div class="topic-card topic-implemented">
+                  <div class="topic-head">
+                    <span class="pill-imp">VALIDADO (0 CÓDIGO)</span>
+                    <code>RADAR-03</code>
+                  </div>
+                  <div class="topic-title">Resiliência, PreToolUse overwrite e compaction de skills (CLI v1.6.2-v1.6.3)</div>
+                  <div class="topic-summary">Preview/prompt exibe comando reescrito por hooks PreToolUse (alinhado ao Elo 3 / rtk), até 16 tool calls paralelas, compaction lembra skills já lidas e fixes de git worktree / symlink AGENTS.md.</div>
+                  <div class="topic-evidence">agy changelog 1.6.2/1.6.3 · 0 B adicionado em always_on</div>
+                </div>
+
+                <div class="topic-card topic-implemented">
+                  <div class="topic-head">
+                    <span class="pill-imp">OBSERVED (FAIL AUTO-APPROVE)</span>
+                    <code>RADAR-04</code>
+                  </div>
+                  <div class="topic-title">Validação ao vivo Auto mode MCP read-only (hub-2.43.0)</div>
+                  <div class="topic-summary">Em modo Automático (Gemini Helium Médio), gemini-api-docs:gemini_search_docs pediu confirmação na UI antes de executar. Sem alteração no Core; avaliar readOnlyHint/annotations ou policy da conta.</div>
+                  <div class="topic-evidence">PARITY-MATRIX.md §1.5 · testes ao vivo ChoiceAnswer/ScoreAnswer</div>
+                </div>
+
+                <div class="topic-card topic-implemented">
+                  <div class="topic-head">
+                    <span class="pill-imp">INCORPORADO (DOC)</span>
+                    <code>RADAR-05</code>
+                  </div>
+                  <div class="topic-title">Nova página oficial antigravity.google/docs/cli/hub/ (llms.txt)</div>
+                  <div class="topic-summary">Única URL nova relevante em 24/12; indexada em RESEARCH-SOURCES.md e RESEARCH-SOURCES_EN.md sem impacto em código ou always_on.</div>
+                  <div class="topic-evidence">radar-check.py 2026-12-24 · RESEARCH-SOURCES*.md</div>
+                </div>
+
+                <div class="topic-card topic-discarded">
+                  <div class="topic-head">
+                    <span class="pill-disc">DESCARTADO / EXTERNO (YAGNI)</span>
+                    <code>RADAR-06</code>
+                  </div>
+                  <div class="topic-title">Antigravity Mobile, novos plugins Marketplace e /theme (App v2.43.0 / llms.txt)</div>
+                  <div class="topic-summary">Mobile (docs/mobile/*, download?os=android/ios, apps, cli/agent-view), Robotics x5, Stitch Design e Earth Science não alteram contratos do CEH. Plugin /theme (matrix-jetbrains-macos) validado externamente em projeto próprio.</div>
+                  <div class="topic-evidence">Filtro Ponytail · 0 B em always_on · zero alteração no Core</div>
+                </div>
+
+                <div class="topic-card topic-implemented">
+                  <div class="topic-head">
+                    <span class="pill-imp">PASS (9/9 HOST)</span>
+                    <code>EXPERIENCE-TRIGGERS</code>
+                  </div>
+                  <div class="topic-title">Saúde local 9/9 PASS e manutenção de OPT-002, OPT-003 e HOOK-OPT-03</div>
+                  <div class="topic-summary">Nenhum gatilho de aposentadoria acionado neste ciclo. drift-check.sh no host confirmou PASS 9/9 (always_on 5.466 / 22.000 B, 22 user skills 0 WARN/FAIL/INFO).</div>
+                  <div class="topic-evidence">drift-check.sh --json (host) EXIT=0</div>
+                </div>
+                </div>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="summary-row" data-target="detail-1">
+              <td>
+                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-1">
+                  <span class="chev" aria-hidden="true">▸</span>
                   <span class="desc-text">Ciclo Onda 5 &amp; Firecrawl/Alexandria — Faixa Informativa 500L/5K, build-mcp-servers.md, Poda de Skills e Baseline Congelado</span>
                 </button>
               </td>
@@ -75,7 +171,7 @@
               <td class="date-cell">21/12/2026 09:01</td>
               <td><span class="pill-imp">4 implementado(s)</span> <span class="pill-disc">0 descartado(s)</span></td>
             </tr>
-            <tr id="detail-0" class="detail-row" hidden>
+            <tr id="detail-1" class="detail-row" hidden>
               <td colspan="4">
                 <div class="detail-box">
                   <div class="detail-head">
@@ -127,9 +223,9 @@
               </td>
             </tr>
 
-            <tr class="summary-row" data-target="detail-1">
+            <tr class="summary-row" data-target="detail-2">
               <td>
-                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-1">
+                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-2">
                   <span class="chev" aria-hidden="true">▸</span>
                   <span class="desc-text">Ciclo Pós-Onda 4 — Consolidação App v2.42.0 (hub-2.42.0) / CLI v1.6.0, W4-01..W4-03 Concluídos e Baseline Congelado</span>
                 </button>
@@ -141,7 +237,7 @@
               <td class="date-cell">18/12/2026 15:30</td>
               <td><span class="pill-imp">3 implementado(s)</span> <span class="pill-disc">0 descartado(s)</span></td>
             </tr>
-            <tr id="detail-1" class="detail-row" hidden>
+            <tr id="detail-2" class="detail-row" hidden>
               <td colspan="4">
                 <div class="detail-box">
                   <div class="detail-head">
@@ -183,9 +279,9 @@
               </td>
             </tr>
 
-            <tr class="summary-row" data-target="detail-2">
+            <tr class="summary-row" data-target="detail-3">
               <td>
-                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-2">
+                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-3">
                   <span class="chev" aria-hidden="true">▸</span>
                   <span class="desc-text">Ciclo Google-First App v2.42.0 (local 2.41.3 / hub-2.41.3) &amp; CLI v1.6.0 — Paridade ADR-003, Workspace Trust e Anti-Over-Scaffolding</span>
                 </button>
@@ -197,7 +293,7 @@
               <td class="date-cell">17/12/2026 22:00</td>
               <td><span class="pill-imp">3 implementado(s)</span> <span class="pill-disc">0 descartado(s)</span></td>
             </tr>
-            <tr id="detail-2" class="detail-row" hidden>
+            <tr id="detail-3" class="detail-row" hidden>
               <td colspan="4">
                 <div class="detail-box">
                   <div class="detail-head">
@@ -239,9 +335,9 @@
               </td>
             </tr>
 
-            <tr class="summary-row" data-target="detail-3">
+            <tr class="summary-row" data-target="detail-4">
               <td>
-                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-3">
+                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-4">
                   <span class="chev" aria-hidden="true">▸</span>
                   <span class="desc-text">Ciclo Google-First App v2.41.0 (hub-2.40.1) / CLI v1.5.31 — Ganhos Nativos (0 Código), Revalidação ADR-003 e Novos Índices llms.txt</span>
                 </button>
@@ -253,7 +349,7 @@
               <td class="date-cell">15/12/2026 00:22</td>
               <td><span class="pill-imp">2 implementado(s)</span> <span class="pill-disc">1 descartado(s)</span></td>
             </tr>
-            <tr id="detail-3" class="detail-row" hidden>
+            <tr id="detail-4" class="detail-row" hidden>
               <td colspan="4">
                 <div class="detail-box">
                   <div class="detail-head">
@@ -295,9 +391,9 @@
               </td>
             </tr>
 
-            <tr class="summary-row" data-target="detail-4">
+            <tr class="summary-row" data-target="detail-5">
               <td>
-                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-4">
+                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-5">
                   <span class="chev" aria-hidden="true">▸</span>
                   <span class="desc-text">Ciclo Google-First v2.40.0 / CLI v1.5.30 — Hardening 0600 MCP, Guard AST run_workflow e Paridade APP 2.0</span>
                 </button>
@@ -309,7 +405,7 @@
               <td class="date-cell">13/12/2026 03:38</td>
               <td><span class="pill-imp">4 implementado(s)</span> <span class="pill-disc">1 descartado(s)</span></td>
             </tr>
-            <tr id="detail-4" class="detail-row" hidden>
+            <tr id="detail-5" class="detail-row" hidden>
               <td colspan="4">
                 <div class="detail-box">
                   <div class="detail-head">
@@ -371,9 +467,9 @@
               </td>
             </tr>
 
-            <tr class="summary-row" data-target="detail-5">
+            <tr class="summary-row" data-target="detail-6">
               <td>
-                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-5">
+                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-6">
                   <span class="chev" aria-hidden="true">▸</span>
                   <span class="desc-text">Ciclo Google-First v2.39.0 — Poda always_on, Paridade APP 2.0, MCP Graphify e Probe de Segurança</span>
                 </button>
@@ -385,7 +481,7 @@
               <td class="date-cell">10/12/2026 00:49</td>
               <td><span class="pill-imp">4 implementado(s)</span> <span class="pill-disc">3 descartado(s)</span></td>
             </tr>
-            <tr id="detail-5" class="detail-row" hidden>
+            <tr id="detail-6" class="detail-row" hidden>
               <td colspan="4">
                 <div class="detail-box">
                   <div class="detail-head">
