@@ -69,3 +69,13 @@ Para conectar acervos de skills específicos (como `nando-design-studio`) apenas
 - Monitore consumo com `/context` e `/usage`.
 - Execute testes direcionados (`--filter`, `--bail`, `pytest -k`) durante iterações intermediárias.
 - Para análise de vídeo local, prefira leitura nativa via `read_file` com `VideoOptions` (clamping de áudio/vídeo corrigido no `agy 1.6.4`).
+
+---
+
+## 6. Google Colab Sob Demanda (CLI + Plugin Oficial)
+
+- **Versões homologadas (`OBSERVED`, `2026-12-24`):** `google-colab-cli 0.8.1` (com `--with keyrings.alt` no WSL2 headless) e plugin `google-colab 1.0` (`1 skill`, `1 MCP server`, sem `eager: true`).
+- **Orçamento:** `+0 B` em `always_on`; `customizations_block = 2.104 / 20.000 tok` (mantido habilitado).
+- **Toggle opcional:** `agy plugin disable google-colab` / `agy plugin enable google-colab`.
+- **Execução segura:** preferir `colab run <script.py>` (VM efêmera com auto-teardown) e validar `colab sessions` ao final (`0` sessões ativas).
+
