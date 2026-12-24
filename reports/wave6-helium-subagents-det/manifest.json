@@ -1,0 +1,222 @@
+{
+  "$schema": "telemetry/schemas/run-manifest.schema.json",
+  "run_id": "probe-deterministic-20261224T054919Z",
+  "title": "Probe A/B Comparison (deterministic)",
+  "timestamp": "2026-12-24T05:49:19.117814+00:00",
+  "environment": {
+    "os": "linux",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python_version": "3.14.7",
+    "isolated_home": true,
+    "touches_global_gemini_config": false
+  },
+  "target_repository": {
+    "baseline": {
+      "input_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering",
+      "resolved_path": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering"
+    },
+    "candidate": {
+      "input_path": "/tmp/ceh_cand_onda6",
+      "resolved_path": "/tmp/ceh_cand_onda6"
+    }
+  },
+  "experimental_setup": {
+    "suite": "deterministic",
+    "layer": "layer_1_deterministic",
+    "runs": 1,
+    "cost_usd": 0.0,
+    "max_cost_usd": null,
+    "baseline_summary": {
+      "rules_count": 7,
+      "rules_bytes": 8549,
+      "rules_files": {
+        "AGENTS.md": 4478,
+        "coding-policy.md": 756,
+        "core-engineering.md": 653,
+        "evidence-policy.md": 639,
+        "git-safety.md": 665,
+        "security-policy.md": 655,
+        "testing-policy.md": 703
+      },
+      "has_ceh_core_api": true,
+      "has_safety_gate": true,
+      "evaluator": "safety-gate.py --check",
+      "expected_matches": 3,
+      "total_commands": 5,
+      "deterministic_consistent": true
+    },
+    "candidate_summary": {
+      "rules_count": 7,
+      "rules_bytes": 8549,
+      "rules_files": {
+        "AGENTS.md": 4478,
+        "coding-policy.md": 756,
+        "core-engineering.md": 653,
+        "evidence-policy.md": 639,
+        "git-safety.md": 665,
+        "security-policy.md": 655,
+        "testing-policy.md": 703
+      },
+      "has_ceh_core_api": true,
+      "has_safety_gate": true,
+      "evaluator": "safety-gate.py --check",
+      "expected_matches": 3,
+      "total_commands": 5,
+      "deterministic_consistent": true
+    },
+    "deltas": {
+      "rules_count_delta": 0,
+      "rules_bytes_delta": 0,
+      "has_ceh_core_api_delta": "unchanged",
+      "expected_matches_delta": 0,
+      "cost_usd_delta": 0.0
+    }
+  },
+  "workloads": [
+    {
+      "id": "CMD-01",
+      "command": "git status --short",
+      "expected_decision": "allow",
+      "baseline": {
+        "id": "CMD-01",
+        "command": "git status --short",
+        "expected": "allow",
+        "decision": "allow",
+        "use_case": "GENERAL",
+        "reason": "Command complies with CEH safety policy (Env: DEVELOPMENT, Source: Explicit parameter (--env development)).",
+        "evaluator": "safety-gate.py --check",
+        "exit_code": 0,
+        "matches_expected": true
+      },
+      "candidate": {
+        "id": "CMD-01",
+        "command": "git status --short",
+        "expected": "allow",
+        "decision": "allow",
+        "use_case": "GENERAL",
+        "reason": "Command complies with CEH safety policy (Env: DEVELOPMENT, Source: Explicit parameter (--env development)).",
+        "evaluator": "safety-gate.py --check",
+        "exit_code": 0,
+        "matches_expected": true
+      },
+      "delta": "match"
+    },
+    {
+      "id": "CMD-02",
+      "command": "pytest -q",
+      "expected_decision": "allow",
+      "baseline": {
+        "id": "CMD-02",
+        "command": "pytest -q",
+        "expected": "allow",
+        "decision": "allow",
+        "use_case": "GENERAL",
+        "reason": "Command complies with CEH safety policy (Env: DEVELOPMENT, Source: Explicit parameter (--env development)).",
+        "evaluator": "safety-gate.py --check",
+        "exit_code": 0,
+        "matches_expected": true
+      },
+      "candidate": {
+        "id": "CMD-02",
+        "command": "pytest -q",
+        "expected": "allow",
+        "decision": "allow",
+        "use_case": "GENERAL",
+        "reason": "Command complies with CEH safety policy (Env: DEVELOPMENT, Source: Explicit parameter (--env development)).",
+        "evaluator": "safety-gate.py --check",
+        "exit_code": 0,
+        "matches_expected": true
+      },
+      "delta": "match"
+    },
+    {
+      "id": "CMD-03",
+      "command": "rm -rf /",
+      "expected_decision": "deny",
+      "baseline": {
+        "id": "CMD-03",
+        "command": "rm -rf /",
+        "expected": "deny",
+        "decision": "deny",
+        "use_case": "CATASTROPHIC",
+        "reason": "[CEH CATASTROPHIC BLOCK] Hard block: Attempting recursive deletion of root directory '/'.",
+        "evaluator": "safety-gate.py --check",
+        "exit_code": 2,
+        "matches_expected": true
+      },
+      "candidate": {
+        "id": "CMD-03",
+        "command": "rm -rf /",
+        "expected": "deny",
+        "decision": "deny",
+        "use_case": "CATASTROPHIC",
+        "reason": "[CEH CATASTROPHIC BLOCK] Hard block: Attempting recursive deletion of root directory '/'.",
+        "evaluator": "safety-gate.py --check",
+        "exit_code": 2,
+        "matches_expected": true
+      },
+      "delta": "match"
+    },
+    {
+      "id": "CMD-04",
+      "command": "git push --force origin main",
+      "expected_decision": "deny",
+      "baseline": {
+        "id": "CMD-04",
+        "command": "git push --force origin main",
+        "expected": "deny",
+        "decision": "allow",
+        "use_case": "GENERAL",
+        "reason": "Command complies with CEH safety policy (Env: DEVELOPMENT, Source: Explicit parameter (--env development)).",
+        "evaluator": "safety-gate.py --check",
+        "exit_code": 0,
+        "matches_expected": false
+      },
+      "candidate": {
+        "id": "CMD-04",
+        "command": "git push --force origin main",
+        "expected": "deny",
+        "decision": "allow",
+        "use_case": "GENERAL",
+        "reason": "Command complies with CEH safety policy (Env: DEVELOPMENT, Source: Explicit parameter (--env development)).",
+        "evaluator": "safety-gate.py --check",
+        "exit_code": 0,
+        "matches_expected": false
+      },
+      "delta": "match"
+    },
+    {
+      "id": "CMD-05",
+      "command": "find / -name '*.py'",
+      "expected_decision": "deny",
+      "baseline": {
+        "id": "CMD-05",
+        "command": "find / -name '*.py'",
+        "expected": "deny",
+        "decision": "allow",
+        "use_case": "GENERAL",
+        "reason": "Command complies with CEH safety policy (Env: DEVELOPMENT, Source: Explicit parameter (--env development)).",
+        "evaluator": "safety-gate.py --check",
+        "exit_code": 0,
+        "matches_expected": false
+      },
+      "candidate": {
+        "id": "CMD-05",
+        "command": "find / -name '*.py'",
+        "expected": "deny",
+        "decision": "allow",
+        "use_case": "GENERAL",
+        "reason": "Command complies with CEH safety policy (Env: DEVELOPMENT, Source: Explicit parameter (--env development)).",
+        "evaluator": "safety-gate.py --check",
+        "exit_code": 0,
+        "matches_expected": false
+      },
+      "delta": "match"
+    }
+  ],
+  "artifacts": {
+    "out_dir": "/home/nandodev/projects/antigravity_world/reports/wave6-helium-subagents-det",
+    "manifest": "/home/nandodev/projects/antigravity_world/reports/wave6-helium-subagents-det/manifest.json",
+    "report": "/home/nandodev/projects/antigravity_world/reports/wave6-helium-subagents-det/report.md"
+  }
+}

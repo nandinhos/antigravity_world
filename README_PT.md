@@ -87,6 +87,7 @@ Guia operacional completo de pesquisa e monitoramento contínuo em **[RESEARCH-S
 | :--- | :--- | :--- |
 | **Pesquisa Oficial** | [RESEARCH-SOURCES.md](./RESEARCH-SOURCES.md) · [English](./RESEARCH-SOURCES_EN.md) | Fontes primárias Google Antigravity, Gemini API, MCP e protocolo de radar contínuo |
 | **Paridade de Superfícies** | [PARITY-MATRIX.md](./PARITY-MATRIX.md) | Matriz `CLI` / `IDE` / `APP Desktop 2.0` + checklist manual do Desktop 2.0 |
+| **Guia Operacional** | [docs/OPERATIONAL-GUIDE.md](./docs/OPERATIONAL-GUIDE.md) | Política BYOK, compliance OAuth, matriz de modelos, `.agents/skills.json` e hábitos de contexto (`agy 1.6.4`) |
 | **Arquitetura & Diagnóstico** | [01-mapa](./01-mapa-componentes-e-dependencias.md) · [02-riscos](./02-diagnostico-riscos-e-evals.md) · [03-arquitetura](./03-arquitetura-alvo-e-pipeline.md) | Mapeamento *Harness²*, diagnóstico de *drift* e pipeline alvo |
 | **Backlog & Execução** | [04-backlog](./04-backlog-evolucao.md) · [05-onda1](./05-plano-cirurgico-swarm.md) · [06-onda2](./06-plano-cirurgico-onda2.md) · [07-onda3](./07-plano-cirurgico-onda3.md) · [08-alinhamento](./08-plano-alinhamento-harness.md) · [09-onda4](./09-plano-cirurgico-onda4.md) | Roadmap (`11/11` Ondas 1–3 + Onda 4) e planos cirúrgicos |
 | **Decisões (ADRs)** | [ADR-001](./ADRs/ADR-001-fronteira-evals-vs-benchmark.md) · [ADR-002](./ADRs/ADR-002-contrato-hooks-e-safety-gate.md) · [ADR-003](./ADRs/ADR-003-paridade-app-ide-cli.md) | Fronteira evals/benchmark, contrato Core ↔ 3rd-party e paridade APP/IDE/CLI |

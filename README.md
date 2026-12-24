@@ -87,6 +87,7 @@ See the complete continuous monitoring protocol in **[RESEARCH-SOURCES_EN.md](./
 | :--- | :--- | :--- |
 | **Official Research** | [RESEARCH-SOURCES_EN.md](./RESEARCH-SOURCES_EN.md) · [Português](./RESEARCH-SOURCES.md) | Primary Google Antigravity, Gemini API, MCP sources, and monitoring loop |
 | **Surface Parity** | [PARITY-MATRIX.md](./PARITY-MATRIX.md) | `CLI` / `IDE` / `APP Desktop 2.0` matrix + manual Desktop 2.0 checklist *(PT-BR)* |
+| **Operational Guide** | [docs/OPERATIONAL-GUIDE.md](./docs/OPERATIONAL-GUIDE.md) | BYOK policy, OAuth compliance, model matrix, `.agents/skills.json`, and context habits (`agy 1.6.4`) *(PT-BR)* |
 | **Architecture & Diagnostics** | [01-map](./01-mapa-componentes-e-dependencias.md) · [02-risks](./02-diagnostico-riscos-e-evals.md) · [03-architecture](./03-arquitetura-alvo-e-pipeline.md) | *Harness²* component map, drift diagnostics, and target architecture *(PT-BR)* |
 | **Backlog & Waves** | [04-backlog](./04-backlog-evolucao.md) · [05-wave1](./05-plano-cirurgico-swarm.md) · [06-wave2](./06-plano-cirurgico-onda2.md) · [07-wave3](./07-plano-cirurgico-onda3.md) · [08-alignment](./08-plano-alinhamento-harness.md) · [09-wave4](./09-plano-cirurgico-onda4.md) | Roadmap (`11/11` Waves 1–3 + Wave 4) and surgical wave plans *(PT-BR)* |
 | **Decisions (ADRs)** | [ADR-001](./ADRs/ADR-001-fronteira-evals-vs-benchmark.md) · [ADR-002](./ADRs/ADR-002-contrato-hooks-e-safety-gate.md) · [ADR-003](./ADRs/ADR-003-paridade-app-ide-cli.md) | Evals vs benchmark boundary, Core ↔ 3rd-party contract, and surface parity *(PT-BR)* |

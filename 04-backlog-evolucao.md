@@ -1,7 +1,7 @@
 # 04 — Backlog Priorizado de Evolução do Ecossistema
 
-**Data:** 2026-12-21
-**Status Geral:** **11/11 Concluídos (Ondas 1–3) + 3/3 Ativos da Onda 4 + Onda 5 Encerrada (6/6 PRs `main`) + Ciclo Radar `2026-12-21` (`9eb0736`)** *(`APP Desktop 2.0` revalidado em `App 2.42.0` / `hub-2.42.0` / `agy 1.6.1` conforme [PARITY-MATRIX.md](./PARITY-MATRIX.md) e [10-plano-cirurgico-onda5.md](./10-plano-cirurgico-onda5.md)).*
+**Data:** 2026-12-24
+**Status Geral:** **11/11 Concluídos (Ondas 1–3) + 3/3 Ativos da Onda 4 + Onda 5 Encerrada (6/6 PRs `main`) + Onda 6 Concluída (Core `v2.4.0`, Colab `0.8.1`/`1.0`, `PROP-007: PARTIAL_COMPOSE`, Handoff Duet `65/65`)** *(`APP Desktop 2.0` revalidado em `App 2.43.0` / `hub-2.43.0` / `agy 1.6.4` conforme [PARITY-MATRIX.md](./PARITY-MATRIX.md)).*
 **Regra de Execução:** Nenhuma alteração de código nos 3 repositórios deve ser iniciada sem aprovação explícita por item ou lote.
 
 ---
@@ -59,3 +59,15 @@
 | **W5-C4** | `skills` + `antigravity_world` | `skills` / `drift-check` | **P** | **Concluído** | Checks `[7/9..9/9]` em `drift-check.sh` + remediação de `laravel-design-system-v3` (`247 L / 11.296 B`). | `drift-check.sh PASS (exit 0)`; `graphify` em `WARN` consciente (`623 L / 38.648 B`). | QW-04 |
 | **RADAR-2026-12-21** | `antigravity_world` | `radar` / `docs` | **P** | **Concluído** | Persistir [2026-12-21-deep-radar-dossier.md](./reports/radar/2026-12-21-deep-radar-dossier.md), atualizar `RESEARCH-SOURCES*.md` (`Firecrawl/Alexandria`, `Agent Skills Spec`, `τ-bench`, `The Scaffold Effect`) e faixa informativa não-bloqueante `upstream_info` (`500 L / 5.000 tokens`) no Check `[8/9]`. | `19/19` `unittest OK`; `drift-check.sh PASS (exit 0)` (`main @ 9eb0736`); 2 skills visíveis em `upstream_info`: `graphify` (`623 L`) e `laravel-frontend-design` (`528 L`). | W5-C4 |
 | **NEXT-SKILLS-500L** | `skills` / `~/.gemini/config/skills` | `skills` | **P** | **Candidato (`Propose → Probe`)** | Avaliar poda de *progressive disclosure* de `graphify/SKILL.md` (`623 L / ~9.662 tok`) e `laravel-frontend-design/SKILL.md` (`528 L / ~5.231 tok`) para `< 500 L` / `< 5.000 tok`. | Somente após aprovação explícita; sem perda de gatilhos nem regressão em `drift-check.sh`. | RADAR-2026-12-21 |
+
+---
+
+## Fase F — Onda 6: Governança P1, Google Colab, `Propose → Probe` Helium, Core `v2.4.0` e Handoff Duet
+
+| ID | Repositório(s) | Componente *Harness²* | Esforço | Status | Descrição | Critério de Pronto (DoD) | Depende de |
+| :--- | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
+| **W6-G1** | `antigravity_world` + host | `drift-check` / `skills` / `docs` | **P** | **Concluído (`PASS 9/9`)** | Validador YAML de frontmatter (`rules/*.md`, `SKILL.md`) + alerta MCP `eager: true` (`2e79fa8`), higiene `GEMINI.md` + desduplicação das `6` skills de mídia (`22` → `16`), e `docs/OPERATIONAL-GUIDE.md` + `PARITY-MATRIX.md` `agy 1.6.4` (`e128d95`). | `24/24` `unittest OK`; `always_on = 5.466 / 22.000 B`; `rules_block = 6.363 B (~1.591 tok)`; `customizations_block = 8.413 B (~2.104 tok)`. | W5-C4 |
+| **W6-G2** | host + `antigravity_world` | `plugins` / `colab` | **P** | **Concluído (`PASS`)** | Instalação de `google-colab-cli 0.8.1` (`--with keyrings.alt` no WSL2 headless) + plugin oficial `google-colab 1.0` (`1 skill`, `1 MCP server`, sem `eager: true`). | Smoke test efêmero `colab run` (`COLAB_SMOKE_OK Linux-6.6.159+-x86_64-with-glibc2.39`), `600.75 compute units`, `0` VMs órfãs (`430471b`). | W6-G1 |
+| **W6-G3** | `enhancements` + `benchmark` | `subagents` / `probe` | **M** | **Concluído (`PARTIAL_COMPOSE`)** | `PROP-007` (`0ff6283` → `70d133f`) + Probe A/B (`6c43947`): Camada 1 `0` regressões (`+0 B`); smoke `agy 1.6.4` `legacy view_file` OK (`6.68s`/`10.101 tok`) vs `modern read_file` OK (`8.27s`/`10.486 tok`) vs `orchestrator` OK (`5.13s`); Camada 2 `e2e` bloqueada em `fail_closed` (`PROVIDER_NO_COST_GUARANTEE`). | Entrada `W6-HELIUM-SUBAGENTS` registrada em `EXPERIENCE.md`; decisão: aplicar `subagent/mainAgent/model/commandExecutionPolicy` e **não migrar `tools:`**. | W6-G2 |
+| **W6-G4** | `clearer-engineering-harness` | `core` / `release` | **M** | **Concluído (`v2.4.0`)** | Descongelamento do Core (`feat/onda-6-core-evolution @ efdaa8c`): `agentskills.io` em `clearer-bugfix` e `learned-lesson` (`5ae46c6`), frontmatter oficial dos 6 subagentes sem migrar `tools:` (`371c729`), bump `2.3.3` → `2.4.0` + `CHANGELOG.md` (`efdaa8c`). | `clearer-engineering (enabled, 2.4.0)` ativo; `0` warnings de frontmatter nas skills do Core; `always_on = 5.466 / 22.000 B` (`+0 B`). PR `dev -> staging -> main` pronto para promoção. | W6-G3 |
+| **W6-G5** | `antigravity_world` | `handoff` / `duet` | **P** | **Concluído** | Consolidação final do hub e geração do Handoff Multi-LLM de 10 seções + JSON de paridade `65/65` (`reports/handoffs/2026-12-24-handoff-duet-onda6.md`) para sincronização com `antigravity-hub/catalogo.json`. | `65/65` IDs mapeados com status real pós-Onda 6 e evidências `OBSERVED`. | W6-G4 |

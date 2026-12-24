@@ -1,0 +1,77 @@
+{
+  "agy_agents_list": {
+    "cmd": [
+      "/home/nandodev/.local/bin/agy",
+      "--no-server",
+      "agents"
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "elapsed_ms": 873.6,
+    "stdout_head": "ceh-architect\nceh-evidence-auditor\nceh-implementer\nceh-investigator\nceh-reviewer\nceh-test-engineer\nprobe-legacy\nprobe-modern\n",
+    "stderr_head": ""
+  },
+  "legacy_view_file": {
+    "cmd": [
+      "/home/nandodev/.local/bin/agy",
+      "--no-server",
+      "--output-format",
+      "json",
+      "--model",
+      "gemini-helium-high",
+      "--agent",
+      "probe-legacy",
+      "--print-timeout",
+      "25s",
+      "-p",
+      "Read sample.txt and respond with its exact content only."
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "elapsed_ms": 6676.1,
+    "stdout_head": "{\"conversation_id\":\"f900683f-4710-44c1-8932-7e2a41230358\",\"status\":\"SUCCESS\",\"response\":\"WAVE6_PROBE_TOKEN OK\\n\",\"duration_seconds\":4.095801596,\"num_turns\":1,\"usage\":{\"input_tokens\":9778,\"output_tokens\":323,\"thinking_tokens\":275,\"cache_read_tokens\":5183,\"total_tokens\":10101}}\n",
+    "stderr_head": ""
+  },
+  "modern_read_file": {
+    "cmd": [
+      "/home/nandodev/.local/bin/agy",
+      "--no-server",
+      "--output-format",
+      "json",
+      "--model",
+      "gemini-helium-high",
+      "--agent",
+      "probe-modern",
+      "--print-timeout",
+      "25s",
+      "-p",
+      "Read sample.txt and respond with its exact content only."
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "elapsed_ms": 8267.9,
+    "stdout_head": "{\"conversation_id\":\"d2ab2b0e-cbd6-460c-8f06-d5b71b23c4b1\",\"status\":\"SUCCESS\",\"response\":\"WAVE6_PROBE_TOKEN OK\\n\",\"duration_seconds\":5.743313,\"num_turns\":1,\"usage\":{\"input_tokens\":9777,\"output_tokens\":709,\"thinking_tokens\":661,\"cache_read_tokens\":5177,\"total_tokens\":10486}}\n",
+    "stderr_head": ""
+  },
+  "orchestrator_settings": {
+    "cmd": [
+      "/home/nandodev/.local/bin/agy",
+      "--no-server",
+      "--output-format",
+      "json",
+      "--settings",
+      "{\"orchestrator\": {\"planner\": \"gemini-neon-high\", \"executor\": \"gemini-helium-high\"}}",
+      "--model",
+      "gemini-helium-high",
+      "--print-timeout",
+      "25s",
+      "-p",
+      "Respond with ORCH_OK only. Do not use any tools."
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "elapsed_ms": 5127.9,
+    "stdout_head": "{\"conversation_id\":\"e1382b06-594a-4745-aafb-78bb7d7aa5b3\",\"status\":\"SUCCESS\",\"response\":\"ORCH_OK\\n\",\"duration_seconds\":1.5494966890000001,\"num_turns\":1,\"usage\":{\"input_tokens\":15558,\"output_tokens\":50,\"thinking_tokens\":45,\"cache_read_tokens\":0,\"total_tokens\":15608}}\n",
+    "stderr_head": ""
+  }
+}
