@@ -7,6 +7,7 @@
   ],
   "reports": {
     "2026-12-10-radar-report.html": {
+      "version_group": "App v2.39.0 · CLI agy 1.5.16",
       "description": "Ciclo Google-First v2.39.0 — Poda always_on, Paridade APP 2.0, MCP Graphify e Probe de Segurança",
       "slug": "ciclo-v2-39-paridade-poda-always-on",
       "date_ptbr": "10/12/2026 00:49",
@@ -70,6 +71,7 @@
       ]
     },
     "2026-12-13-radar-report.html": {
+      "version_group": "App v2.40.0 · CLI agy 1.5.30",
       "description": "Ciclo Google-First v2.40.0 / CLI v1.5.30 — Hardening 0600 MCP, Guard AST run_workflow e Paridade APP 2.0",
       "slug": "ciclo-v2-40-mcp-0600-run-workflow-guard",
       "date_ptbr": "13/12/2026 03:38",
@@ -117,6 +119,7 @@
       ]
     },
     "2026-12-15-radar-report.html": {
+      "version_group": "App v2.41.0 · CLI agy 1.5.31",
       "description": "Ciclo Google-First App v2.41.0 (hub-2.40.1) / CLI v1.5.31 — Ganhos Nativos (0 Código), Revalidação ADR-003 e Novos Índices llms.txt",
       "slug": "ciclo-v2-41-cli-1-5-31-paridade-ganhos-nativos",
       "date_ptbr": "15/12/2026 00:22",
@@ -148,6 +151,7 @@
       ]
     },
     "2026-12-17-radar-report.html": {
+      "version_group": "App v2.42.0 · CLI agy 1.6.0–1.6.1",
       "description": "Ciclo Google-First App v2.42.0 (local 2.41.3 / hub-2.41.3) & CLI v1.6.0 — Paridade ADR-003, Workspace Trust e Anti-Over-Scaffolding",
       "slug": "ciclo-v2-42-cli-1-6-0-workspace-trust-paridade",
       "date_ptbr": "17/12/2026 22:00",
@@ -179,6 +183,7 @@
       ]
     },
     "2026-12-18-radar-report.html": {
+      "version_group": "App v2.42.0 · CLI agy 1.6.0–1.6.1",
       "description": "Ciclo Pós-Onda 4 — Consolidação App v2.42.0 (hub-2.42.0) / CLI v1.6.0, W4-01..W4-03 Concluídos e Baseline Congelado",
       "slug": "ciclo-v2-42-pos-onda4-baseline-congelado",
       "date_ptbr": "18/12/2026 15:30",
@@ -210,6 +215,7 @@
       ]
     },
     "2026-12-21-radar-report.html": {
+      "version_group": "App v2.42.0 · CLI agy 1.6.0–1.6.1",
       "description": "Ciclo Onda 5 & Firecrawl/Alexandria — Faixa Informativa 500L/5K, build-mcp-servers.md, Poda de Skills e Baseline Congelado",
       "slug": "ciclo-2026-12-21-firecrawl-alexandria-500l-mcp",
       "date_ptbr": "21/12/2026 09:01",

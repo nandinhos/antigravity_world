@@ -41,529 +41,645 @@
     .topic-summary { font-size: 11.5px; margin-bottom: 5px; }
     .topic-evidence { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.5px; opacity: 0.9; }
     .muted { color: #71717a; }
+    .version-group { margin-top: 18px; border: 1.5px solid #e4e4e7; border-radius: 12px; overflow: hidden; background: #fff; }
+    .version-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; background: #18181b; color: #fafafa; }
+    .version-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .version-badge { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.5px; font-weight: 800; letter-spacing: 0.02em; }
+    .version-count { font-size: 11.5px; color: #d4d4d8; }
+    .version-stats { display: flex; gap: 6px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>Historico de Relatorios — Radar Check CEH</h1>
-    <p class="lead">Clique em qualquer linha para expandir o super resumo dos topicos macros (implementados vs descartados) ou abra o relatorio completo.</p>
+    <p class="lead">Agrupado semanticamente por versao (changelog do aplicativo, sem exigir sequencia continua). Clique em qualquer linha para expandir os topicos macros.</p>
     <div class="legend">
       <span class="pill-imp">Implementado / Validado</span>
       <span class="pill-disc">Nao implementado / Descartado (inativo)</span>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Descricao</th>
-          <th>Slug / Relatorio</th>
-          <th>Data (PT-BR)</th>
-          <th>Decisoes</th>
-        </tr>
-      </thead>
-      <tbody>
-            <tr class="summary-row" data-target="detail-0">
-              <td>
-                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-0">
-                  <span class="chev" aria-hidden="true">▸</span>
-                  <span class="desc-text">Ciclo Consolidado App v2.43.0 / CLI v1.6.2-v1.6.3 (23/12–24/12) — Permissões, PreToolUse, Auto mode MCP, docs/cli/hub/ e Saúde 9/9 PASS</span>
-                </button>
-              </td>
-              <td>
-                <div class="slug-code"><code>ciclo-v2-43-0-cli-1-6-3-consolidado</code></div>
-                <a class="open-link" href="./2026-12-24-radar-report.html">Abrir relatorio completo ↗</a>
-              </td>
-              <td class="date-cell">24/12/2026 00:22</td>
-              <td><span class="pill-imp">6 implementado(s)</span> <span class="pill-disc">1 descartado(s)</span></td>
-            </tr>
-            <tr id="detail-0" class="detail-row" hidden>
-              <td colspan="4">
-                <div class="detail-box">
-                  <div class="detail-head">
-                    <strong>Super Resumo dos Topicos Macros</strong>
-                    <a class="open-link" href="./2026-12-24-radar-report.html">Ver relatorio completo (40 KB) ↗</a>
-                  </div>
-                  <div class="topics-grid">
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">VALIDADO (0 CÓDIGO)</span>
-                    <code>RADAR-01</code>
-                  </div>
-                  <div class="topic-title">Precedência ask &gt; allow e fix de startup race (CLI v1.6.2-v1.6.3)</div>
-                  <div class="topic-summary">allow salvo não sobrescreve mais ask; strict confirma downloads; corrigida startup race entre --dangerously-skip-permissions, controles admin e --sandbox. Defesa em profundidade complementar ao safety-gate.py.</div>
-                  <div class="topic-evidence">agy 1.6.3 local + agy changelog · drift-check 9/9 PASS</div>
-                </div>
 
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">IMPLEMENTADO</span>
-                    <code>RADAR-02</code>
-                  </div>
-                  <div class="topic-title">Revalidação ADR-003 (App v2.43.0 / hub-2.43.0 / CLI v1.6.3) e baseline congelado</div>
-                  <div class="topic-summary">PARITY-MATRIX.md atualizado com ciclo App v2.43.0 (22/12/2026) e agy 1.6.3; baseline .ceh/radar-baseline.json congelado no host.</div>
-                  <div class="topic-evidence">PARITY-MATRIX.md + radar-check.py --save-baseline (host)</div>
+            <section class="version-group">
+              <div class="version-head">
+                <div class="version-title-wrap">
+                  <span class="version-badge">App v2.43.0 · CLI agy 1.6.3</span>
+                  <span class="version-count">1 relatorio</span>
                 </div>
+                <div class="version-stats">
+                  <span class="pill-imp">6 implementado(s)</span>
+                  <span class="pill-disc">1 descartado(s)</span>
+                </div>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Descricao</th>
+                    <th>Slug / Relatorio</th>
+                    <th>Data (PT-BR)</th>
+                    <th>Decisoes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                <tr class="summary-row" data-target="detail-0">
+                  <td>
+                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-0">
+                      <span class="chev" aria-hidden="true">▸</span>
+                      <span class="desc-text">Ciclo Consolidado App v2.43.0 / CLI v1.6.2-v1.6.3 (23/12–24/12) — Permissões, PreToolUse, Auto mode MCP, docs/cli/hub/ e Saúde 9/9 PASS</span>
+                    </button>
+                  </td>
+                  <td>
+                    <div class="slug-code"><code>ciclo-v2-43-0-cli-1-6-3-consolidado</code></div>
+                    <a class="open-link" href="./2026-12-24-radar-report.html">Abrir relatorio completo ↗</a>
+                  </td>
+                  <td class="date-cell">24/12/2026 00:22</td>
+                  <td><span class="pill-imp">6 implementado(s)</span> <span class="pill-disc">1 descartado(s)</span></td>
+                </tr>
+                <tr id="detail-0" class="detail-row" hidden>
+                  <td colspan="4">
+                    <div class="detail-box">
+                      <div class="detail-head">
+                        <strong>Super Resumo dos Topicos Macros</strong>
+                        <a class="open-link" href="./2026-12-24-radar-report.html">Ver relatorio completo (40 KB) ↗</a>
+                      </div>
+                      <div class="topics-grid">
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">VALIDADO (0 CÓDIGO)</span>
+                        <code>RADAR-01</code>
+                      </div>
+                      <div class="topic-title">Precedência ask &gt; allow e fix de startup race (CLI v1.6.2-v1.6.3)</div>
+                      <div class="topic-summary">allow salvo não sobrescreve mais ask; strict confirma downloads; corrigida startup race entre --dangerously-skip-permissions, controles admin e --sandbox. Defesa em profundidade complementar ao safety-gate.py.</div>
+                      <div class="topic-evidence">agy 1.6.3 local + agy changelog · drift-check 9/9 PASS</div>
+                    </div>
 
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">VALIDADO (0 CÓDIGO)</span>
-                    <code>RADAR-03</code>
-                  </div>
-                  <div class="topic-title">Resiliência, PreToolUse overwrite e compaction de skills (CLI v1.6.2-v1.6.3)</div>
-                  <div class="topic-summary">Preview/prompt exibe comando reescrito por hooks PreToolUse (alinhado ao Elo 3 / rtk), até 16 tool calls paralelas, compaction lembra skills já lidas e fixes de git worktree / symlink AGENTS.md.</div>
-                  <div class="topic-evidence">agy changelog 1.6.2/1.6.3 · 0 B adicionado em always_on</div>
-                </div>
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">IMPLEMENTADO</span>
+                        <code>RADAR-02</code>
+                      </div>
+                      <div class="topic-title">Revalidação ADR-003 (App v2.43.0 / hub-2.43.0 / CLI v1.6.3) e baseline congelado</div>
+                      <div class="topic-summary">PARITY-MATRIX.md atualizado com ciclo App v2.43.0 (22/12/2026) e agy 1.6.3; baseline .ceh/radar-baseline.json congelado no host.</div>
+                      <div class="topic-evidence">PARITY-MATRIX.md + radar-check.py --save-baseline (host)</div>
+                    </div>
 
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">OBSERVED (FAIL AUTO-APPROVE)</span>
-                    <code>RADAR-04</code>
-                  </div>
-                  <div class="topic-title">Validação ao vivo Auto mode MCP read-only (hub-2.43.0)</div>
-                  <div class="topic-summary">Em modo Automático (Gemini Helium Médio), gemini-api-docs:gemini_search_docs pediu confirmação na UI antes de executar. Sem alteração no Core; avaliar readOnlyHint/annotations ou policy da conta.</div>
-                  <div class="topic-evidence">PARITY-MATRIX.md §1.5 · testes ao vivo ChoiceAnswer/ScoreAnswer</div>
-                </div>
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">VALIDADO (0 CÓDIGO)</span>
+                        <code>RADAR-03</code>
+                      </div>
+                      <div class="topic-title">Resiliência, PreToolUse overwrite e compaction de skills (CLI v1.6.2-v1.6.3)</div>
+                      <div class="topic-summary">Preview/prompt exibe comando reescrito por hooks PreToolUse (alinhado ao Elo 3 / rtk), até 16 tool calls paralelas, compaction lembra skills já lidas e fixes de git worktree / symlink AGENTS.md.</div>
+                      <div class="topic-evidence">agy changelog 1.6.2/1.6.3 · 0 B adicionado em always_on</div>
+                    </div>
 
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">INCORPORADO (DOC)</span>
-                    <code>RADAR-05</code>
-                  </div>
-                  <div class="topic-title">Nova página oficial antigravity.google/docs/cli/hub/ (llms.txt)</div>
-                  <div class="topic-summary">Única URL nova relevante em 24/12; indexada em RESEARCH-SOURCES.md e RESEARCH-SOURCES_EN.md sem impacto em código ou always_on.</div>
-                  <div class="topic-evidence">radar-check.py 2026-12-24 · RESEARCH-SOURCES*.md</div>
-                </div>
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">OBSERVED (FAIL AUTO-APPROVE)</span>
+                        <code>RADAR-04</code>
+                      </div>
+                      <div class="topic-title">Validação ao vivo Auto mode MCP read-only (hub-2.43.0)</div>
+                      <div class="topic-summary">Em modo Automático (Gemini Helium Médio), gemini-api-docs:gemini_search_docs pediu confirmação na UI antes de executar. Sem alteração no Core; avaliar readOnlyHint/annotations ou policy da conta.</div>
+                      <div class="topic-evidence">PARITY-MATRIX.md §1.5 · testes ao vivo ChoiceAnswer/ScoreAnswer</div>
+                    </div>
 
-                <div class="topic-card topic-discarded">
-                  <div class="topic-head">
-                    <span class="pill-disc">DESCARTADO / EXTERNO (YAGNI)</span>
-                    <code>RADAR-06</code>
-                  </div>
-                  <div class="topic-title">Antigravity Mobile, novos plugins Marketplace e /theme (App v2.43.0 / llms.txt)</div>
-                  <div class="topic-summary">Mobile (docs/mobile/*, download?os=android/ios, apps, cli/agent-view), Robotics x5, Stitch Design e Earth Science não alteram contratos do CEH. Plugin /theme (matrix-jetbrains-macos) validado externamente em projeto próprio.</div>
-                  <div class="topic-evidence">Filtro Ponytail · 0 B em always_on · zero alteração no Core</div>
-                </div>
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">INCORPORADO (DOC)</span>
+                        <code>RADAR-05</code>
+                      </div>
+                      <div class="topic-title">Nova página oficial antigravity.google/docs/cli/hub/ (llms.txt)</div>
+                      <div class="topic-summary">Única URL nova relevante em 24/12; indexada em RESEARCH-SOURCES.md e RESEARCH-SOURCES_EN.md sem impacto em código ou always_on.</div>
+                      <div class="topic-evidence">radar-check.py 2026-12-24 · RESEARCH-SOURCES*.md</div>
+                    </div>
 
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">PASS (9/9 HOST)</span>
-                    <code>EXPERIENCE-TRIGGERS</code>
-                  </div>
-                  <div class="topic-title">Saúde local 9/9 PASS e manutenção de OPT-002, OPT-003 e HOOK-OPT-03</div>
-                  <div class="topic-summary">Nenhum gatilho de aposentadoria acionado neste ciclo. drift-check.sh no host confirmou PASS 9/9 (always_on 5.466 / 22.000 B, 22 user skills 0 WARN/FAIL/INFO).</div>
-                  <div class="topic-evidence">drift-check.sh --json (host) EXIT=0</div>
-                </div>
-                </div>
-                </div>
-              </td>
-            </tr>
+                    <div class="topic-card topic-discarded">
+                      <div class="topic-head">
+                        <span class="pill-disc">DESCARTADO / EXTERNO (YAGNI)</span>
+                        <code>RADAR-06</code>
+                      </div>
+                      <div class="topic-title">Antigravity Mobile, novos plugins Marketplace e /theme (App v2.43.0 / llms.txt)</div>
+                      <div class="topic-summary">Mobile (docs/mobile/*, download?os=android/ios, apps, cli/agent-view), Robotics x5, Stitch Design e Earth Science não alteram contratos do CEH. Plugin /theme (matrix-jetbrains-macos) validado externamente em projeto próprio.</div>
+                      <div class="topic-evidence">Filtro Ponytail · 0 B em always_on · zero alteração no Core</div>
+                    </div>
 
-            <tr class="summary-row" data-target="detail-1">
-              <td>
-                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-1">
-                  <span class="chev" aria-hidden="true">▸</span>
-                  <span class="desc-text">Ciclo Onda 5 &amp; Firecrawl/Alexandria — Faixa Informativa 500L/5K, build-mcp-servers.md, Poda de Skills e Baseline Congelado</span>
-                </button>
-              </td>
-              <td>
-                <div class="slug-code"><code>ciclo-2026-12-21-firecrawl-alexandria-500l-mcp</code></div>
-                <a class="open-link" href="./2026-12-21-radar-report.html">Abrir relatorio completo ↗</a>
-              </td>
-              <td class="date-cell">21/12/2026 09:01</td>
-              <td><span class="pill-imp">4 implementado(s)</span> <span class="pill-disc">0 descartado(s)</span></td>
-            </tr>
-            <tr id="detail-1" class="detail-row" hidden>
-              <td colspan="4">
-                <div class="detail-box">
-                  <div class="detail-head">
-                    <strong>Super Resumo dos Topicos Macros</strong>
-                    <a class="open-link" href="./2026-12-21-radar-report.html">Ver relatorio completo (39 KB) ↗</a>
-                  </div>
-                  <div class="topics-grid">
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">IMPLEMENTADO</span>
-                    <code>RADAR-2026-12-21</code>
-                  </div>
-                  <div class="topic-title">Dossiê Firecrawl/Alexandria + faixa informativa 500L/5K no Check [8/9]</div>
-                  <div class="topic-summary">Dossiê aprofundado persistido em reports/radar/2026-12-21-deep-radar-dossier.md; RESEARCH-SOURCES*.md atualizados; faixa não-bloqueante upstream_info adicionada em scripts/drift-check.sh.</div>
-                  <div class="topic-evidence">Commit 9eb0736 · 19/19 unittest OK · drift-check PASS (exit 0)</div>
-                </div>
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">PASS (9/9 HOST)</span>
+                        <code>EXPERIENCE-TRIGGERS</code>
+                      </div>
+                      <div class="topic-title">Saúde local 9/9 PASS e manutenção de OPT-002, OPT-003 e HOOK-OPT-03</div>
+                      <div class="topic-summary">Nenhum gatilho de aposentadoria acionado neste ciclo. drift-check.sh no host confirmou PASS 9/9 (always_on 5.466 / 22.000 B, 22 user skills 0 WARN/FAIL/INFO).</div>
+                      <div class="topic-evidence">drift-check.sh --json (host) EXIT=0</div>
+                    </div>
+                    </div>
+                    </div>
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </section>
 
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">INCORPORADO</span>
-                    <code>BUILD-MCP-SERVERS</code>
-                  </div>
-                  <div class="topic-title">Nova especificação oficial antigravity.google/docs/build-mcp-servers.md</div>
-                  <div class="topic-summary">Espelho oficial inspecionado (stdio / Streamable HTTP sem HTTP+SSE legado, OAuth PKCE/CIMD/DCR, lazy loading e timeouts 5m/3m) e adicionado em RESEARCH-SOURCES*.md; 04-backlog-evolucao.md consolidado com a Onda 5.</div>
-                  <div class="topic-evidence">Commit ce6636f · baseline .ceh/radar-baseline.json congelado (195 URLs)</div>
+            <section class="version-group">
+              <div class="version-head">
+                <div class="version-title-wrap">
+                  <span class="version-badge">App v2.42.0 · CLI agy 1.6.0–1.6.1</span>
+                  <span class="version-count">3 relatorios</span>
                 </div>
+                <div class="version-stats">
+                  <span class="pill-imp">10 implementado(s)</span>
+                  <span class="pill-disc">0 descartado(s)</span>
+                </div>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Descricao</th>
+                    <th>Slug / Relatorio</th>
+                    <th>Data (PT-BR)</th>
+                    <th>Decisoes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                <tr class="summary-row" data-target="detail-1">
+                  <td>
+                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-1">
+                      <span class="chev" aria-hidden="true">▸</span>
+                      <span class="desc-text">Ciclo Onda 5 &amp; Firecrawl/Alexandria — Faixa Informativa 500L/5K, build-mcp-servers.md, Poda de Skills e Baseline Congelado</span>
+                    </button>
+                  </td>
+                  <td>
+                    <div class="slug-code"><code>ciclo-2026-12-21-firecrawl-alexandria-500l-mcp</code></div>
+                    <a class="open-link" href="./2026-12-21-radar-report.html">Abrir relatorio completo ↗</a>
+                  </td>
+                  <td class="date-cell">21/12/2026 09:01</td>
+                  <td><span class="pill-imp">4 implementado(s)</span> <span class="pill-disc">0 descartado(s)</span></td>
+                </tr>
+                <tr id="detail-1" class="detail-row" hidden>
+                  <td colspan="4">
+                    <div class="detail-box">
+                      <div class="detail-head">
+                        <strong>Super Resumo dos Topicos Macros</strong>
+                        <a class="open-link" href="./2026-12-21-radar-report.html">Ver relatorio completo (39 KB) ↗</a>
+                      </div>
+                      <div class="topics-grid">
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">IMPLEMENTADO</span>
+                        <code>RADAR-2026-12-21</code>
+                      </div>
+                      <div class="topic-title">Dossiê Firecrawl/Alexandria + faixa informativa 500L/5K no Check [8/9]</div>
+                      <div class="topic-summary">Dossiê aprofundado persistido em reports/radar/2026-12-21-deep-radar-dossier.md; RESEARCH-SOURCES*.md atualizados; faixa não-bloqueante upstream_info adicionada em scripts/drift-check.sh.</div>
+                      <div class="topic-evidence">Commit 9eb0736 · 19/19 unittest OK · drift-check PASS (exit 0)</div>
+                    </div>
 
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">VALIDADO (0 CÓDIGO)</span>
-                    <code>ROUTE-03</code>
-                  </div>
-                  <div class="topic-title">Diagnóstico NoulAnswer (Gemini Decision 2): confidence 0.5384</div>
-                  <div class="topic-summary">Contrato oficial gemini-api-docs confirma confidence = max(noul, 1 - noul); 0.5384 é incerteza calibrada legítima (~54/46), sem bug de escala em radar-check.py.</div>
-                  <div class="topic-evidence">Documentado em reports/radar/firecrawl-ingestion-plan.md</div>
-                </div>
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">INCORPORADO</span>
+                        <code>BUILD-MCP-SERVERS</code>
+                      </div>
+                      <div class="topic-title">Nova especificação oficial antigravity.google/docs/build-mcp-servers.md</div>
+                      <div class="topic-summary">Espelho oficial inspecionado (stdio / Streamable HTTP sem HTTP+SSE legado, OAuth PKCE/CIMD/DCR, lazy loading e timeouts 5m/3m) e adicionado em RESEARCH-SOURCES*.md; 04-backlog-evolucao.md consolidado com a Onda 5.</div>
+                      <div class="topic-evidence">Commit ce6636f · baseline .ceh/radar-baseline.json congelado (195 URLs)</div>
+                    </div>
 
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">IMPLEMENTADO</span>
-                    <code>NEXT-SKILLS-500L</code>
-                  </div>
-                  <div class="topic-title">Poda progressive disclosure: graphify e laravel-frontend-design (&lt;500L / &lt;5K tok)</div>
-                  <div class="topic-summary">Extraídos Steps 4–9 de graphify/SKILL.md para references/execution-steps.md e templates Blade/Filament de laravel-frontend-design/SKILL.md para references/templates-blade-filament.md.</div>
-                  <div class="topic-evidence">drift-check Check [8/9] PASS (0 WARN, 0 FAIL, 0 INFO)</div>
-                </div>
-                </div>
-                </div>
-              </td>
-            </tr>
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">VALIDADO (0 CÓDIGO)</span>
+                        <code>ROUTE-03</code>
+                      </div>
+                      <div class="topic-title">Diagnóstico NoulAnswer (Gemini Decision 2): confidence 0.5384</div>
+                      <div class="topic-summary">Contrato oficial gemini-api-docs confirma confidence = max(noul, 1 - noul); 0.5384 é incerteza calibrada legítima (~54/46), sem bug de escala em radar-check.py.</div>
+                      <div class="topic-evidence">Documentado em reports/radar/firecrawl-ingestion-plan.md</div>
+                    </div>
 
-            <tr class="summary-row" data-target="detail-2">
-              <td>
-                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-2">
-                  <span class="chev" aria-hidden="true">▸</span>
-                  <span class="desc-text">Ciclo Pós-Onda 4 — Consolidação App v2.42.0 (hub-2.42.0) / CLI v1.6.0, W4-01..W4-03 Concluídos e Baseline Congelado</span>
-                </button>
-              </td>
-              <td>
-                <div class="slug-code"><code>ciclo-v2-42-pos-onda4-baseline-congelado</code></div>
-                <a class="open-link" href="./2026-12-18-radar-report.html">Abrir relatorio completo ↗</a>
-              </td>
-              <td class="date-cell">18/12/2026 15:30</td>
-              <td><span class="pill-imp">3 implementado(s)</span> <span class="pill-disc">0 descartado(s)</span></td>
-            </tr>
-            <tr id="detail-2" class="detail-row" hidden>
-              <td colspan="4">
-                <div class="detail-box">
-                  <div class="detail-head">
-                    <strong>Super Resumo dos Topicos Macros</strong>
-                    <a class="open-link" href="./2026-12-18-radar-report.html">Ver relatorio completo (35 KB) ↗</a>
-                  </div>
-                  <div class="topics-grid">
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">IMPLEMENTADO (PR #2/#3)</span>
-                    <code>W4-01</code>
-                  </div>
-                  <div class="topic-title">Eval A/B gemini-decision-1 vs gemini-decision-2 + Multimodal (benchmark-antigravity)</div>
-                  <div class="topic-summary">Bateria probe eval-decision concluída em LIVE_API (12/12 100%, P95 1020.80 ms vs 1257.01 ms; multimodal 373.66 ms vs 1449.02 ms; custo $0.001170).</div>
-                  <div class="topic-evidence">benchmark-antigravity main @ 9adcb92 · 30/30 pytest PASS</div>
-                </div>
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">IMPLEMENTADO</span>
+                        <code>NEXT-SKILLS-500L</code>
+                      </div>
+                      <div class="topic-title">Poda progressive disclosure: graphify e laravel-frontend-design (&lt;500L / &lt;5K tok)</div>
+                      <div class="topic-summary">Extraídos Steps 4–9 de graphify/SKILL.md para references/execution-steps.md e templates Blade/Filament de laravel-frontend-design/SKILL.md para references/templates-blade-filament.md.</div>
+                      <div class="topic-evidence">drift-check Check [8/9] PASS (0 WARN, 0 FAIL, 0 INFO)</div>
+                    </div>
+                    </div>
+                    </div>
+                  </td>
+                </tr>
 
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">IMPLEMENTADO (PR #8/#9)</span>
-                    <code>W4-02</code>
-                  </div>
-                  <div class="topic-title">Arquivamento formal de OPT-005 em EXPERIENCE.md (enhancements)</div>
-                  <div class="topic-summary">OPT-005 marcado como ARQUIVADO (SEM REGISTRO) preservando fatos históricos de rtk e Headroom sem inferência.</div>
-                  <div class="topic-evidence">antigravity-harness-enhancements main @ f1a1368 · 34/34 testes PASS</div>
-                </div>
+                <tr class="summary-row" data-target="detail-2">
+                  <td>
+                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-2">
+                      <span class="chev" aria-hidden="true">▸</span>
+                      <span class="desc-text">Ciclo Pós-Onda 4 — Consolidação App v2.42.0 (hub-2.42.0) / CLI v1.6.0, W4-01..W4-03 Concluídos e Baseline Congelado</span>
+                    </button>
+                  </td>
+                  <td>
+                    <div class="slug-code"><code>ciclo-v2-42-pos-onda4-baseline-congelado</code></div>
+                    <a class="open-link" href="./2026-12-18-radar-report.html">Abrir relatorio completo ↗</a>
+                  </td>
+                  <td class="date-cell">18/12/2026 15:30</td>
+                  <td><span class="pill-imp">3 implementado(s)</span> <span class="pill-disc">0 descartado(s)</span></td>
+                </tr>
+                <tr id="detail-2" class="detail-row" hidden>
+                  <td colspan="4">
+                    <div class="detail-box">
+                      <div class="detail-head">
+                        <strong>Super Resumo dos Topicos Macros</strong>
+                        <a class="open-link" href="./2026-12-18-radar-report.html">Ver relatorio completo (35 KB) ↗</a>
+                      </div>
+                      <div class="topics-grid">
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">IMPLEMENTADO (PR #2/#3)</span>
+                        <code>W4-01</code>
+                      </div>
+                      <div class="topic-title">Eval A/B gemini-decision-1 vs gemini-decision-2 + Multimodal (benchmark-antigravity)</div>
+                      <div class="topic-summary">Bateria probe eval-decision concluída em LIVE_API (12/12 100%, P95 1020.80 ms vs 1257.01 ms; multimodal 373.66 ms vs 1449.02 ms; custo $0.001170).</div>
+                      <div class="topic-evidence">benchmark-antigravity main @ 9adcb92 · 30/30 pytest PASS</div>
+                    </div>
 
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">IMPLEMENTADO</span>
-                    <code>W4-03</code>
-                  </div>
-                  <div class="topic-title">Revalidação ADR-003 (App v2.42.0 / hub-2.42.0 / agy 1.6.0) e baseline congelado</div>
-                  <div class="topic-summary">PARITY-MATRIX.md e radar-baseline.json atualizados; badge Needs review sem bloqueio nos plugins locais e plugin parceiro Graphify descartado por YAGNI.</div>
-                  <div class="topic-evidence">antigravity_world main @ 68f8061 · drift-check 6/6 PASS · 12/12 unittest PASS</div>
-                </div>
-                </div>
-                </div>
-              </td>
-            </tr>
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">IMPLEMENTADO (PR #8/#9)</span>
+                        <code>W4-02</code>
+                      </div>
+                      <div class="topic-title">Arquivamento formal de OPT-005 em EXPERIENCE.md (enhancements)</div>
+                      <div class="topic-summary">OPT-005 marcado como ARQUIVADO (SEM REGISTRO) preservando fatos históricos de rtk e Headroom sem inferência.</div>
+                      <div class="topic-evidence">antigravity-harness-enhancements main @ f1a1368 · 34/34 testes PASS</div>
+                    </div>
 
-            <tr class="summary-row" data-target="detail-3">
-              <td>
-                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-3">
-                  <span class="chev" aria-hidden="true">▸</span>
-                  <span class="desc-text">Ciclo Google-First App v2.42.0 (local 2.41.3 / hub-2.41.3) &amp; CLI v1.6.0 — Paridade ADR-003, Workspace Trust e Anti-Over-Scaffolding</span>
-                </button>
-              </td>
-              <td>
-                <div class="slug-code"><code>ciclo-v2-42-cli-1-6-0-workspace-trust-paridade</code></div>
-                <a class="open-link" href="./2026-12-17-radar-report.html">Abrir relatorio completo ↗</a>
-              </td>
-              <td class="date-cell">17/12/2026 22:00</td>
-              <td><span class="pill-imp">3 implementado(s)</span> <span class="pill-disc">0 descartado(s)</span></td>
-            </tr>
-            <tr id="detail-3" class="detail-row" hidden>
-              <td colspan="4">
-                <div class="detail-box">
-                  <div class="detail-head">
-                    <strong>Super Resumo dos Topicos Macros</strong>
-                    <a class="open-link" href="./2026-12-17-radar-report.html">Ver relatorio completo (37 KB) ↗</a>
-                  </div>
-                  <div class="topics-grid">
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">MANTIDO (0 CÓDIGO)</span>
-                    <code>RADAR-01</code>
-                  </div>
-                  <div class="topic-title">Hardening nativo (env-hijack / symlink / OAuth) vs Elos 1-3 do Harness</div>
-                  <div class="topic-summary">Runtime bloqueia env-hijack e credenciais OAuth nativamente, mas não substitui safety-gate.py (DEV/HML/PRD), OPT-002 (killpg), HOOK-OPT-03 (rtk) nem HOOK-OPT-04 (AST run_workflow).</div>
-                  <div class="topic-evidence">EXPERIENCE.md sem gatilho obsoleto · always_on 5.466 / 22.000 B</div>
-                </div>
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">IMPLEMENTADO</span>
+                        <code>W4-03</code>
+                      </div>
+                      <div class="topic-title">Revalidação ADR-003 (App v2.42.0 / hub-2.42.0 / agy 1.6.0) e baseline congelado</div>
+                      <div class="topic-summary">PARITY-MATRIX.md e radar-baseline.json atualizados; badge Needs review sem bloqueio nos plugins locais e plugin parceiro Graphify descartado por YAGNI.</div>
+                      <div class="topic-evidence">antigravity_world main @ 68f8061 · drift-check 6/6 PASS · 12/12 unittest PASS</div>
+                    </div>
+                    </div>
+                    </div>
+                  </td>
+                </tr>
 
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">IMPLEMENTADO (W4-03)</span>
-                    <code>RADAR-02</code>
-                  </div>
-                  <div class="topic-title">Revalidação ADR-003 (App 2.42.0 / hub-2.42.0 / agy 1.6.0) + Marketplace Graphify</div>
-                  <div class="topic-summary">PARITY-MATRIX.md e 04-backlog-evolucao.md validados em App 2.42.0 (hub-2.42.0) e CLI agy 1.6.0 sem bloqueio de Needs review; plugin parceiro Graphify descartado por YAGNI frente ao graphify-mcp 0.9.130.</div>
-                  <div class="topic-evidence">uv run probe parity PASS · drift-check 6/6 PASS · 12/12 unittest PASS</div>
-                </div>
+                <tr class="summary-row" data-target="detail-3">
+                  <td>
+                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-3">
+                      <span class="chev" aria-hidden="true">▸</span>
+                      <span class="desc-text">Ciclo Google-First App v2.42.0 (local 2.41.3 / hub-2.41.3) &amp; CLI v1.6.0 — Paridade ADR-003, Workspace Trust e Anti-Over-Scaffolding</span>
+                    </button>
+                  </td>
+                  <td>
+                    <div class="slug-code"><code>ciclo-v2-42-cli-1-6-0-workspace-trust-paridade</code></div>
+                    <a class="open-link" href="./2026-12-17-radar-report.html">Abrir relatorio completo ↗</a>
+                  </td>
+                  <td class="date-cell">17/12/2026 22:00</td>
+                  <td><span class="pill-imp">3 implementado(s)</span> <span class="pill-disc">0 descartado(s)</span></td>
+                </tr>
+                <tr id="detail-3" class="detail-row" hidden>
+                  <td colspan="4">
+                    <div class="detail-box">
+                      <div class="detail-head">
+                        <strong>Super Resumo dos Topicos Macros</strong>
+                        <a class="open-link" href="./2026-12-17-radar-report.html">Ver relatorio completo (37 KB) ↗</a>
+                      </div>
+                      <div class="topics-grid">
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">MANTIDO (0 CÓDIGO)</span>
+                        <code>RADAR-01</code>
+                      </div>
+                      <div class="topic-title">Hardening nativo (env-hijack / symlink / OAuth) vs Elos 1-3 do Harness</div>
+                      <div class="topic-summary">Runtime bloqueia env-hijack e credenciais OAuth nativamente, mas não substitui safety-gate.py (DEV/HML/PRD), OPT-002 (killpg), HOOK-OPT-03 (rtk) nem HOOK-OPT-04 (AST run_workflow).</div>
+                      <div class="topic-evidence">EXPERIENCE.md sem gatilho obsoleto · always_on 5.466 / 22.000 B</div>
+                    </div>
 
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">VERIFICADO (WORKSPACE TRUST)</span>
-                    <code>RADAR-03</code>
-                  </div>
-                  <div class="topic-title">12 novas URLs em llms.txt: workspace-trust.md incorporado; Business/Teams descartados</div>
-                  <div class="topic-summary">docs/workspace-trust.md lido e indexado em RESEARCH-SOURCES.md (confirma que configs globais em ~/.gemini/config/ permanecem ativas em Restricted Mode); 11 URLs Business/API descartadas por YAGNI.</div>
-                  <div class="topic-evidence">HTTP 200 workspace-trust.md · radar-baseline.json congelado com 191 URLs</div>
-                </div>
-                </div>
-                </div>
-              </td>
-            </tr>
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">IMPLEMENTADO (W4-03)</span>
+                        <code>RADAR-02</code>
+                      </div>
+                      <div class="topic-title">Revalidação ADR-003 (App 2.42.0 / hub-2.42.0 / agy 1.6.0) + Marketplace Graphify</div>
+                      <div class="topic-summary">PARITY-MATRIX.md e 04-backlog-evolucao.md validados em App 2.42.0 (hub-2.42.0) e CLI agy 1.6.0 sem bloqueio de Needs review; plugin parceiro Graphify descartado por YAGNI frente ao graphify-mcp 0.9.130.</div>
+                      <div class="topic-evidence">uv run probe parity PASS · drift-check 6/6 PASS · 12/12 unittest PASS</div>
+                    </div>
 
-            <tr class="summary-row" data-target="detail-4">
-              <td>
-                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-4">
-                  <span class="chev" aria-hidden="true">▸</span>
-                  <span class="desc-text">Ciclo Google-First App v2.41.0 (hub-2.40.1) / CLI v1.5.31 — Ganhos Nativos (0 Código), Revalidação ADR-003 e Novos Índices llms.txt</span>
-                </button>
-              </td>
-              <td>
-                <div class="slug-code"><code>ciclo-v2-41-cli-1-5-31-paridade-ganhos-nativos</code></div>
-                <a class="open-link" href="./2026-12-15-radar-report.html">Abrir relatorio completo ↗</a>
-              </td>
-              <td class="date-cell">15/12/2026 00:22</td>
-              <td><span class="pill-imp">2 implementado(s)</span> <span class="pill-disc">1 descartado(s)</span></td>
-            </tr>
-            <tr id="detail-4" class="detail-row" hidden>
-              <td colspan="4">
-                <div class="detail-box">
-                  <div class="detail-head">
-                    <strong>Super Resumo dos Topicos Macros</strong>
-                    <a class="open-link" href="./2026-12-15-radar-report.html">Ver relatorio completo (42 KB) ↗</a>
-                  </div>
-                  <div class="topics-grid">
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">IMPLEMENTADO</span>
-                    <code>RADAR-05</code>
-                  </div>
-                  <div class="topic-title">Revalidação ADR-003 (hub-2.40.1 / agy 1.5.31) + baseline App v2.41.0</div>
-                  <div class="topic-summary">PARITY-MATRIX.md e 04-backlog-evolucao.md revalidados em hub-2.40.1 / agy 1.5.31 (App v2.41.0 publicado em rollout gradual) e baseline congelado.</div>
-                  <div class="topic-evidence">drift-check 6/6 PASS · stat 600 mcp_config.json · 11/11 unittest PASS</div>
-                </div>
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">VERIFICADO (WORKSPACE TRUST)</span>
+                        <code>RADAR-03</code>
+                      </div>
+                      <div class="topic-title">12 novas URLs em llms.txt: workspace-trust.md incorporado; Business/Teams descartados</div>
+                      <div class="topic-summary">docs/workspace-trust.md lido e indexado em RESEARCH-SOURCES.md (confirma que configs globais em ~/.gemini/config/ permanecem ativas em Restricted Mode); 11 URLs Business/API descartadas por YAGNI.</div>
+                      <div class="topic-evidence">HTTP 200 workspace-trust.md · radar-baseline.json congelado com 191 URLs</div>
+                    </div>
+                    </div>
+                    </div>
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </section>
 
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">MANTIDO (0 CÓDIGO)</span>
-                    <code>RADAR-01-04</code>
-                  </div>
-                  <div class="topic-title">Absorção de ganhos nativos (CLI 1.5.31 / App v2.40.1-2.41.0) e manutenção dos Elos 1-3</div>
-                  <div class="topic-summary">Isolamento de cwd em scratch/ para hooks standalone, fim de HTTP_PROXY/SSL_CERT_FILE sem regra ativa, I/O incremental e paridade Desktop 2.0 absorvidos sem alterar Core ou dispatcher.</div>
-                  <div class="topic-evidence">always_on 20.600 / 22.000 B · EXPERIENCE.md sem gatilho obsoleto</div>
+            <section class="version-group">
+              <div class="version-head">
+                <div class="version-title-wrap">
+                  <span class="version-badge">App v2.41.0 · CLI agy 1.5.31</span>
+                  <span class="version-count">1 relatorio</span>
                 </div>
+                <div class="version-stats">
+                  <span class="pill-imp">2 implementado(s)</span>
+                  <span class="pill-disc">1 descartado(s)</span>
+                </div>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Descricao</th>
+                    <th>Slug / Relatorio</th>
+                    <th>Data (PT-BR)</th>
+                    <th>Decisoes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                <tr class="summary-row" data-target="detail-4">
+                  <td>
+                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-4">
+                      <span class="chev" aria-hidden="true">▸</span>
+                      <span class="desc-text">Ciclo Google-First App v2.41.0 (hub-2.40.1) / CLI v1.5.31 — Ganhos Nativos (0 Código), Revalidação ADR-003 e Novos Índices llms.txt</span>
+                    </button>
+                  </td>
+                  <td>
+                    <div class="slug-code"><code>ciclo-v2-41-cli-1-5-31-paridade-ganhos-nativos</code></div>
+                    <a class="open-link" href="./2026-12-15-radar-report.html">Abrir relatorio completo ↗</a>
+                  </td>
+                  <td class="date-cell">15/12/2026 00:22</td>
+                  <td><span class="pill-imp">2 implementado(s)</span> <span class="pill-disc">1 descartado(s)</span></td>
+                </tr>
+                <tr id="detail-4" class="detail-row" hidden>
+                  <td colspan="4">
+                    <div class="detail-box">
+                      <div class="detail-head">
+                        <strong>Super Resumo dos Topicos Macros</strong>
+                        <a class="open-link" href="./2026-12-15-radar-report.html">Ver relatorio completo (42 KB) ↗</a>
+                      </div>
+                      <div class="topics-grid">
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">IMPLEMENTADO</span>
+                        <code>RADAR-05</code>
+                      </div>
+                      <div class="topic-title">Revalidação ADR-003 (hub-2.40.1 / agy 1.5.31) + baseline App v2.41.0</div>
+                      <div class="topic-summary">PARITY-MATRIX.md e 04-backlog-evolucao.md revalidados em hub-2.40.1 / agy 1.5.31 (App v2.41.0 publicado em rollout gradual) e baseline congelado.</div>
+                      <div class="topic-evidence">drift-check 6/6 PASS · stat 600 mcp_config.json · 11/11 unittest PASS</div>
+                    </div>
 
-                <div class="topic-card topic-discarded">
-                  <div class="topic-head">
-                    <span class="pill-disc">MONITORADO / YAGNI</span>
-                    <code>RADAR-06</code>
-                  </div>
-                  <div class="topic-title">Novas entradas em llms.txt (docs/llms.txt, api/marketplace e 2 guias learn/*)</div>
-                  <div class="topic-summary">Endpoints machine-readable docs/llms.txt e api/marketplace incorporados ao baseline; tutoriais non-code draft-a-launch-brief e knowledge-work descartados por YAGNI.</div>
-                  <div class="topic-evidence">radar-baseline.json congelado com 182 URLs</div>
-                </div>
-                </div>
-                </div>
-              </td>
-            </tr>
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">MANTIDO (0 CÓDIGO)</span>
+                        <code>RADAR-01-04</code>
+                      </div>
+                      <div class="topic-title">Absorção de ganhos nativos (CLI 1.5.31 / App v2.40.1-2.41.0) e manutenção dos Elos 1-3</div>
+                      <div class="topic-summary">Isolamento de cwd em scratch/ para hooks standalone, fim de HTTP_PROXY/SSL_CERT_FILE sem regra ativa, I/O incremental e paridade Desktop 2.0 absorvidos sem alterar Core ou dispatcher.</div>
+                      <div class="topic-evidence">always_on 20.600 / 22.000 B · EXPERIENCE.md sem gatilho obsoleto</div>
+                    </div>
 
-            <tr class="summary-row" data-target="detail-5">
-              <td>
-                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-5">
-                  <span class="chev" aria-hidden="true">▸</span>
-                  <span class="desc-text">Ciclo Google-First v2.40.0 / CLI v1.5.30 — Hardening 0600 MCP, Guard AST run_workflow e Paridade APP 2.0</span>
-                </button>
-              </td>
-              <td>
-                <div class="slug-code"><code>ciclo-v2-40-mcp-0600-run-workflow-guard</code></div>
-                <a class="open-link" href="./2026-12-13-radar-report.html">Abrir relatorio completo ↗</a>
-              </td>
-              <td class="date-cell">13/12/2026 03:38</td>
-              <td><span class="pill-imp">4 implementado(s)</span> <span class="pill-disc">1 descartado(s)</span></td>
-            </tr>
-            <tr id="detail-5" class="detail-row" hidden>
-              <td colspan="4">
-                <div class="detail-box">
-                  <div class="detail-head">
-                    <strong>Super Resumo dos Topicos Macros</strong>
-                    <a class="open-link" href="./2026-12-13-radar-report.html">Ver relatorio completo (44 KB) ↗</a>
-                  </div>
-                  <div class="topics-grid">
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">IMPLEMENTADO</span>
-                    <code>RADAR-01</code>
-                  </div>
-                  <div class="topic-title">Hardening 0600 em ~/.gemini/config/mcp_config.json (bootstrap-workstation.sh)</div>
-                  <div class="topic-summary">Adicionado os.chmod(mcp_file, 0o600) e chmod 600 no bootstrap-workstation.sh; arquivo ativo endurecido de 644 para 600.</div>
-                  <div class="topic-evidence">stat 600 ~/.gemini/config/mcp_config.json · 0 B em always_on</div>
-                </div>
+                    <div class="topic-card topic-discarded">
+                      <div class="topic-head">
+                        <span class="pill-disc">MONITORADO / YAGNI</span>
+                        <code>RADAR-06</code>
+                      </div>
+                      <div class="topic-title">Novas entradas em llms.txt (docs/llms.txt, api/marketplace e 2 guias learn/*)</div>
+                      <div class="topic-summary">Endpoints machine-readable docs/llms.txt e api/marketplace incorporados ao baseline; tutoriais non-code draft-a-launch-brief e knowledge-work descartados por YAGNI.</div>
+                      <div class="topic-evidence">radar-baseline.json congelado com 182 URLs</div>
+                    </div>
+                    </div>
+                    </div>
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </section>
 
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">IMPLEMENTADO</span>
-                    <code>HOOK-OPT-04</code>
-                  </div>
-                  <div class="topic-title">Guard AST Top-Level Await para run_workflow em hooks_dispatcher.py</div>
-                  <div class="topic-summary">Homologado run_workflow no matcher de hooks.json e no hooks_dispatcher.py com ast.PyCF_ALLOW_TOP_LEVEL_AWAIT e validacao fail-closed de Script/ScriptPath.</div>
-                  <div class="topic-evidence">8/8 pytest PASS · EXPERIENCE.md atualizado (0 B em always_on)</div>
+            <section class="version-group">
+              <div class="version-head">
+                <div class="version-title-wrap">
+                  <span class="version-badge">App v2.40.0 · CLI agy 1.5.30</span>
+                  <span class="version-count">1 relatorio</span>
                 </div>
+                <div class="version-stats">
+                  <span class="pill-imp">4 implementado(s)</span>
+                  <span class="pill-disc">1 descartado(s)</span>
+                </div>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Descricao</th>
+                    <th>Slug / Relatorio</th>
+                    <th>Data (PT-BR)</th>
+                    <th>Decisoes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                <tr class="summary-row" data-target="detail-5">
+                  <td>
+                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-5">
+                      <span class="chev" aria-hidden="true">▸</span>
+                      <span class="desc-text">Ciclo Google-First v2.40.0 / CLI v1.5.30 — Hardening 0600 MCP, Guard AST run_workflow e Paridade APP 2.0</span>
+                    </button>
+                  </td>
+                  <td>
+                    <div class="slug-code"><code>ciclo-v2-40-mcp-0600-run-workflow-guard</code></div>
+                    <a class="open-link" href="./2026-12-13-radar-report.html">Abrir relatorio completo ↗</a>
+                  </td>
+                  <td class="date-cell">13/12/2026 03:38</td>
+                  <td><span class="pill-imp">4 implementado(s)</span> <span class="pill-disc">1 descartado(s)</span></td>
+                </tr>
+                <tr id="detail-5" class="detail-row" hidden>
+                  <td colspan="4">
+                    <div class="detail-box">
+                      <div class="detail-head">
+                        <strong>Super Resumo dos Topicos Macros</strong>
+                        <a class="open-link" href="./2026-12-13-radar-report.html">Ver relatorio completo (44 KB) ↗</a>
+                      </div>
+                      <div class="topics-grid">
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">IMPLEMENTADO</span>
+                        <code>RADAR-01</code>
+                      </div>
+                      <div class="topic-title">Hardening 0600 em ~/.gemini/config/mcp_config.json (bootstrap-workstation.sh)</div>
+                      <div class="topic-summary">Adicionado os.chmod(mcp_file, 0o600) e chmod 600 no bootstrap-workstation.sh; arquivo ativo endurecido de 644 para 600.</div>
+                      <div class="topic-evidence">stat 600 ~/.gemini/config/mcp_config.json · 0 B em always_on</div>
+                    </div>
 
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">IMPLEMENTADO</span>
-                    <code>RADAR-05</code>
-                  </div>
-                  <div class="topic-title">Revalidacao ADR-003 (hub-2.40.0 / agy 1.5.30) + parser agy changelog</div>
-                  <div class="topic-summary">PARITY-MATRIX.md atualizado para hub-2.40.0 / agy 1.5.30, radar-check.py integrado ao agy changelog local e baseline congelado.</div>
-                  <div class="topic-evidence">drift-check 6/6 PASS · 11/11 unittest PASS</div>
-                </div>
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">IMPLEMENTADO</span>
+                        <code>HOOK-OPT-04</code>
+                      </div>
+                      <div class="topic-title">Guard AST Top-Level Await para run_workflow em hooks_dispatcher.py</div>
+                      <div class="topic-summary">Homologado run_workflow no matcher de hooks.json e no hooks_dispatcher.py com ast.PyCF_ALLOW_TOP_LEVEL_AWAIT e validacao fail-closed de Script/ScriptPath.</div>
+                      <div class="topic-evidence">8/8 pytest PASS · EXPERIENCE.md atualizado (0 B em always_on)</div>
+                    </div>
 
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">MANTIDO (0 CODIGO)</span>
-                    <code>RADAR-02-04</code>
-                  </div>
-                  <div class="topic-title">Manutencao dos Elos 1-3 (safety-gate, OPT-002, OPT-003, HOOK-OPT-03) e always_on</div>
-                  <div class="topic-summary">Nenhuma aposentadoria acionada; orcamento always_on mantido em 20.600 / 22.000 B com zero alteracao no Core CEH.</div>
-                  <div class="topic-evidence">drift-check always_on 20.600 B · EXPERIENCE.md sem gatilho obsoleto</div>
-                </div>
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">IMPLEMENTADO</span>
+                        <code>RADAR-05</code>
+                      </div>
+                      <div class="topic-title">Revalidacao ADR-003 (hub-2.40.0 / agy 1.5.30) + parser agy changelog</div>
+                      <div class="topic-summary">PARITY-MATRIX.md atualizado para hub-2.40.0 / agy 1.5.30, radar-check.py integrado ao agy changelog local e baseline congelado.</div>
+                      <div class="topic-evidence">drift-check 6/6 PASS · 11/11 unittest PASS</div>
+                    </div>
 
-                <div class="topic-card topic-discarded">
-                  <div class="topic-head">
-                    <span class="pill-disc">DESCARTADO (SEM IMPACTO / YAGNI)</span>
-                    <code>RADAR-06</code>
-                  </div>
-                  <div class="topic-title">Tutorial build-3d-pop-out-poster-studio (llms.txt) e mcp-app-development (ui://)</div>
-                  <div class="topic-summary">Tutorial de app 3D de exemplo nao afeta o Harness; UIs de MCP Apps sao YAGNI frente a dashboard/ e studio/ existentes.</div>
-                  <div class="topic-evidence">Inspecao direta de build-3d-pop-out-poster-studio.md e mcp-app-development/SKILL.md</div>
-                </div>
-                </div>
-                </div>
-              </td>
-            </tr>
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">MANTIDO (0 CODIGO)</span>
+                        <code>RADAR-02-04</code>
+                      </div>
+                      <div class="topic-title">Manutencao dos Elos 1-3 (safety-gate, OPT-002, OPT-003, HOOK-OPT-03) e always_on</div>
+                      <div class="topic-summary">Nenhuma aposentadoria acionada; orcamento always_on mantido em 20.600 / 22.000 B com zero alteracao no Core CEH.</div>
+                      <div class="topic-evidence">drift-check always_on 20.600 B · EXPERIENCE.md sem gatilho obsoleto</div>
+                    </div>
 
-            <tr class="summary-row" data-target="detail-6">
-              <td>
-                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-6">
-                  <span class="chev" aria-hidden="true">▸</span>
-                  <span class="desc-text">Ciclo Google-First v2.39.0 — Poda always_on, Paridade APP 2.0, MCP Graphify e Probe de Segurança</span>
-                </button>
-              </td>
-              <td>
-                <div class="slug-code"><code>ciclo-v2-39-paridade-poda-always-on</code></div>
-                <a class="open-link" href="./2026-12-10-radar-report.html">Abrir relatorio completo ↗</a>
-              </td>
-              <td class="date-cell">10/12/2026 00:49</td>
-              <td><span class="pill-imp">4 implementado(s)</span> <span class="pill-disc">3 descartado(s)</span></td>
-            </tr>
-            <tr id="detail-6" class="detail-row" hidden>
-              <td colspan="4">
-                <div class="detail-box">
-                  <div class="detail-head">
-                    <strong>Super Resumo dos Topicos Macros</strong>
-                    <a class="open-link" href="./2026-12-10-radar-report.html">Ver relatorio completo (41 KB) ↗</a>
-                  </div>
-                  <div class="topics-grid">
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">IMPLEMENTADO</span>
-                    <code>RADAR-01</code>
-                  </div>
-                  <div class="topic-title">Poda always_on (RULE-OPT-02): macos-symlink-resolution.md -&gt; trigger: glob</div>
-                  <div class="topic-summary">Carga fixa caiu de 21.910 B para 20.600 B (-1.310 B, folga de 1.400 B) mantendo 100% da proteção em testes Python.</div>
-                  <div class="topic-evidence">Commit c1d9ad5 / 18aaba2 (enhancements) · drift-check 6/6 PASS</div>
-                </div>
+                    <div class="topic-card topic-discarded">
+                      <div class="topic-head">
+                        <span class="pill-disc">DESCARTADO (SEM IMPACTO / YAGNI)</span>
+                        <code>RADAR-06</code>
+                      </div>
+                      <div class="topic-title">Tutorial build-3d-pop-out-poster-studio (llms.txt) e mcp-app-development (ui://)</div>
+                      <div class="topic-summary">Tutorial de app 3D de exemplo nao afeta o Harness; UIs de MCP Apps sao YAGNI frente a dashboard/ e studio/ existentes.</div>
+                      <div class="topic-evidence">Inspecao direta de build-3d-pop-out-poster-studio.md e mcp-app-development/SKILL.md</div>
+                    </div>
+                    </div>
+                    </div>
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </section>
 
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">IMPLEMENTADO</span>
-                    <code>RADAR-02-F1</code>
-                  </div>
-                  <div class="topic-title">Paridade APP Desktop 2.0 (hub-2.39.0) + fix permanente graphifyy[mcp]</div>
-                  <div class="topic-summary">9/10 componentes promovidos para OBSERVED em PARITY-MATRIX.md; MCP graphify 0.9.129 corrigido e blindado no bootstrap-workstation.sh.</div>
-                  <div class="topic-evidence">Commits 1cbc4b7 (world) e b40f5f7 / 18aaba2 (enhancements) · MCP graphify verde</div>
+            <section class="version-group">
+              <div class="version-head">
+                <div class="version-title-wrap">
+                  <span class="version-badge">App v2.39.0 · CLI agy 1.5.16</span>
+                  <span class="version-count">1 relatorio</span>
                 </div>
+                <div class="version-stats">
+                  <span class="pill-imp">4 implementado(s)</span>
+                  <span class="pill-disc">3 descartado(s)</span>
+                </div>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Descricao</th>
+                    <th>Slug / Relatorio</th>
+                    <th>Data (PT-BR)</th>
+                    <th>Decisoes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                <tr class="summary-row" data-target="detail-6">
+                  <td>
+                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-6">
+                      <span class="chev" aria-hidden="true">▸</span>
+                      <span class="desc-text">Ciclo Google-First v2.39.0 — Poda always_on, Paridade APP 2.0, MCP Graphify e Probe de Segurança</span>
+                    </button>
+                  </td>
+                  <td>
+                    <div class="slug-code"><code>ciclo-v2-39-paridade-poda-always-on</code></div>
+                    <a class="open-link" href="./2026-12-10-radar-report.html">Abrir relatorio completo ↗</a>
+                  </td>
+                  <td class="date-cell">10/12/2026 00:49</td>
+                  <td><span class="pill-imp">4 implementado(s)</span> <span class="pill-disc">3 descartado(s)</span></td>
+                </tr>
+                <tr id="detail-6" class="detail-row" hidden>
+                  <td colspan="4">
+                    <div class="detail-box">
+                      <div class="detail-head">
+                        <strong>Super Resumo dos Topicos Macros</strong>
+                        <a class="open-link" href="./2026-12-10-radar-report.html">Ver relatorio completo (41 KB) ↗</a>
+                      </div>
+                      <div class="topics-grid">
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">IMPLEMENTADO</span>
+                        <code>RADAR-01</code>
+                      </div>
+                      <div class="topic-title">Poda always_on (RULE-OPT-02): macos-symlink-resolution.md -&gt; trigger: glob</div>
+                      <div class="topic-summary">Carga fixa caiu de 21.910 B para 20.600 B (-1.310 B, folga de 1.400 B) mantendo 100% da proteção em testes Python.</div>
+                      <div class="topic-evidence">Commit c1d9ad5 / 18aaba2 (enhancements) · drift-check 6/6 PASS</div>
+                    </div>
 
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">VALIDADO (0 CÓDIGO)</span>
-                    <code>RADAR-04</code>
-                  </div>
-                  <div class="topic-title">Permissões consolidadas &amp; Sandbox (App v2.39.0 / CLI v1.5.16)</div>
-                  <div class="topic-summary">Probe determinístico e testes de precedência de segurança provaram zero regressão e zero conflito sem precisar editar hooks.</div>
-                  <div class="topic-evidence">uv run probe parity PASS · 26/26 pytest · 11/11 Elo 3 OK</div>
-                </div>
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">IMPLEMENTADO</span>
+                        <code>RADAR-02-F1</code>
+                      </div>
+                      <div class="topic-title">Paridade APP Desktop 2.0 (hub-2.39.0) + fix permanente graphifyy[mcp]</div>
+                      <div class="topic-summary">9/10 componentes promovidos para OBSERVED em PARITY-MATRIX.md; MCP graphify 0.9.129 corrigido e blindado no bootstrap-workstation.sh.</div>
+                      <div class="topic-evidence">Commits 1cbc4b7 (world) e b40f5f7 / 18aaba2 (enhancements) · MCP graphify verde</div>
+                    </div>
 
-                <div class="topic-card topic-implemented">
-                  <div class="topic-head">
-                    <span class="pill-imp">IMPLEMENTADO</span>
-                    <code>RADAR-DOCS</code>
-                  </div>
-                  <div class="topic-title">Filtro Ponytail no Handoff Google-First (RESEARCH-SOURCES EN/PT)</div>
-                  <div class="topic-summary">Incluídos apenas DeepMind Model Cards/Evals, raiz da Plataforma Gemini e nota de redirecionamentos verificados via HTTP.</div>
-                  <div class="topic-evidence">Commit 1cbc4b7 · 22/22 links HTTP 200</div>
-                </div>
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">VALIDADO (0 CÓDIGO)</span>
+                        <code>RADAR-04</code>
+                      </div>
+                      <div class="topic-title">Permissões consolidadas &amp; Sandbox (App v2.39.0 / CLI v1.5.16)</div>
+                      <div class="topic-summary">Probe determinístico e testes de precedência de segurança provaram zero regressão e zero conflito sem precisar editar hooks.</div>
+                      <div class="topic-evidence">uv run probe parity PASS · 26/26 pytest · 11/11 Elo 3 OK</div>
+                    </div>
 
-                <div class="topic-card topic-discarded">
-                  <div class="topic-head">
-                    <span class="pill-disc">DESCARTADO (YAGNI)</span>
-                    <code>RADAR-03</code>
-                  </div>
-                  <div class="topic-title">Migrar telemetria local (.jsonl) para OpenTelemetry Collector nativo</div>
-                  <div class="topic-summary">Exige subir collector próprio, não cobre CLI v1.5.16 e perde granularidade por Elo do hooks_dispatcher.py.</div>
-                  <div class="topic-evidence">Rejeitado pela Escada Ponytail v5 (evita over-engineering)</div>
-                </div>
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">IMPLEMENTADO</span>
+                        <code>RADAR-DOCS</code>
+                      </div>
+                      <div class="topic-title">Filtro Ponytail no Handoff Google-First (RESEARCH-SOURCES EN/PT)</div>
+                      <div class="topic-summary">Incluídos apenas DeepMind Model Cards/Evals, raiz da Plataforma Gemini e nota de redirecionamentos verificados via HTTP.</div>
+                      <div class="topic-evidence">Commit 1cbc4b7 · 22/22 links HTTP 200</div>
+                    </div>
 
-                <div class="topic-card topic-discarded">
-                  <div class="topic-head">
-                    <span class="pill-disc">NÃO IMPLEMENTADO</span>
-                    <code>RADAR-02-F2</code>
-                  </div>
-                  <div class="topic-title">Migrar empacotamento para Agent Plugins 1.1.0 (Fase 2)</div>
-                  <div class="topic-summary">Adiado até existir necessidade real de distribuir o plugin eliminando o bootstrap-workstation.sh imperativo.</div>
-                  <div class="topic-evidence">Decisão Ponytail: validar Fase 1 primeiro (concluída)</div>
-                </div>
+                    <div class="topic-card topic-discarded">
+                      <div class="topic-head">
+                        <span class="pill-disc">DESCARTADO (YAGNI)</span>
+                        <code>RADAR-03</code>
+                      </div>
+                      <div class="topic-title">Migrar telemetria local (.jsonl) para OpenTelemetry Collector nativo</div>
+                      <div class="topic-summary">Exige subir collector próprio, não cobre CLI v1.5.16 e perde granularidade por Elo do hooks_dispatcher.py.</div>
+                      <div class="topic-evidence">Rejeitado pela Escada Ponytail v5 (evita over-engineering)</div>
+                    </div>
 
-                <div class="topic-card topic-discarded">
-                  <div class="topic-head">
-                    <span class="pill-disc">DESCARTADO (YAGNI)</span>
-                    <code>HANDOFF-EXTRA</code>
-                  </div>
-                  <div class="topic-title">Adicionar 9 sublinks da Gemini API, 4 links de tuning e rota de 5 passos</div>
-                  <div class="topic-summary">Duplicaria o MCP gemini-api-docs já instalado e traria fine-tuning fora do escopo operacional do harness.</div>
-                  <div class="topic-evidence">Filtrado na revisão de RESEARCH-SOURCES.md</div>
-                </div>
-                </div>
-                </div>
-              </td>
-            </tr>
-            </tbody>
-    </table>
+                    <div class="topic-card topic-discarded">
+                      <div class="topic-head">
+                        <span class="pill-disc">NÃO IMPLEMENTADO</span>
+                        <code>RADAR-02-F2</code>
+                      </div>
+                      <div class="topic-title">Migrar empacotamento para Agent Plugins 1.1.0 (Fase 2)</div>
+                      <div class="topic-summary">Adiado até existir necessidade real de distribuir o plugin eliminando o bootstrap-workstation.sh imperativo.</div>
+                      <div class="topic-evidence">Decisão Ponytail: validar Fase 1 primeiro (concluída)</div>
+                    </div>
+
+                    <div class="topic-card topic-discarded">
+                      <div class="topic-head">
+                        <span class="pill-disc">DESCARTADO (YAGNI)</span>
+                        <code>HANDOFF-EXTRA</code>
+                      </div>
+                      <div class="topic-title">Adicionar 9 sublinks da Gemini API, 4 links de tuning e rota de 5 passos</div>
+                      <div class="topic-summary">Duplicaria o MCP gemini-api-docs já instalado e traria fine-tuning fora do escopo operacional do harness.</div>
+                      <div class="topic-evidence">Filtrado na revisão de RESEARCH-SOURCES.md</div>
+                    </div>
+                    </div>
+                    </div>
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </section>
+
   </div>
   <script>
     (function () {

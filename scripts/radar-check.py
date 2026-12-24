@@ -1178,85 +1178,135 @@ def update_reports_index(reports_dir: Path) -> Path:
         reverse=True,
     )
 
-    rows_html: list[str] = []
-    for idx, p in enumerate(files):
+    grouped: dict[str, list[Path]] = {}
+    for p in files:
         meta = reports_meta.get(p.name, {})
-        desc = meta.get("description") or f"Execucao de auditoria Radar Check ({p.stem})"
-        slug = meta.get("slug") or p.stem
-        if meta.get("date_ptbr"):
-            date_ptbr = meta["date_ptbr"]
-        else:
-            mtime_dt = datetime.datetime.fromtimestamp(p.stat().st_mtime).astimezone()
-            date_ptbr = format_ptbr_datetime(mtime_dt)
+        vg = str(meta.get("version_group") or "").strip() or "Outros ciclos (sem versao)"
+        grouped.setdefault(vg, []).append(p)
 
-        topics = meta.get("topics") or []
-        imp_cnt = sum(1 for t in topics if t.get("status") == "implemented")
-        disc_cnt = sum(1 for t in topics if t.get("status") != "implemented")
+    # Ordena grupos pelo relatorio mais recente dentro de cada versao (nao exige sequencia continua)
+    ordered_groups = sorted(
+        grouped.items(),
+        key=lambda item: max(fp.name for fp in item[1]),
+        reverse=True,
+    )
 
-        status_badges = (
-            f'<span class="pill-imp">{imp_cnt} implementado(s)</span> '
-            f'<span class="pill-disc">{disc_cnt} descartado(s)</span>'
-            if topics
-            else '<span class="pill-neutral">Sem triagem</span>'
-        )
+    sections_html: list[str] = []
+    idx = 0
+    for vg, group_files in ordered_groups:
+        rows_html: list[str] = []
+        grp_imp = 0
+        grp_disc = 0
+        for p in group_files:
+            meta = reports_meta.get(p.name, {})
+            desc = meta.get("description") or f"Execucao de auditoria Radar Check ({p.stem})"
+            slug = meta.get("slug") or p.stem
+            if meta.get("date_ptbr"):
+                date_ptbr = meta["date_ptbr"]
+            else:
+                mtime_dt = datetime.datetime.fromtimestamp(p.stat().st_mtime).astimezone()
+                date_ptbr = format_ptbr_datetime(mtime_dt)
 
-        topic_cards: list[str] = []
-        for t in topics:
-            is_imp = t.get("status") == "implemented"
-            cls = "topic-implemented" if is_imp else "topic-discarded"
-            badge_cls = "pill-imp" if is_imp else "pill-disc"
-            topic_cards.append(
+            topics = meta.get("topics") or []
+            imp_cnt = sum(1 for t in topics if t.get("status") == "implemented")
+            disc_cnt = sum(1 for t in topics if t.get("status") != "implemented")
+            grp_imp += imp_cnt
+            grp_disc += disc_cnt
+
+            status_badges = (
+                f'<span class="pill-imp">{imp_cnt} implementado(s)</span> '
+                f'<span class="pill-disc">{disc_cnt} descartado(s)</span>'
+                if topics
+                else '<span class="pill-neutral">Sem triagem</span>'
+            )
+
+            topic_cards: list[str] = []
+            for t in topics:
+                is_imp = t.get("status") == "implemented"
+                cls = "topic-implemented" if is_imp else "topic-discarded"
+                badge_cls = "pill-imp" if is_imp else "pill-disc"
+                topic_cards.append(
+                    f"""
+                    <div class="topic-card {cls}">
+                      <div class="topic-head">
+                        <span class="{badge_cls}">{esc(t.get('status_label') or ('IMPLEMENTADO' if is_imp else 'DESCARTADO'))}</span>
+                        <code>{esc(t.get('id', ''))}</code>
+                      </div>
+                      <div class="topic-title">{esc(t.get('title', ''))}</div>
+                      <div class="topic-summary">{esc(t.get('summary', ''))}</div>
+                      <div class="topic-evidence">{esc(t.get('evidence', ''))}</div>
+                    </div>
+                    """
+                )
+
+            detail_body = (
+                f'<div class="topics-grid">{"".join(topic_cards)}</div>'
+                if topic_cards
+                else '<p class="muted" style="margin:0">Nenhum super resumo cadastrado para esta execucao em <code>decisions.json</code>.</p>'
+            )
+
+            detail_id = f"detail-{idx}"
+            idx += 1
+            rows_html.append(
                 f"""
-                <div class="topic-card {cls}">
-                  <div class="topic-head">
-                    <span class="{badge_cls}">{esc(t.get('status_label') or ('IMPLEMENTADO' if is_imp else 'DESCARTADO'))}</span>
-                    <code>{esc(t.get('id', ''))}</code>
-                  </div>
-                  <div class="topic-title">{esc(t.get('title', ''))}</div>
-                  <div class="topic-summary">{esc(t.get('summary', ''))}</div>
-                  <div class="topic-evidence">{esc(t.get('evidence', ''))}</div>
-                </div>
+                <tr class="summary-row" data-target="{detail_id}">
+                  <td>
+                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="{detail_id}">
+                      <span class="chev" aria-hidden="true">▸</span>
+                      <span class="desc-text">{esc(desc)}</span>
+                    </button>
+                  </td>
+                  <td>
+                    <div class="slug-code"><code>{esc(slug)}</code></div>
+                    <a class="open-link" href="./{esc(p.name)}">Abrir relatorio completo ↗</a>
+                  </td>
+                  <td class="date-cell">{esc(date_ptbr)}</td>
+                  <td>{status_badges}</td>
+                </tr>
+                <tr id="{detail_id}" class="detail-row" hidden>
+                  <td colspan="4">
+                    <div class="detail-box">
+                      <div class="detail-head">
+                        <strong>Super Resumo dos Topicos Macros</strong>
+                        <a class="open-link" href="./{esc(p.name)}">Ver relatorio completo ({p.stat().st_size // 1024} KB) ↗</a>
+                      </div>
+                      {detail_body}
+                    </div>
+                  </td>
+                </tr>
                 """
             )
 
-        detail_body = (
-            f'<div class="topics-grid">{"".join(topic_cards)}</div>'
-            if topic_cards
-            else '<p class="muted" style="margin:0">Nenhum super resumo cadastrado para esta execucao em <code>decisions.json</code>.</p>'
-        )
-
-        detail_id = f"detail-{idx}"
-        rows_html.append(
+        rel_label = "1 relatorio" if len(group_files) == 1 else f"{len(group_files)} relatorios"
+        sections_html.append(
             f"""
-            <tr class="summary-row" data-target="{detail_id}">
-              <td>
-                <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="{detail_id}">
-                  <span class="chev" aria-hidden="true">▸</span>
-                  <span class="desc-text">{esc(desc)}</span>
-                </button>
-              </td>
-              <td>
-                <div class="slug-code"><code>{esc(slug)}</code></div>
-                <a class="open-link" href="./{esc(p.name)}">Abrir relatorio completo ↗</a>
-              </td>
-              <td class="date-cell">{esc(date_ptbr)}</td>
-              <td>{status_badges}</td>
-            </tr>
-            <tr id="{detail_id}" class="detail-row" hidden>
-              <td colspan="4">
-                <div class="detail-box">
-                  <div class="detail-head">
-                    <strong>Super Resumo dos Topicos Macros</strong>
-                    <a class="open-link" href="./{esc(p.name)}">Ver relatorio completo ({p.stat().st_size // 1024} KB) ↗</a>
-                  </div>
-                  {detail_body}
+            <section class="version-group">
+              <div class="version-head">
+                <div class="version-title-wrap">
+                  <span class="version-badge">{esc(vg)}</span>
+                  <span class="version-count">{esc(rel_label)}</span>
                 </div>
-              </td>
-            </tr>
+                <div class="version-stats">
+                  <span class="pill-imp">{grp_imp} implementado(s)</span>
+                  <span class="pill-disc">{grp_disc} descartado(s)</span>
+                </div>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Descricao</th>
+                    <th>Slug / Relatorio</th>
+                    <th>Data (PT-BR)</th>
+                    <th>Decisoes</th>
+                  </tr>
+                </thead>
+                <tbody>{"".join(rows_html)}</tbody>
+              </table>
+            </section>
             """
         )
 
-    tbody_content = "".join(rows_html) or "<tr><td colspan='4'>Nenhum relatorio gerado ainda.</td></tr>"
+    groups_content = "".join(sections_html) or '<p class="muted">Nenhum relatorio gerado ainda.</p>'
 
     index_html = f"""<!DOCTYPE html>
 <html lang="pt-BR">
@@ -1301,27 +1351,23 @@ def update_reports_index(reports_dir: Path) -> Path:
     .topic-summary {{ font-size: 11.5px; margin-bottom: 5px; }}
     .topic-evidence {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.5px; opacity: 0.9; }}
     .muted {{ color: #71717a; }}
+    .version-group {{ margin-top: 18px; border: 1.5px solid #e4e4e7; border-radius: 12px; overflow: hidden; background: #fff; }}
+    .version-head {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; background: #18181b; color: #fafafa; }}
+    .version-title-wrap {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }}
+    .version-badge {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.5px; font-weight: 800; letter-spacing: 0.02em; }}
+    .version-count {{ font-size: 11.5px; color: #d4d4d8; }}
+    .version-stats {{ display: flex; gap: 6px; flex-wrap: wrap; }}
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>Historico de Relatorios — Radar Check CEH</h1>
-    <p class="lead">Clique em qualquer linha para expandir o super resumo dos topicos macros (implementados vs descartados) ou abra o relatorio completo.</p>
+    <p class="lead">Agrupado semanticamente por versao (changelog do aplicativo, sem exigir sequencia continua). Clique em qualquer linha para expandir os topicos macros.</p>
     <div class="legend">
       <span class="pill-imp">Implementado / Validado</span>
       <span class="pill-disc">Nao implementado / Descartado (inativo)</span>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Descricao</th>
-          <th>Slug / Relatorio</th>
-          <th>Data (PT-BR)</th>
-          <th>Decisoes</th>
-        </tr>
-      </thead>
-      <tbody>{tbody_content}</tbody>
-    </table>
+    {groups_content}
   </div>
   <script>
     (function () {{

@@ -324,6 +324,37 @@ class RadarCheckTests(unittest.TestCase):
             if orig is not None:
                 radar_check.os.environ["GEMINI_API_KEY"] = orig
 
+    def test_update_reports_index_groups_by_version_non_sequential(self) -> None:
+        rdir = self.tmp_dir / "radar"
+        rdir.mkdir()
+        (rdir / "2026-12-10-radar-report.html").write_text("<html>ok</html>", encoding="utf-8")
+        (rdir / "2026-12-18-radar-report.html").write_text("<html>ok</html>", encoding="utf-8")
+        (rdir / "2026-12-21-radar-report.html").write_text("<html>ok</html>", encoding="utf-8")
+        (rdir / "2026-12-24-radar-report.html").write_text("<html>ok</html>", encoding="utf-8")
+        (rdir / "decisions.json").write_text(
+            json.dumps(
+                {
+                    "hidden_files": [],
+                    "reports": {
+                        "2026-12-10-radar-report.html": {"version_group": "App v2.39.0", "description": "R1"},
+                        "2026-12-18-radar-report.html": {"version_group": "App v2.42.0", "description": "R2"},
+                        "2026-12-21-radar-report.html": {"version_group": "App v2.42.0", "description": "R3"},
+                        "2026-12-24-radar-report.html": {"version_group": "App v2.43.0", "description": "R4"},
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        idx_path = radar_check.update_reports_index(rdir)
+        html = idx_path.read_text(encoding="utf-8")
+        pos_43 = html.index("App v2.43.0")
+        pos_42 = html.index("App v2.42.0")
+        pos_39 = html.index("App v2.39.0")
+        self.assertLess(pos_43, pos_42)
+        self.assertLess(pos_42, pos_39)
+        self.assertIn("2 relatorios", html)
+        self.assertIn("1 relatorio", html)
+
 
 if __name__ == "__main__":
     unittest.main()
