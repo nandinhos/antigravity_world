@@ -3,7 +3,7 @@
 - **Escopo:** `ST-04` — Paridade entre superfícies do ecossistema Antigravity (`RADAR-02` Fase 1)
 - **ADR de Referência:** [ADR-003-paridade-app-ide-cli.md](ADRs/ADR-003-paridade-app-ide-cli.md)
 - **Validação Automatizada:** [scripts/drift-check.sh](scripts/drift-check.sh) (`Check [6/9] surface_parity` + `[7/9]–[9/9]` invariantes Onda 5)
-- **Última Validação no APP Desktop 2.0:** `2026-12-24` — cliente **`Antigravity App 2.43.0`** (`ANTIGRAVITY_LS_VERSION=hub-2.43.0` `OBSERVED`, CLI **`agy 1.6.3`**, WSL2 Linux).
+- **Última Validação no APP Desktop 2.0:** `2026-12-24` — cliente **`Antigravity App 2.43.0`** (`ANTIGRAVITY_LS_VERSION=hub-2.43.0` `OBSERVED`, CLI **`agy 1.6.4`**, WSL2 Linux).
 - **Política de Evidência:** Apenas estados comprovados por inspeção local, testes ou execução direta são marcados como `OBSERVED`. Qualquer item sem evidência direta na UI do Antigravity Desktop 2.0 é explicitamente marcado como `UNKNOWN`.
 
 ---
@@ -53,9 +53,10 @@
 | **Settings seccionadas & 16 plugins Marketplace** | `v2.42.0` | `N/A` | `UNKNOWN` | `UNKNOWN (doc)` | Mudanças visuais do release `v2.42.0` (`2026-12-17`); plugin parceiro Graphify já avaliado e descartado (`YAGNI`). |
 | **`/grill-me`, `/plan`, `/learn`, `/boost`, `/teamwork`** | `v2.40–v2.42` | `UNKNOWN` | `UNKNOWN` | `OBSERVED` (catálogo) | Comandos listados oficialmente nas instruções de sessão do cliente (`hub-2.42.0`). |
 
-### 1.5 Achados de Superfície (`App v2.43.0` / `hub-2.43.0` / `agy 1.6.2–1.6.3` — 2026-12-23..24)
+### 1.5 Achados de Superfície (`App v2.43.0` / `hub-2.43.0` / `agy 1.6.2–1.6.4` — 2026-12-23..24)
 
 1. **Precedência de permissões & *startup race* (`CLI v1.6.2–v1.6.3`, `OBSERVED` via changelog local):** regra `allow` salva não sobrescreve mais `ask` (`ask` sempre vence na sessão); modo `strict` solicita confirmação em downloads mesmo com `allow`; corrigido *startup race* entre `--dangerously-skip-permissions`, controles admin e `--sandbox`.
+2. **Fixes `CLI v1.6.4` (`OBSERVED`, `2026-12-24`):** seleção de `orchestrator.planner` / `orchestrator.executor` em `settings.json`, `/fork` isolado de `/swarm`, `agy plugin validate` oficial para validação local de plugins e clamping de `read_file` para vídeo/áudio.
 2. **Auditabilidade de `PreToolUse` `overwrite` & resiliência (`CLI v1.6.2–v1.6.3`, `OBSERVED`):** prompts e previews exibem o comando *reescrito* por hooks `PreToolUse` (alinhado ao Elo 3 / `rtk`); até `16` tool calls paralelas por turno; *compaction* lista skills já lidas; fixes de `git worktree` (subagentes/`/swarm`/`run_workflow`) com repos aninhados não rastreados e duplicação de `AGENTS.md` via symlink.
 3. **Validação `Auto mode` MCP `read-only` (`hub-2.43.0`, `2026-12-23..24`, `OBSERVED`):** em sessão com `Gemini Helium Médio` e modo **`Automático`**, chamadas `gemini-api-docs:gemini_search_docs` (`ChoiceAnswer`, `ScoreAnswer`) **pediram confirmação na UI** antes de executar (`FAIL` para auto-aprovação). `dev-memory:memory_create` (`scope: "personal"`) foi recusada pelo backend por escopo de token sem gravar registros. *Workspace Trust* e *sync bidirecional de plugins* permanecem `UNKNOWN (UI)`.
 4. **Saúde do Ecossistema (`drift-check.sh` no host, `2026-12-24`, `PASS 9/9`):** `always_on = 5.466 / 22.000 B`, `user_skills = 22` (`0 WARN / 0 FAIL / 0 INFO`), `rules_block = 1.750 / 20.000 tok`, `customizations_block = 2.641 / 20.000 tok`. Nenhum gatilho de aposentadoria acionado em `EXPERIENCE.md`.
