@@ -371,6 +371,23 @@ from pathlib import Path
 def est_tokens(num_bytes: int) -> int:
     return math.ceil(num_bytes / 4) if num_bytes > 0 else 0
 
+def strip_yaml_scalar(raw_val: str) -> str:
+    s = raw_val.strip()
+    if not s or s.startswith("#"):
+        return ""
+    if s[0] in ('"', "'"):
+        q = s[0]
+        idx = 1
+        while idx < len(s):
+            if s[idx] == "\\" and q == '"' and idx + 1 < len(s):
+                idx += 2
+                continue
+            if s[idx] == q:
+                return s[1:idx].strip()
+            idx += 1
+        return s[1:].strip()
+    return re.sub(r"\s+#.*$", "", s).strip()
+
 def parse_frontmatter_detailed(text: str) -> tuple[bool, dict[str, str], dict[str, str]]:
     lines = text.splitlines()
     if not lines or lines[0].strip() != "---":
@@ -387,10 +404,10 @@ def parse_frontmatter_detailed(text: str) -> tuple[bool, dict[str, str], dict[st
         if m:
             key = m.group(1).strip().lower()
             raw_val = m.group(2).strip()
-            val = raw_val.strip('"').strip("'")
+            val = strip_yaml_scalar(raw_val)
             data[key] = val
             current_key = key
-            if raw_val.startswith("[") and raw_val.endswith("]"):
+            if val.startswith("[") and val.endswith("]"):
                 val_types[key] = "list"
             else:
                 val_types[key] = "scalar"
@@ -1089,6 +1106,11 @@ else:
     print("  - Nenhum *.md orfao em subdiretorios de rules/")
 for err in c7["manifest_errors"]:
     print(f"  - Erro de manifest: {err}")
+fm_rule_errors = c7.get("frontmatter_errors") or []
+if fm_rule_errors:
+    print(f"  - Erros de frontmatter ({len(fm_rule_errors)}):")
+    for item in fm_rule_errors:
+        print(f"    * {item['file']} ({item['reason']})")
 
 c8 = w["skill_md_limits"]
 print("")
@@ -1102,8 +1124,16 @@ if c8["warn_skills"]:
     print(f"  - WARN ({len(c8['warn_skills'])}):")
     for item in c8["warn_skills"]:
         print(f"    * {item['path']} ({item['bytes']} B, {item['lines']} L)")
-if not c8["fail_skills"] and not c8["warn_skills"]:
+fm_skill_errors = c8.get("frontmatter_errors") or []
+if fm_skill_errors:
+    print(f"  - Erros de frontmatter ({len(fm_skill_errors)}):")
+    for item in fm_skill_errors:
+        print(f"    * {item['path']} ({','.join(item['reasons'])})")
+if not c8["fail_skills"] and not c8["warn_skills"] and not fm_skill_errors:
     print("  - Todas as user skills dentro do teto preventivo")
+fm_skill_warnings = c8.get("frontmatter_warnings") or []
+if fm_skill_warnings:
+    print(f"  - Alertas de frontmatter (informativo, nao-bloqueante): {len(fm_skill_warnings)}")
 ui = c8.get("upstream_info") or {}
 info_skills = ui.get("info_skills") or []
 if info_skills:
@@ -1121,7 +1151,10 @@ print(f"[9/9] Orcamentos separados de 20K tokens ({c9['estimator']}): {c9['statu
 print(f"  - Bloco Rules:          {rb['bytes']} B (~{rb['tokens_est']} / {rb['limit_tokens']} tokens, {rb['files_count']} arq, {rb['status']})")
 print(f"  - Bloco Customizations: {cb['bytes']} B (~{cb['tokens_est']} / {cb['limit_tokens']} tokens, {cb['status']})")
 for cat, info in cb["breakdown"].items():
-    print(f"    * {cat}: {info['count']} itens, {info['bytes']} B (~{info['tokens_est']} tokens)")
+    extra = ""
+    if cat == "mcp_servers" and info.get("eager_servers"):
+        extra = f" [eager: {','.join(info['eager_servers'])}]"
+    print(f"    * {cat}: {info['count']} itens, {info['bytes']} B (~{info['tokens_est']} tokens){extra}")
 PYEOF
 
 echo ""

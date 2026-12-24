@@ -278,6 +278,49 @@ class DriftCheckWave5Tests(unittest.TestCase):
         mcp_info = data["checks"]["token_budgets_20k"]["customizations_block"]["breakdown"]["mcp_servers"]
         self.assertEqual(mcp_info["eager_servers"], ["context-mode"])
 
+    def test_accepts_rule_trigger_with_inline_yaml_comment_and_quotes(self) -> None:
+        rt_enh_rules = self.home / ".gemini" / "config" / "rules"
+        (rt_enh_rules / "commented.md").write_text(
+            "---\ntrigger: always_on # load every session\n---\nRegra valida com comentario\n",
+            encoding="utf-8",
+        )
+        (rt_enh_rules / "quoted-comment.md").write_text(
+            '---\ntrigger: "model_decision" # sob demanda\n---\nRegra valida com aspas\n',
+            encoding="utf-8",
+        )
+
+        rc, data = self._run_json()
+        self.assertEqual(rc, 0)
+        c7 = data["checks"]["rules_shallow_scan"]
+        self.assertEqual(c7["status"], "PASS")
+        self.assertEqual(c7["frontmatter_errors"], [])
+
+    def test_text_output_renders_frontmatter_errors(self) -> None:
+        rt_enh_rules = self.home / ".gemini" / "config" / "rules"
+        (rt_enh_rules / "bad-trigger.md").write_text(
+            "---\ntrigger: invalido\n---\nRegra invalida\n",
+            encoding="utf-8",
+        )
+        sk = self.home / ".gemini" / "config" / "skills" / "no-desc-skill"
+        sk.mkdir(parents=True)
+        (sk / "SKILL.md").write_text(
+            "---\nname: no-desc-skill\n---\nBody sem description\n",
+            encoding="utf-8",
+        )
+
+        proc = subprocess.run(
+            ["bash", str(SCRIPT_PATH)],
+            env=self.env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("bad-trigger.md", proc.stdout)
+        self.assertIn("invalid_trigger:invalido", proc.stdout)
+        self.assertIn("no-desc-skill", proc.stdout)
+        self.assertIn("missing_description", proc.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
