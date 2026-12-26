@@ -3,7 +3,7 @@
 - **Escopo:** `ST-04` — Paridade entre superfícies do ecossistema Antigravity (`RADAR-02` Fase 1)
 - **ADR de Referência:** [ADR-003-paridade-app-ide-cli.md](ADRs/ADR-003-paridade-app-ide-cli.md)
 - **Validação Automatizada:** [scripts/drift-check.sh](scripts/drift-check.sh) (`Check [6/9] surface_parity` + `[7/9]–[9/9]` invariantes Onda 5)
-- **Última Validação no APP Desktop 2.0:** `2026-12-24` — cliente **`Antigravity App 2.43.0`** (`ANTIGRAVITY_LS_VERSION=hub-2.43.0` `OBSERVED`, CLI **`agy 1.6.4`**, WSL2 Linux).
+- **Última Validação no APP Desktop 2.0:** `2026-12-24` — cliente **`Antigravity App 2.43.0`** (`ANTIGRAVITY_LS_VERSION=hub-2.43.0` `OBSERVED`, CLI **`agy 1.6.4`**, WSL2 Linux). Radar oficial atualizado em `2026-12-25` (**`App v2.43.1`** em `changelog.md`; UI Desktop `2.43.1` ainda `UNKNOWN` local).
 - **Política de Evidência:** Apenas estados comprovados por inspeção local, testes ou execução direta são marcados como `OBSERVED`. Qualquer item sem evidência direta na UI do Antigravity Desktop 2.0 é explicitamente marcado como `UNKNOWN`.
 
 ---
@@ -53,7 +53,15 @@
 | **Settings seccionadas & 16 plugins Marketplace** | `v2.42.0` | `N/A` | `UNKNOWN` | `UNKNOWN (doc)` | Mudanças visuais do release `v2.42.0` (`2026-12-17`); plugin parceiro Graphify já avaliado e descartado (`YAGNI`). |
 | **`/grill-me`, `/plan`, `/learn`, `/boost`, `/teamwork`** | `v2.40–v2.42` | `UNKNOWN` | `UNKNOWN` | `OBSERVED` (catálogo) | Comandos listados oficialmente nas instruções de sessão do cliente (`hub-2.42.0`). |
 
-### 1.5 Achados de Superfície (`App v2.43.0` / `hub-2.43.0` / `agy 1.6.2–1.6.4` — 2026-12-23..24)
+### 1.5 Delta Radar Firecrawl & `radar-check.py` (`2026-12-25`)
+
+1. **`Antigravity App v2.43.1` (`24/12/2026`, `OBSERVED` via `firecrawl_scrape` de `changelog.md`):** fix que restaura `Settings > Appearance > Language` após sign-in/config updates tardios. (`v2.43.0` de `22/12/2026` introduziu Workspace Trust/Restricted Mode, sync bidirecional de plugins, `/theme`, auto-aprovação em Auto mode para MCP read-only, subagente em modelo Gemini específico e fix de Gemini Helium no Enterprise LLM Gateway.)
+2. **`Antigravity CLI v1.6.4` (`OBSERVED` via `agy changelog` local):** profundidade máxima padrão de subagentes reduzida de `10` para `5`; `/plugin` exige `y/Y` para aprovar hooks; `model.id` corrigido no JSON de statusline; novos settings `terminalTitle` e `showHeadlessSessions`; priorização de MCP tools sobre skills/workflows/subagentes no budget de 20k tokens. Topo público em `changelog.md` segue em `v1.5.30` (`12/12/2026`).
+3. **Fontes externas (`OBSERVED` via Firecrawl / Alexandria):** `aistudio.google.com/docs/changelog` sem entradas após `18/12/2026` (`Gemini Helium` GA); `antigravity-sdk-python` segue em `v0.1.24` (`2026-11-19`); `blog.google` publicou em `22/12/2026` o Q&A de pós-treino com Melvin Johnson ([`gemini-post-training-qa-melvin-johnson`](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson/) — cita `<1/1.000` ações desalinhadas e atalhos de código `3.2% → 1.2%` Hydrogen→Helium).
+4. **Higiene `llms.txt` & links (`2026-12-25`, `OBSERVED`):** `31/31` links oficiais `OK` (`0` quebrados); rota `/docs/ide/browser.md` atualizada para canônica `/docs/browser.md` em `RESEARCH-SOURCES.md` e `RESEARCH-SOURCES_EN.md`. Índice `llms.txt` passou de `201` para `191` URLs (`+1` `learn/build-cozy-main-street/`; `-11` removidas, incl. `ide/browser/`, `cli/acp/`, `cli/artifacts/`, `cli/title/`, `cli/credits/`, `cli/commands/codesearch/`, `agent-settings/`, `artifact-review/`).
+5. **Saúde do Ecossistema (`drift-check.sh` em `2026-12-25`, `PASS 9/9`):** `always_on = 5.466 / 22.000 B`, `rules_block = 1.591 / 20.000 tok`, `customizations_block = 2.104 / 20.000 tok`, `user_skills = 16`, `0` symlinks quebrados, `0` hardcoded paths. Telemetria 7 dias: `355` eventos (`355 allow`, `0 deny`, `0 overwrite`), média `47.11 ms`, `p95 = 97.03 ms`. Relatório completo: [2026-12-25-radar-report.html](./reports/radar/2026-12-25-radar-report.html).
+
+### 1.6 Achados de Superfície (`App v2.43.0` / `hub-2.43.0` / `agy 1.6.2–1.6.4` — 2026-12-23..24)
 
 1. **Precedência de permissões & *startup race* (`CLI v1.6.2–v1.6.3`, `OBSERVED` via changelog local):** regra `allow` salva não sobrescreve mais `ask` (`ask` sempre vence na sessão); modo `strict` solicita confirmação em downloads mesmo com `allow`; corrigido *startup race* entre `--dangerously-skip-permissions`, controles admin e `--sandbox`.
 2. **Fixes `CLI v1.6.4` (`OBSERVED`, `2026-12-24`):** seleção de `orchestrator.planner` / `orchestrator.executor` em `settings.json`, `/fork` isolado de `/swarm`, `agy plugin validate` oficial para validação local de plugins e clamping de `read_file` para vídeo/áudio.
@@ -65,7 +73,7 @@
 5. **Nova página em `llms.txt` (`2026-12-24`, `MONITORAR`):** `https://antigravity.google/docs/cli/hub/` adicionada a `RESEARCH-SOURCES.md` / `RESEARCH-SOURCES_EN.md` (`0 código`).
 6. **Custom Themes `/theme` (`hub-2.43.0`, `OBSERVED`):** plugin externo `~/.gemini/config/plugins/matrix-jetbrains-macos/` aplicado e validado funcionalmente pelo usuário fora do Core (`0 B` em `always_on`).
 
-### 1.6 Histórico Anterior (`APP Desktop 2.0` `hub-2.42.0` / `agy 1.6.1` — 2026-12-21)
+### 1.7 Histórico Anterior (`APP Desktop 2.0` `hub-2.42.0` / `agy 1.6.1` — 2026-12-21)
 
 1. **Rollout `App v2.42.0` & Badge *"Needs review"* (`PASS`):** cliente ativo em `ANTIGRAVITY_LS_VERSION=hub-2.42.0`; plugin `clearer-engineering` e `hooks_dispatcher.py` permanecem ativos sem bloqueio de pausa por hooks locais, com `always_on = 5.466 / 22.000 B` (`drift-check.sh 6/6 PASS`) e `probe parity PASS`.
 2. **Hardening MCP & Workspace Trust (`PASS`):** `~/.gemini/config/mcp_config.json` e `~/.gemini/antigravity/mcp_config.json` em `0600` (`stat 600`); `context-mode`, `dev-memory` e `graphify-mcp 0.9.130` carregados normalmente.

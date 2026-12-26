@@ -61,11 +61,11 @@
             <section class="version-group">
               <div class="version-head">
                 <div class="version-title-wrap">
-                  <span class="version-badge">App v2.43.0 · CLI agy 1.6.3</span>
+                  <span class="version-badge">App v2.43.1 · CLI agy 1.6.4</span>
                   <span class="version-count">1 relatorio</span>
                 </div>
                 <div class="version-stats">
-                  <span class="pill-imp">6 implementado(s)</span>
+                  <span class="pill-imp">4 implementado(s)</span>
                   <span class="pill-disc">1 descartado(s)</span>
                 </div>
               </div>
@@ -83,6 +83,106 @@
                   <td>
                     <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-0">
                       <span class="chev" aria-hidden="true">▸</span>
+                      <span class="desc-text">Ciclo Firecrawl + Radar (25/12) — App v2.43.1, CLI v1.6.4, rota canônica /docs/browser.md, higiene llms.txt (201→191) e Saúde 9/9 PASS</span>
+                    </button>
+                  </td>
+                  <td>
+                    <div class="slug-code"><code>ciclo-v2-43-1-cli-1-6-4-firecrawl</code></div>
+                    <a class="open-link" href="./2026-12-25-radar-report.html">Abrir relatorio completo ↗</a>
+                  </td>
+                  <td class="date-cell">25/12/2026 23:09</td>
+                  <td><span class="pill-imp">4 implementado(s)</span> <span class="pill-disc">1 descartado(s)</span></td>
+                </tr>
+                <tr id="detail-0" class="detail-row" hidden>
+                  <td colspan="4">
+                    <div class="detail-box">
+                      <div class="detail-head">
+                        <strong>Super Resumo dos Topicos Macros</strong>
+                        <a class="open-link" href="./2026-12-25-radar-report.html">Ver relatorio completo (40 KB) ↗</a>
+                      </div>
+                      <div class="topics-grid">
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">MANTIDO (0 CÓDIGO)</span>
+                        <code>RADAR-01</code>
+                      </div>
+                      <div class="topic-title">Skills built-in isentas do budget 20k e upgrades sem resetar hooks</div>
+                      <div class="topic-summary">Sem ação necessária; catálogo de skills customizadas sem truncamento e always_on mantido em 5.466 / 22.000 B.</div>
+                      <div class="topic-evidence">drift-check.sh 9/9 PASS · rules_block 1.591 / 20.000 tok · customizations_block 2.104 / 20.000 tok</div>
+                    </div>
+
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">MANTIDO (0 CÓDIGO)</span>
+                        <code>RADAR-02</code>
+                      </div>
+                      <div class="topic-title">Hardening nativo (env-hijack / symlink) vs Elos 1–3</div>
+                      <div class="topic-summary">Proteção nativa é complementar e não substitui safety-gate.py, OPT-002 nem compressão rtk (HOOK-OPT-03); nenhum gatilho de aposentadoria acionado.</div>
+                      <div class="topic-evidence">telemetria 7d: 355 eventos (355 allow, 0 deny, p95 97.03 ms)</div>
+                    </div>
+
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">IMPLEMENTADO</span>
+                        <code>RADAR-03</code>
+                      </div>
+                      <div class="topic-title">App v2.43.1 (24/12), CLI v1.6.4 e baseline congelado</div>
+                      <div class="topic-summary">Registrados fix Settings &gt; Appearance &gt; Language (App v2.43.1) e mudanças da CLI v1.6.4 (nesting 10-&gt;5, y/Y em /plugin, model.id, terminalTitle, showHeadlessSessions, prioridade MCP no budget 20k) em PARITY-MATRIX.md §1.5; UI Desktop 2.43.1 mantida como UNKNOWN local; baseline .ceh/radar-baseline.json atualizado.</div>
+                      <div class="topic-evidence">PARITY-MATRIX.md §1.5 · firecrawl_scrape changelog.md · agy changelog · radar-check.py --no-html --save-baseline</div>
+                    </div>
+
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">INCORPORADO (DOC)</span>
+                        <code>RADAR-04-LINKS</code>
+                      </div>
+                      <div class="topic-title">Redirect /docs/ide/browser.md → /docs/browser.md</div>
+                      <div class="topic-summary">Rota canônica atualizada em RESEARCH-SOURCES.md e RESEARCH-SOURCES_EN.md após confirmação de redirect HTTP 200; 31/31 links oficiais OK e 0 quebrados.</div>
+                      <div class="topic-evidence">RESEARCH-SOURCES.md:30 · RESEARCH-SOURCES_EN.md:30 · zero referências ativas antigas</div>
+                    </div>
+
+                    <div class="topic-card topic-discarded">
+                      <div class="topic-head">
+                        <span class="pill-disc">DESCARTADO (YAGNI)</span>
+                        <code>RADAR-04-LLMS</code>
+                      </div>
+                      <div class="topic-title">Tutorial docs/learn/build-cozy-main-street/ e post blog.google (22/12)</div>
+                      <div class="topic-summary">Tutorial de exemplo em llms.txt (191 URLs vs 201 anterior; -11 removidas) e Q&amp;A pós-treino com Melvin Johnson (&lt;1/1.000 ações desalinhadas, atalhos 3.2%-&gt;1.2% Hydrogen-&gt;Helium) registrados como contexto sem impacto em contratos do Harness ou always_on.</div>
+                      <div class="topic-evidence">firecrawl alexandria blog-google · filtro Ponytail · +0 B em always_on</div>
+                    </div>
+                    </div>
+                    </div>
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section class="version-group">
+              <div class="version-head">
+                <div class="version-title-wrap">
+                  <span class="version-badge">App v2.43.0 · CLI agy 1.6.3</span>
+                  <span class="version-count">1 relatorio</span>
+                </div>
+                <div class="version-stats">
+                  <span class="pill-imp">7 implementado(s)</span>
+                  <span class="pill-disc">1 descartado(s)</span>
+                </div>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Descricao</th>
+                    <th>Slug / Relatorio</th>
+                    <th>Data (PT-BR)</th>
+                    <th>Decisoes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                <tr class="summary-row" data-target="detail-1">
+                  <td>
+                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-1">
+                      <span class="chev" aria-hidden="true">▸</span>
                       <span class="desc-text">Ciclo Consolidado App v2.43.0 / CLI v1.6.2-v1.6.3 (23/12–24/12) — Permissões, PreToolUse, Auto mode MCP, docs/cli/hub/ e Saúde 9/9 PASS</span>
                     </button>
                   </td>
@@ -91,9 +191,9 @@
                     <a class="open-link" href="./2026-12-24-radar-report.html">Abrir relatorio completo ↗</a>
                   </td>
                   <td class="date-cell">24/12/2026 00:22</td>
-                  <td><span class="pill-imp">6 implementado(s)</span> <span class="pill-disc">1 descartado(s)</span></td>
+                  <td><span class="pill-imp">7 implementado(s)</span> <span class="pill-disc">1 descartado(s)</span></td>
                 </tr>
-                <tr id="detail-0" class="detail-row" hidden>
+                <tr id="detail-1" class="detail-row" hidden>
                   <td colspan="4">
                     <div class="detail-box">
                       <div class="detail-head">
@@ -170,6 +270,16 @@
                       <div class="topic-summary">Nenhum gatilho de aposentadoria acionado neste ciclo. drift-check.sh no host confirmou PASS 9/9 (always_on 5.466 / 22.000 B, 22 user skills 0 WARN/FAIL/INFO).</div>
                       <div class="topic-evidence">drift-check.sh --json (host) EXIT=0</div>
                     </div>
+
+                    <div class="topic-card topic-implemented">
+                      <div class="topic-head">
+                        <span class="pill-imp">IMPLEMENTADO (GATES 1-4 PASS)</span>
+                        <code>ONDA-6-CONSOLIDADA</code>
+                      </div>
+                      <div class="topic-title">Onda 6: Drift-check YAML, Higiene, Colab 0.8.1/1.0, PROP-007 (PARTIAL_COMPOSE) e Core v2.4.0</div>
+                      <div class="topic-summary">Validador YAML e alerta MCP eager em drift-check.sh; GEMINI.md limpo e 6 skills duplicadas removidas (user_skills 22 -&gt; 16); google-colab-cli 0.8.1 + plugin 1.0 homologados (0 VMs orfas); W6-HELIUM-SUBAGENTS concluido com PARTIAL_COMPOSE (nao migrar tools:); Core v2.4.0 ativo (+0 B em always_on = 5.466 / 22.000 B).</div>
+                      <div class="topic-evidence">world@430471b · enhancements@70d133f · benchmark@6c43947 · core@efdaa8c · handoff 65/65</div>
+                    </div>
                     </div>
                     </div>
                   </td>
@@ -199,9 +309,9 @@
                   </tr>
                 </thead>
                 <tbody>
-                <tr class="summary-row" data-target="detail-1">
+                <tr class="summary-row" data-target="detail-2">
                   <td>
-                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-1">
+                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-2">
                       <span class="chev" aria-hidden="true">▸</span>
                       <span class="desc-text">Ciclo Onda 5 &amp; Firecrawl/Alexandria — Faixa Informativa 500L/5K, build-mcp-servers.md, Poda de Skills e Baseline Congelado</span>
                     </button>
@@ -213,7 +323,7 @@
                   <td class="date-cell">21/12/2026 09:01</td>
                   <td><span class="pill-imp">4 implementado(s)</span> <span class="pill-disc">0 descartado(s)</span></td>
                 </tr>
-                <tr id="detail-1" class="detail-row" hidden>
+                <tr id="detail-2" class="detail-row" hidden>
                   <td colspan="4">
                     <div class="detail-box">
                       <div class="detail-head">
@@ -265,9 +375,9 @@
                   </td>
                 </tr>
 
-                <tr class="summary-row" data-target="detail-2">
+                <tr class="summary-row" data-target="detail-3">
                   <td>
-                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-2">
+                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-3">
                       <span class="chev" aria-hidden="true">▸</span>
                       <span class="desc-text">Ciclo Pós-Onda 4 — Consolidação App v2.42.0 (hub-2.42.0) / CLI v1.6.0, W4-01..W4-03 Concluídos e Baseline Congelado</span>
                     </button>
@@ -279,7 +389,7 @@
                   <td class="date-cell">18/12/2026 15:30</td>
                   <td><span class="pill-imp">3 implementado(s)</span> <span class="pill-disc">0 descartado(s)</span></td>
                 </tr>
-                <tr id="detail-2" class="detail-row" hidden>
+                <tr id="detail-3" class="detail-row" hidden>
                   <td colspan="4">
                     <div class="detail-box">
                       <div class="detail-head">
@@ -321,9 +431,9 @@
                   </td>
                 </tr>
 
-                <tr class="summary-row" data-target="detail-3">
+                <tr class="summary-row" data-target="detail-4">
                   <td>
-                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-3">
+                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-4">
                       <span class="chev" aria-hidden="true">▸</span>
                       <span class="desc-text">Ciclo Google-First App v2.42.0 (local 2.41.3 / hub-2.41.3) &amp; CLI v1.6.0 — Paridade ADR-003, Workspace Trust e Anti-Over-Scaffolding</span>
                     </button>
@@ -335,7 +445,7 @@
                   <td class="date-cell">17/12/2026 22:00</td>
                   <td><span class="pill-imp">3 implementado(s)</span> <span class="pill-disc">0 descartado(s)</span></td>
                 </tr>
-                <tr id="detail-3" class="detail-row" hidden>
+                <tr id="detail-4" class="detail-row" hidden>
                   <td colspan="4">
                     <div class="detail-box">
                       <div class="detail-head">
@@ -401,9 +511,9 @@
                   </tr>
                 </thead>
                 <tbody>
-                <tr class="summary-row" data-target="detail-4">
+                <tr class="summary-row" data-target="detail-5">
                   <td>
-                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-4">
+                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-5">
                       <span class="chev" aria-hidden="true">▸</span>
                       <span class="desc-text">Ciclo Google-First App v2.41.0 (hub-2.40.1) / CLI v1.5.31 — Ganhos Nativos (0 Código), Revalidação ADR-003 e Novos Índices llms.txt</span>
                     </button>
@@ -415,7 +525,7 @@
                   <td class="date-cell">15/12/2026 00:22</td>
                   <td><span class="pill-imp">2 implementado(s)</span> <span class="pill-disc">1 descartado(s)</span></td>
                 </tr>
-                <tr id="detail-4" class="detail-row" hidden>
+                <tr id="detail-5" class="detail-row" hidden>
                   <td colspan="4">
                     <div class="detail-box">
                       <div class="detail-head">
@@ -481,9 +591,9 @@
                   </tr>
                 </thead>
                 <tbody>
-                <tr class="summary-row" data-target="detail-5">
+                <tr class="summary-row" data-target="detail-6">
                   <td>
-                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-5">
+                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-6">
                       <span class="chev" aria-hidden="true">▸</span>
                       <span class="desc-text">Ciclo Google-First v2.40.0 / CLI v1.5.30 — Hardening 0600 MCP, Guard AST run_workflow e Paridade APP 2.0</span>
                     </button>
@@ -495,7 +605,7 @@
                   <td class="date-cell">13/12/2026 03:38</td>
                   <td><span class="pill-imp">4 implementado(s)</span> <span class="pill-disc">1 descartado(s)</span></td>
                 </tr>
-                <tr id="detail-5" class="detail-row" hidden>
+                <tr id="detail-6" class="detail-row" hidden>
                   <td colspan="4">
                     <div class="detail-box">
                       <div class="detail-head">
@@ -581,9 +691,9 @@
                   </tr>
                 </thead>
                 <tbody>
-                <tr class="summary-row" data-target="detail-6">
+                <tr class="summary-row" data-target="detail-7">
                   <td>
-                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-6">
+                    <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="detail-7">
                       <span class="chev" aria-hidden="true">▸</span>
                       <span class="desc-text">Ciclo Google-First v2.39.0 — Poda always_on, Paridade APP 2.0, MCP Graphify e Probe de Segurança</span>
                     </button>
@@ -595,7 +705,7 @@
                   <td class="date-cell">10/12/2026 00:49</td>
                   <td><span class="pill-imp">4 implementado(s)</span> <span class="pill-disc">3 descartado(s)</span></td>
                 </tr>
-                <tr id="detail-6" class="detail-row" hidden>
+                <tr id="detail-7" class="detail-row" hidden>
                   <td colspan="4">
                     <div class="detail-box">
                       <div class="detail-head">
