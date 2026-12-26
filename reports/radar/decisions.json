@@ -372,6 +372,54 @@
           "evidence": "world@430471b · enhancements@70d133f · benchmark@6c43947 · core@efdaa8c · handoff 65/65"
         }
       ]
+    },
+    "2026-12-25-radar-report.html": {
+      "version_group": "App v2.43.1 · CLI agy 1.6.4",
+      "description": "Ciclo Firecrawl + Radar (25/12) — App v2.43.1, CLI v1.6.4, rota canônica /docs/browser.md, higiene llms.txt (201→191) e Saúde 9/9 PASS",
+      "slug": "ciclo-v2-43-1-cli-1-6-4-firecrawl",
+      "date_ptbr": "25/12/2026 23:09",
+      "topics": [
+        {
+          "id": "RADAR-01",
+          "title": "Skills built-in isentas do budget 20k e upgrades sem resetar hooks",
+          "status": "implemented",
+          "status_label": "MANTIDO (0 CÓDIGO)",
+          "summary": "Sem ação necessária; catálogo de skills customizadas sem truncamento e always_on mantido em 5.466 / 22.000 B.",
+          "evidence": "drift-check.sh 9/9 PASS · rules_block 1.591 / 20.000 tok · customizations_block 2.104 / 20.000 tok"
+        },
+        {
+          "id": "RADAR-02",
+          "title": "Hardening nativo (env-hijack / symlink) vs Elos 1–3",
+          "status": "implemented",
+          "status_label": "MANTIDO (0 CÓDIGO)",
+          "summary": "Proteção nativa é complementar e não substitui safety-gate.py, OPT-002 nem compressão rtk (HOOK-OPT-03); nenhum gatilho de aposentadoria acionado.",
+          "evidence": "telemetria 7d: 355 eventos (355 allow, 0 deny, p95 97.03 ms)"
+        },
+        {
+          "id": "RADAR-03",
+          "title": "App v2.43.1 (24/12), CLI v1.6.4 e baseline congelado",
+          "status": "implemented",
+          "status_label": "IMPLEMENTADO",
+          "summary": "Registrados fix Settings > Appearance > Language (App v2.43.1) e mudanças da CLI v1.6.4 (nesting 10->5, y/Y em /plugin, model.id, terminalTitle, showHeadlessSessions, prioridade MCP no budget 20k) em PARITY-MATRIX.md §1.5; UI Desktop 2.43.1 mantida como UNKNOWN local; baseline .ceh/radar-baseline.json atualizado.",
+          "evidence": "PARITY-MATRIX.md §1.5 · firecrawl_scrape changelog.md · agy changelog · radar-check.py --no-html --save-baseline"
+        },
+        {
+          "id": "RADAR-04-LINKS",
+          "title": "Redirect /docs/ide/browser.md → /docs/browser.md",
+          "status": "implemented",
+          "status_label": "INCORPORADO (DOC)",
+          "summary": "Rota canônica atualizada em RESEARCH-SOURCES.md e RESEARCH-SOURCES_EN.md após confirmação de redirect HTTP 200; 31/31 links oficiais OK e 0 quebrados.",
+          "evidence": "RESEARCH-SOURCES.md:30 · RESEARCH-SOURCES_EN.md:30 · zero referências ativas antigas"
+        },
+        {
+          "id": "RADAR-04-LLMS",
+          "title": "Tutorial docs/learn/build-cozy-main-street/ e post blog.google (22/12)",
+          "status": "discarded",
+          "status_label": "DESCARTADO (YAGNI)",
+          "summary": "Tutorial de exemplo em llms.txt (191 URLs vs 201 anterior; -11 removidas) e Q&A pós-treino com Melvin Johnson (<1/1.000 ações desalinhadas, atalhos 3.2%->1.2% Hydrogen->Helium) registrados como contexto sem impacto em contratos do Harness ou always_on.",
+          "evidence": "firecrawl alexandria blog-google · filtro Ponytail · +0 B em always_on"
+        }
+      ]
     }
   }
 }
