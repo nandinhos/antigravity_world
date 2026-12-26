@@ -355,6 +355,281 @@ class RadarCheckTests(unittest.TestCase):
         self.assertIn("2 relatorios", html)
         self.assertIn("1 relatorio", html)
 
+    def test_dynamic_drift_counts_no_hardcodes_and_ui_gap(self) -> None:
+        parsed = radar_check.parse_changelog(SAMPLE_CHANGELOG, max_releases_per_surface=1)
+        parsed["surfaces"]["Antigravity App"][0]["version"] = "v2.43.1"
+        parsed["surfaces"]["Antigravity CLI"][0]["version"] = "v1.6.4"
+        drift = {
+            "available": True,
+            "status": "PASS",
+            "checks": {
+                f"c{i}": {"status": "PASS"} if i != 3 else {
+                    "status": "PASS",
+                    "core_bytes": 4478,
+                    "enhancements_bytes": 988,
+                    "total_bytes": 5466,
+                    "limit_bytes": 22000,
+                }
+                for i in range(9)
+            },
+        }
+        drift["checks"]["always_on_budget"] = drift["checks"].pop("c3")
+        telemetry = {
+            "available": True,
+            "days": 7,
+            "files_count": 1,
+            "total": 355,
+            "allow": 355,
+            "deny": 0,
+            "overwrite": 0,
+            "avg_latency_ms": 47.11,
+            "p95_latency_ms": 97.03,
+            "stages": {"elo3_3": 137, "passthrough": 116, "unknown": 72, "elo3_1": 30},
+            "top_rules": [],
+        }
+        findings = radar_check.build_findings(
+            changelog=parsed,
+            surface_deltas={"Antigravity App": "NOVA_RELEASE", "Antigravity CLI": "NOVA_RELEASE"},
+            llms_diff={"total": 191, "added": [], "removed": []},
+            link_checks=[],
+            drift=drift,
+            telemetry=telemetry,
+            cli_versions={"local": "v1.6.4", "web": "v1.5.30"},
+            validated_ui_app="v2.43.0",
+        )
+        joined = " | ".join(f["title"] + " " + f["evidence_detail"] + " " + f["next_step"] for f in findings)
+        self.assertNotIn("20.600", joined)
+        self.assertNotIn("6/6", joined)
+        self.assertNotIn("hub-2.40.0", joined)
+        self.assertIn("CLI local v1.6.4 / web v1.5.30", joined)
+        self.assertIn("UI Desktop validada (v2.43.0) atras do App upstream (v2.43.1)", joined)
+        self.assertIn("stage=unknown", joined)
+        self.assertIn("0 eventos overwrite", joined)
+
+        report = {
+            "timestamp_utc": "2026-12-26T04:00:00Z",
+            "timestamp_ptbr": "26/12/2026 01:00",
+            "date_slug": "2026-12-26",
+            "date_label": "2026-12-26_040000",
+            "offline": False,
+            "changelog": parsed,
+            "cli_versions": {"local": "v1.6.4", "web": "v1.5.30"},
+            "validated_ui_app": "v2.43.0",
+            "surface_deltas": {"Antigravity App": "NOVA_RELEASE", "Antigravity CLI": "NOVA_RELEASE"},
+            "llms": {"urls": [], "diff": {"total": 0, "added": [], "removed": ["https://antigravity.google/docs/old/"]}},
+            "link_checks": [],
+            "native_feeds": {},
+            "external_feed": {"enabled": False, "status": "DISABLED", "sources": []},
+            "drift": drift,
+            "telemetry": telemetry,
+            "experience_triggers": [],
+            "findings": findings,
+        }
+        rendered = radar_check.render_html_report(report)
+        self.assertIn("9 invariantes do ecossistema", rendered)
+        self.assertNotIn("6 invariantes", rendered)
+        self.assertIn("local=v1.6.4", rendered)
+        self.assertIn("web=v1.5.30", rendered)
+        self.assertIn("https://antigravity.google/docs/old/", rendered)
+
+    def test_llms_removed_cross_checks_research_sources_and_redirects(self) -> None:
+        base_args = dict(
+            changelog={"raw_bytes": 0, "filtered_bytes": 0, "compression_pct": 0.0, "surfaces": {}},
+            surface_deltas={},
+            drift={"available": True, "status": "PASS", "checks": {"a": {"status": "PASS"}}},
+            telemetry={"available": False, "days": 7, "total": 0, "allow": 0, "deny": 0, "overwrite": 0, "p95_latency_ms": 0.0, "stages": {}},
+        )
+        # Removida que consta em RESEARCH-SOURCES.md (com sufixo .md) -> MEDIA
+        f_imp = radar_check.build_findings(
+            llms_diff={"total": 10, "added": [], "removed": ["https://antigravity.google/docs/ide/browser/"]},
+            link_checks=[{"url": "https://a.example", "status": 200, "ok": True, "redirected": True, "final_url": "https://b.example"}],
+            research_urls=["https://antigravity.google/docs/ide/browser.md"],
+            **base_args,
+        )
+        rem_f = [f for f in f_imp if "removida(s)" in f["title"]][0]
+        self.assertEqual(rem_f["severity"], "MEDIA")
+        self.assertEqual(rem_f["category"], "LINK_ROT")
+        red_f = [f for f in f_imp if "redirecionando" in f["title"]][0]
+        self.assertEqual(red_f["severity"], "BAIXA")
+
+        # Removida que nao consta em RESEARCH-SOURCES.md -> BAIXA
+        f_low = radar_check.build_findings(
+            llms_diff={"total": 10, "added": [], "removed": ["https://antigravity.google/docs/other/"]},
+            link_checks=[],
+            research_urls=["https://antigravity.google/docs/browser.md"],
+            **base_args,
+        )
+        rem_low = [f for f in f_low if "removida(s)" in f["title"]][0]
+        self.assertEqual(rem_low["severity"], "BAIXA")
+
+    def test_native_feeds_parsers_and_graceful_fallback(self) -> None:
+        sample_rel = json.dumps(
+            {
+                "schemaVersion": 1,
+                "contentHash": "sha256:abc",
+                "latest": {"hub": {"version": "2.43.1", "date": "2026-12-24", "url": "/x"}},
+            }
+        )
+        sample_rss = """<?xml version="1.0"?><rss><channel><item><title>Post 1</title><link>https://antigravity.google/blog/p1</link><pubDate>Thu, 24 Dec 2026 08:00:00 GMT</pubDate></item></channel></rss>"""
+        sample_atom = """<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><id>e1</id><title>v0.1.24</title><updated>2026-11-19T15:41:15Z</updated><link href="https://github.com/google-antigravity/antigravity-sdk-python/releases/tag/v0.1.24"/></entry></feed>"""
+
+        def ok_fetcher(url: str, _timeout: float) -> tuple[int, str, str]:
+            if url.endswith("releases.json"):
+                return 200, url, sample_rel
+            if url.endswith("rss.xml"):
+                return 200, url, sample_rss
+            return 200, url, sample_atom
+
+        feeds = radar_check.collect_native_feeds(fetcher=ok_fetcher)
+        self.assertEqual(feeds["antigravity-api-releases"]["status"], "OK")
+        self.assertEqual(feeds["antigravity-api-releases"]["latest_marker"], "sha256:abc")
+        self.assertEqual(feeds["antigravity-blog-rss"]["items"][0]["title"], "Post 1")
+        self.assertEqual(feeds["github-antigravity-sdk-python"]["latest_marker"], "v0.1.24")
+
+        def broken_fetcher(url: str, _timeout: float) -> tuple[int, str, str]:
+            if url.endswith("releases.json"):
+                return 404, url, ""
+            if url.endswith("rss.xml"):
+                return 200, url, "<broken xml"
+            return 200, url, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>'
+
+        bad_feeds = radar_check.collect_native_feeds(
+            fetcher=broken_fetcher,
+            prev_markers={"github-antigravity-sdk-python": "v0.1.24"},
+        )
+        self.assertEqual(bad_feeds["antigravity-api-releases"]["status"], "ERROR")
+        self.assertEqual(bad_feeds["antigravity-blog-rss"]["status"], "ERROR")
+        self.assertEqual(bad_feeds["github-antigravity-sdk-python"]["status"], "EMPTY_SUSPECT")
+
+    def test_external_feed_anti_false_empty_baseline_v2_and_xss(self) -> None:
+        ext_path = self.tmp_dir / "external.json"
+        ext_path.write_text(
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "collector": "firecrawl-mcp",
+                    "sources": [
+                        {
+                            "source_id": "github-antigravity-sdk-python",
+                            "url": "https://github.com/google-antigravity/antigravity-sdk-python/releases",
+                            "method": "alexandria",
+                            "status": "OK",
+                            "latest_marker": "",
+                            "items": [],
+                            "verification_note": "",
+                        },
+                        {
+                            "source_id": "aistudio-gemini-changelog",
+                            "url": "https://aistudio.google.com/docs/changelog",
+                            "method": "firecrawl_scrape",
+                            "status": "OK",
+                            "latest_marker": "2026-12-26",
+                            "items": [{"id": "x", "date": "2026-12-26", "title": "<b>Update</b>", "url": "https://aistudio.google.com/docs/changelog"}],
+                            "verification_note": "maxAge=0",
+                        },
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+        prev_markers = {
+            "github-antigravity-sdk-python": "v0.1.24",
+            "aistudio-gemini-changelog": "2026-12-18",
+        }
+        ext = radar_check.load_external_feed(ext_path, prev_markers=prev_markers)
+        self.assertEqual(ext["status"], "EMPTY_SUSPECT")
+        self.assertEqual(ext["sources"][0]["status"], "EMPTY_SUSPECT")
+
+        findings = radar_check.build_findings(
+            changelog={"raw_bytes": 0, "filtered_bytes": 0, "compression_pct": 0.0, "surfaces": {}},
+            surface_deltas={},
+            llms_diff={"total": 0, "added": [], "removed": []},
+            link_checks=[],
+            drift={"available": True, "status": "PASS", "checks": {"a": {"status": "PASS"}}},
+            telemetry={"available": False, "days": 7, "total": 0, "allow": 0, "deny": 0, "overwrite": 0, "p95_latency_ms": 0.0, "stages": {}},
+            external_feed=ext,
+            prev_external_markers=prev_markers,
+        )
+        cats = {f["category"] for f in findings}
+        self.assertIn("FONTE_EXTERNA_SUSPEITA", cats)
+        self.assertIn("PARIDADE_SUPERFICIE", cats)
+
+        # Baseline v2 preserva v0.1.24 e atualiza somente fonte OK com marker nao-vazio
+        bl_path = self.tmp_dir / ".ceh" / "radar-baseline.json"
+        bl_path.parent.mkdir(parents=True)
+        bl_path.write_text(json.dumps({"latest_versions": {}, "llms_urls": [], "external_markers": prev_markers}), encoding="utf-8")
+        radar_check.save_baseline(
+            bl_path,
+            {
+                "timestamp_utc": "2026-12-26T04:00:00Z",
+                "changelog": {"surfaces": {}},
+                "cli_versions": {"local": "v1.6.4", "web": "v1.5.30"},
+                "validated_ui_app": "v2.43.0",
+                "llms": {"urls": []},
+                "native_feeds": {},
+                "external_feed": ext,
+            },
+        )
+        saved = json.loads(bl_path.read_text(encoding="utf-8"))
+        self.assertEqual(saved["schema_version"], 2)
+        self.assertEqual(saved["external_markers"]["github-antigravity-sdk-python"], "v0.1.24")
+        self.assertEqual(saved["external_markers"]["aistudio-gemini-changelog"], "2026-12-26")
+
+        # Arquivo ausente e JSON corrompido retornam ERROR seguro
+        missing = radar_check.load_external_feed(self.tmp_dir / "nao-existe.json")
+        self.assertEqual(missing["status"], "ERROR")
+        corrupt = self.tmp_dir / "corrupt.json"
+        corrupt.write_text("{bad", encoding="utf-8")
+        self.assertEqual(radar_check.load_external_feed(corrupt)["status"], "ERROR")
+
+    def test_decisions_v2_monitoring_state_and_strict_triage(self) -> None:
+        rdir = self.tmp_dir / "radar_v2"
+        rdir.mkdir()
+        (rdir / "2026-12-25-radar-report.html").write_text("<html>ok</html>", encoding="utf-8")
+        (rdir / "2026-12-26-radar-report.html").write_text("<html>pending</html>", encoding="utf-8")
+        (rdir / "decisions.json").write_text(
+            json.dumps(
+                {
+                    "hidden_files": [],
+                    "reports": {
+                        "2026-12-25-radar-report.html": {
+                            "version_group": "App v2.43.1",
+                            "description": "Ciclo v2",
+                            "topics": [
+                                {"id": "A", "title": "T1", "status": "implemented", "summary": "s", "evidence": "e"},
+                                {"id": "B", "title": "T2", "status": "monitoring", "summary": "s", "evidence": "e"},
+                                {"id": "C", "title": "T3", "status": "discarded", "summary": "s", "evidence": "e"},
+                            ],
+                        }
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        idx = radar_check.update_reports_index(rdir).read_text(encoding="utf-8")
+        self.assertIn("1 implementado(s)", idx)
+        self.assertIn("1 monitorando", idx)
+        self.assertIn("1 descartado(s)", idx)
+        self.assertIn("topic-monitoring", idx)
+        self.assertIn("Sem triagem", idx)
+
+        pending = radar_check.find_triage_pending(rdir)
+        self.assertEqual(pending, ["2026-12-26-radar-report.html"])
+
+        # --strict-triage retorna exit 2 quando ha pendencia
+        exit_code = radar_check.main(
+            [
+                "--projects-dir",
+                str(self.tmp_dir),
+                "--reports-dir",
+                str(rdir),
+                "--offline",
+                "--no-html",
+                "--strict-triage",
+            ]
+        )
+        self.assertEqual(exit_code, 2)
+
 
 if __name__ == "__main__":
     unittest.main()

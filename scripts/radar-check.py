@@ -20,18 +20,30 @@ import shutil
 import subprocess
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
 CHANGELOG_URL = "https://antigravity.google/docs/changelog.md"
 LLMS_TXT_URL = "https://antigravity.google/llms.txt"
-USER_AGENT = "AntigravityWorld-RadarCheck/1.0 (+read-only)"
+ANTIGRAVITY_RELEASES_JSON_URL = "https://antigravity.google/api/releases.json"
+ANTIGRAVITY_BLOG_RSS_URL = "https://antigravity.google/blog/rss.xml"
+SDK_RELEASES_ATOM_URL = "https://github.com/google-antigravity/antigravity-sdk-python/releases.atom"
+USER_AGENT = "AntigravityWorld-RadarCheck/2.0 (+read-only)"
 DECISIONS_API_URL = "https://generativelanguage.googleapis.com/v1beta/decisions"
 DECISION2_MODEL = "gemini-decision-2"
 DECISION2_NOUL_THRESHOLD = 0.70
 DECISION2_LOW_CONFIDENCE_THRESHOLD = 0.75
 DECISION2_MAX_RETRIES = 1
 DECISION2_TIMEOUT_SECONDS = 15.0
+FEED_TIMEOUT_SECONDS = 6.0
+EXTERNAL_FEED_STATUSES = ("OK", "EMPTY_SUSPECT", "ERROR", "SKIPPED")
+DECISION_STATUSES = ("implemented", "monitoring", "discarded")
+UNKNOWN_STAGE_WARN_PCT = 15.0
+UNKNOWN_STAGE_MIN_EVENTS = 50
+OVERWRITE_ZERO_MIN_EVENTS = 100
+ATOM_NS = {"atom": "http://www.w3.org/2005/Atom"}
+PARITY_UI_VER_RE = re.compile(r"ANTIGRAVITY_LS_VERSION=hub-(\d+\.\d+\.\d+)")
 
 HARNESS_KEYWORDS = (
     "hook",
@@ -463,16 +475,385 @@ def load_baseline(baseline_path: Path) -> dict[str, Any]:
         return {}
 
 
+def _normalize_decision_status(raw: Any) -> str:
+    val = str(raw or "").strip().lower()
+    if val in DECISION_STATUSES:
+        return val
+    return "discarded"
+
+
+def _format_decision_pills(imp_cnt: int, mon_cnt: int, disc_cnt: int) -> str:
+    parts: list[str] = []
+    if imp_cnt > 0 or (mon_cnt == 0 and disc_cnt == 0):
+        parts.append(f'<span class="pill-imp">{imp_cnt} implementado(s)</span>')
+    if mon_cnt > 0:
+        parts.append(f'<span class="pill-mon">{mon_cnt} monitorando</span>')
+    if disc_cnt > 0 or (imp_cnt > 0 and mon_cnt == 0):
+        parts.append(f'<span class="pill-disc">{disc_cnt} descartado(s)</span>')
+    return " ".join(parts)
+
+
+def _drift_check_counts(drift: dict[str, Any]) -> tuple[int, int]:
+    checks = drift.get("checks")
+    if not isinstance(checks, dict) or not checks:
+        return (0, 0)
+    total = len(checks)
+    passed = sum(
+        1 for item in checks.values() if isinstance(item, dict) and item.get("status") == "PASS"
+    )
+    return (passed, total)
+
+
+def _normalize_doc_url(url: str) -> str:
+    clean = str(url or "").strip().rstrip("/")
+    if clean.endswith(".md"):
+        clean = clean[:-3]
+    return clean.rstrip("/")
+
+
+def parse_validated_ui_app(repo_root: Path) -> str:
+    parity_path = repo_root / "PARITY-MATRIX.md"
+    if not parity_path.is_file():
+        return ""
+    try:
+        head = parity_path.read_text(encoding="utf-8", errors="replace")[:2000]
+    except OSError:
+        return ""
+    m = PARITY_UI_VER_RE.search(head)
+    return f"v{m.group(1)}" if m else ""
+
+
+def parse_releases_json(raw_text: str) -> dict[str, Any]:
+    data = json.loads(raw_text)
+    if not isinstance(data, dict):
+        raise ValueError("releases.json root must be object")
+    latest_raw = data.get("latest")
+    if not isinstance(latest_raw, dict):
+        raise ValueError("releases.json missing latest object")
+    latest: dict[str, dict[str, str]] = {}
+    for prod, info in latest_raw.items():
+        if not isinstance(info, dict):
+            continue
+        latest[str(prod)] = {
+            "version": str(info.get("version") or ""),
+            "date": str(info.get("date") or ""),
+            "url": str(info.get("url") or ""),
+        }
+    return {
+        "schema_version": data.get("schemaVersion"),
+        "content_hash": str(data.get("contentHash") or ""),
+        "latest": latest,
+    }
+
+
+def parse_blog_rss(raw_text: str, max_items: int = 5) -> list[dict[str, str]]:
+    root = ET.fromstring(raw_text)
+    items: list[dict[str, str]] = []
+    for node in root.findall("./channel/item")[: max(1, max_items)]:
+        items.append(
+            {
+                "id": str(node.findtext("guid") or node.findtext("link") or "").strip(),
+                "title": str(node.findtext("title") or "").strip(),
+                "url": str(node.findtext("link") or "").strip(),
+                "date": str(node.findtext("pubDate") or "").strip(),
+            }
+        )
+    return items
+
+
+def parse_atom_releases(raw_text: str, max_items: int = 5) -> list[dict[str, str]]:
+    root = ET.fromstring(raw_text)
+    items: list[dict[str, str]] = []
+    for entry in root.findall("atom:entry", ATOM_NS)[: max(1, max_items)]:
+        link_el = entry.find("atom:link", ATOM_NS)
+        href = str(link_el.attrib.get("href") or "").strip() if link_el is not None else ""
+        title = str(entry.findtext("atom:title", default="", namespaces=ATOM_NS)).strip()
+        updated = str(entry.findtext("atom:updated", default="", namespaces=ATOM_NS)).strip()
+        eid = str(entry.findtext("atom:id", default="", namespaces=ATOM_NS)).strip()
+        items.append(
+            {
+                "id": eid or title or href,
+                "title": title,
+                "url": href,
+                "date": updated,
+            }
+        )
+    return items
+
+
+def _fetch_text_once_retry(url: str, timeout: float = FEED_TIMEOUT_SECONDS) -> tuple[int, str, str]:
+    status, final_url, body = fetch_text(url, timeout=timeout)
+    if status == 200 and body:
+        return status, final_url, body
+    return fetch_text(url, timeout=timeout)
+
+
+def collect_native_feeds(
+    *,
+    timeout: float = FEED_TIMEOUT_SECONDS,
+    fetcher: Any | None = None,
+    prev_markers: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Sonda feeds oficiais gratuitos (stdlib, max_retries=1, fallback gracioso)."""
+    fn = fetcher if fetcher is not None else _fetch_text_once_retry
+    prev = prev_markers or {}
+    out: dict[str, Any] = {}
+
+    specs = (
+        ("antigravity-api-releases", ANTIGRAVITY_RELEASES_JSON_URL, "json"),
+        ("antigravity-blog-rss", ANTIGRAVITY_BLOG_RSS_URL, "rss"),
+        ("github-antigravity-sdk-python", SDK_RELEASES_ATOM_URL, "atom"),
+    )
+    for sid, url, kind in specs:
+        try:
+            st, _, body = fn(url, timeout)
+            if st != 200 or not body:
+                out[sid] = {
+                    "source_id": sid,
+                    "url": url,
+                    "method": "stdlib_http",
+                    "status": "ERROR",
+                    "latest_marker": "",
+                    "items": [],
+                    "latest": {},
+                    "error": f"HTTP {st}",
+                }
+                continue
+
+            if kind == "json":
+                parsed = parse_releases_json(body)
+                marker = parsed["content_hash"] or json.dumps(
+                    {k: v.get("version") for k, v in sorted(parsed["latest"].items())},
+                    sort_keys=True,
+                )
+                status = "OK" if parsed["latest"] else ("EMPTY_SUSPECT" if sid in prev else "ERROR")
+                out[sid] = {
+                    "source_id": sid,
+                    "url": url,
+                    "method": "stdlib_json",
+                    "status": status,
+                    "latest_marker": marker,
+                    "items": [],
+                    "latest": parsed["latest"],
+                    "error": None if status == "OK" else "empty_latest",
+                }
+            elif kind == "rss":
+                items = parse_blog_rss(body, max_items=5)
+                marker = items[0]["id"] or items[0]["url"] if items else ""
+                status = "OK" if items else ("EMPTY_SUSPECT" if sid in prev else "ERROR")
+                out[sid] = {
+                    "source_id": sid,
+                    "url": url,
+                    "method": "stdlib_rss",
+                    "status": status,
+                    "latest_marker": marker,
+                    "items": items,
+                    "latest": {},
+                    "error": None if status == "OK" else "empty_rss",
+                }
+            else:
+                items = parse_atom_releases(body, max_items=5)
+                marker = items[0]["title"] or items[0]["id"] if items else ""
+                status = "OK" if items else ("EMPTY_SUSPECT" if sid in prev else "ERROR")
+                out[sid] = {
+                    "source_id": sid,
+                    "url": url,
+                    "method": "stdlib_atom",
+                    "status": status,
+                    "latest_marker": marker,
+                    "items": items,
+                    "latest": {},
+                    "error": None if status == "OK" else "empty_atom",
+                }
+        except (ET.ParseError, json.JSONDecodeError, ValueError, TypeError, OSError) as exc:
+            out[sid] = {
+                "source_id": sid,
+                "url": url,
+                "method": f"stdlib_{kind}",
+                "status": "ERROR",
+                "latest_marker": "",
+                "items": [],
+                "latest": {},
+                "error": f"{type(exc).__name__}: {exc}",
+            }
+    return out
+
+
+def load_external_feed(
+    feed_path: Path | None,
+    prev_markers: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Carrega e valida envelope JSON externo (ex.: Firecrawl/Alexandria)."""
+    if feed_path is None:
+        return {
+            "enabled": False,
+            "status": "DISABLED",
+            "path": None,
+            "collector": None,
+            "credits": None,
+            "sources": [],
+            "error": None,
+        }
+
+    prev = prev_markers or {}
+    if not feed_path.is_file():
+        return {
+            "enabled": True,
+            "status": "ERROR",
+            "path": str(feed_path),
+            "collector": None,
+            "credits": None,
+            "sources": [],
+            "error": f"arquivo nao encontrado: {feed_path}",
+        }
+
+    try:
+        raw = json.loads(feed_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return {
+            "enabled": True,
+            "status": "ERROR",
+            "path": str(feed_path),
+            "collector": None,
+            "credits": None,
+            "sources": [],
+            "error": f"{type(exc).__name__}: {exc}",
+        }
+
+    if not isinstance(raw, dict) or not isinstance(raw.get("sources"), list):
+        return {
+            "enabled": True,
+            "status": "ERROR",
+            "path": str(feed_path),
+            "collector": None,
+            "credits": None,
+            "sources": [],
+            "error": "schema invalido: campo sources (lista) obrigatorio",
+        }
+
+    sources: list[dict[str, Any]] = []
+    has_suspect = False
+    has_error = False
+    for entry in raw["sources"]:
+        if not isinstance(entry, dict):
+            has_error = True
+            sources.append(
+                {
+                    "source_id": "invalid_entry",
+                    "url": "",
+                    "method": "unknown",
+                    "status": "ERROR",
+                    "latest_marker": "",
+                    "items": [],
+                    "verification_note": "item de sources nao e objeto JSON",
+                }
+            )
+            continue
+
+        sid = str(entry.get("source_id") or "").strip() or "unnamed_source"
+        raw_status = str(entry.get("status") or "").strip().upper()
+        status = raw_status if raw_status in EXTERNAL_FEED_STATUSES else "ERROR"
+        items_raw = entry.get("items")
+        items = [it for it in items_raw if isinstance(it, dict)] if isinstance(items_raw, list) else []
+        marker = str(entry.get("latest_marker") or "").strip()
+        note = str(entry.get("verification_note") or "").strip()
+
+        # Regra anti-falso-vazio: OK com lista vazia exige contraprova explicita e nao pode apagar marker previo.
+        if status == "OK" and not items and (sid in prev or not note):
+            status = "EMPTY_SUSPECT"
+            note = note or "promovido automaticamente para EMPTY_SUSPECT (items vazio sem contraprova)"
+
+        if status == "EMPTY_SUSPECT":
+            has_suspect = True
+        elif status == "ERROR":
+            has_error = True
+
+        sources.append(
+            {
+                "source_id": sid,
+                "url": str(entry.get("url") or "").strip(),
+                "method": str(entry.get("method") or "external").strip(),
+                "status": status,
+                "latest_marker": marker,
+                "items": [
+                    {
+                        "id": str(it.get("id") or "").strip(),
+                        "date": str(it.get("date") or "").strip(),
+                        "title": str(it.get("title") or "").strip(),
+                        "url": str(it.get("url") or "").strip(),
+                        "relevance_hint": str(it.get("relevance_hint") or "").strip(),
+                    }
+                    for it in items
+                ],
+                "verification_note": note,
+            }
+        )
+
+    overall = "EMPTY_SUSPECT" if has_suspect else ("ERROR" if has_error else "OK")
+    credits = raw.get("credits") if isinstance(raw.get("credits"), dict) else None
+    return {
+        "enabled": True,
+        "status": overall,
+        "path": str(feed_path),
+        "collector": str(raw.get("collector") or "external"),
+        "collected_at": str(raw.get("collected_at") or ""),
+        "credits": credits,
+        "sources": sources,
+        "error": None,
+    }
+
+
+def find_triage_pending(reports_dir: Path) -> list[str]:
+    """Lista relatorios visiveis sem entrada com topics em decisions.json."""
+    if not reports_dir.is_dir():
+        return []
+    decisions = load_decisions(reports_dir)
+    hidden_set = set(decisions.get("hidden_files") or [])
+    reports_meta = decisions.get("reports") or {}
+    pending: list[str] = []
+    for p in sorted(reports_dir.glob("*-radar-report.html"), key=lambda fp: fp.name, reverse=True):
+        if not p.is_file() or p.name in hidden_set:
+            continue
+        meta = reports_meta.get(p.name)
+        topics = meta.get("topics") if isinstance(meta, dict) else None
+        if not isinstance(topics, list) or not topics:
+            pending.append(p.name)
+    return pending
+
+
 def save_baseline(baseline_path: Path, report: dict[str, Any]) -> None:
     baseline_path.parent.mkdir(parents=True, exist_ok=True)
+    prev = load_baseline(baseline_path)
     latest_versions: dict[str, str] = {}
     for surf, rels in report.get("changelog", {}).get("surfaces", {}).items():
         if rels:
             latest_versions[surf] = rels[0]["version"]
+
+    # Preserva marcadores anteriores e so sobrescreve quando status == OK e marker nao-vazio.
+    external_markers: dict[str, str] = {}
+    prev_markers = prev.get("external_markers") if isinstance(prev.get("external_markers"), dict) else {}
+    for k, v in prev_markers.items():
+        if isinstance(k, str) and isinstance(v, str) and v.strip():
+            external_markers[k] = v.strip()
+
+    for sid, src in (report.get("native_feeds") or {}).items():
+        if isinstance(src, dict) and src.get("status") == "OK" and src.get("latest_marker"):
+            external_markers[str(sid)] = str(src["latest_marker"]).strip()
+
+    ext = report.get("external_feed") or {}
+    if isinstance(ext, dict) and ext.get("enabled"):
+        for src in ext.get("sources") or []:
+            if isinstance(src, dict) and src.get("status") == "OK" and src.get("latest_marker"):
+                external_markers[str(src["source_id"])] = str(src["latest_marker"]).strip()
+
     payload = {
+        "schema_version": 2,
         "saved_at": report["timestamp_utc"],
         "latest_versions": latest_versions,
+        "cli_versions": report.get("cli_versions") or {},
+        "validated_ui_app": report.get("validated_ui_app") or str(prev.get("validated_ui_app") or ""),
         "llms_urls": report.get("llms", {}).get("urls", []),
+        "external_markers": external_markers,
     }
     tmp = baseline_path.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -487,10 +868,20 @@ def build_findings(
     drift: dict[str, Any],
     telemetry: dict[str, Any],
     mcp_0600_enforced: bool = False,
+    *,
+    research_urls: list[str] | None = None,
+    cli_versions: dict[str, str] | None = None,
+    validated_ui_app: str = "",
+    native_feeds: dict[str, Any] | None = None,
+    external_feed: dict[str, Any] | None = None,
+    prev_external_markers: dict[str, str] | None = None,
 ) -> list[dict[str, Any]]:
-    """Motor deterministico de beneficios, evidencias e recomendacoes (espaco fechado)."""
+    """Motor deterministico dinamico de beneficios, evidencias e recomendacoes."""
     findings: list[dict[str, Any]] = []
     fid = 1
+    drift_pass, drift_total = _drift_check_counts(drift)
+    drift_ratio = f"{drift_pass}/{drift_total}" if drift_total > 0 else "N/A"
+    prev_markers = prev_external_markers or {}
 
     def add_finding(
         severity: str,
@@ -527,53 +918,55 @@ def build_findings(
             severity="ALTA",
             category="SAUDE_LOCAL_DRIFT",
             title="Drift detectado no ecossistema local (drift-check.sh != PASS)",
-            evidence_detail=f"scripts/drift-check.sh --json retornou status={drift.get('status')}",
+            evidence_detail=f"scripts/drift-check.sh --json retornou status={drift.get('status')} ({drift_ratio} checks PASS)",
             evidence_url="./scripts/drift-check.sh",
-            expected_benefit="Restaurar invariante 6/6 antes de qualquer nova mudanca no harness.",
+            expected_benefit=f"Restaurar invariante {drift_total}/{drift_total} antes de qualquer nova mudanca no harness."
+            if drift_total > 0
+            else "Restaurar invariantes locais antes de qualquer nova mudanca no harness.",
             cost_and_risk="Custo 0 B always_on; risco alto se ignorado (regressao silenciosa).",
             recommended_action="CORRIGIR_DRIFT",
             next_step="Executar ./scripts/drift-check.sh e corrigir checks com status FAIL.",
         )
 
     budget = drift.get("checks", {}).get("always_on_budget", {})
-    if budget:
-        total_b = int(budget.get("total_bytes") or 0)
-        limit_b = int(budget.get("limit_bytes") or 22000)
-        if limit_b > 0 and (total_b / limit_b) >= 0.95:
-            margin = limit_b - total_b
-            add_finding(
-                severity="MEDIA",
-                category="SAUDE_LOCAL_DRIFT",
-                title=f"Orcamento always_on no limite ({total_b}/{limit_b} B — folga de {margin} B)",
-                evidence_detail=f"core={budget.get('core_bytes')} B + enhancements={budget.get('enhancements_bytes')} B = {total_b} B",
-                evidence_url="./scripts/drift-check.sh",
-                expected_benefit="Evitar bloqueio de novas regras essenciais mantendo compactacao preventiva.",
-                cost_and_risk="Qualquer nova regra always_on > 90 B exige compactacao equivalente antes.",
-                recommended_action="AVALIAR_APOSENTADORIA",
-                next_step="Revisar rules/*.md em busca de redundancias ou regras ja cobertas nativamente pelo modelo.",
-            )
+    total_b = int(budget.get("total_bytes") or 0)
+    limit_b = int(budget.get("limit_bytes") or 22000)
+    if budget and limit_b > 0 and (total_b / limit_b) >= 0.95:
+        margin = limit_b - total_b
+        add_finding(
+            severity="MEDIA",
+            category="SAUDE_LOCAL_DRIFT",
+            title=f"Orcamento always_on no limite ({total_b}/{limit_b} B — folga de {margin} B)",
+            evidence_detail=f"core={budget.get('core_bytes')} B + enhancements={budget.get('enhancements_bytes')} B = {total_b} B",
+            evidence_url="./scripts/drift-check.sh",
+            expected_benefit="Evitar bloqueio de novas regras essenciais mantendo compactacao preventiva.",
+            cost_and_risk="Qualquer nova regra always_on > 90 B exige compactacao equivalente antes.",
+            recommended_action="AVALIAR_APOSENTADORIA",
+            next_step="Revisar rules/*.md em busca de redundancias ou regras ja cobertas nativamente pelo modelo.",
+        )
 
-    # 2. Analise deterministica das releases mais recentes do changelog
+    # 2. Analise dinamica das releases mais recentes do changelog (apenas quando ha NOVA_RELEASE)
     app_rels = changelog.get("surfaces", {}).get("Antigravity App", [])
+    app_is_new = surface_deltas.get("Antigravity App") == "NOVA_RELEASE"
+    app_latest_ver = app_rels[0]["version"] if app_rels else ""
     app_text = ""
-    if app_rels:
+    if app_rels and app_is_new:
         latest_app = app_rels[0]
-        all_text = " ".join(b["text"].lower() for b in latest_app.get("relevant_bullets", []))
-        app_text = all_text
-        if "hooks.json" in all_text or "agent plugins 1.1.0" in all_text:
+        app_text = " ".join(b["text"].lower() for b in latest_app.get("relevant_bullets", []))
+        if "hooks.json" in app_text or "agent plugins 1.1.0" in app_text:
             add_finding(
                 severity="ALTA",
                 category="PARIDADE_SUPERFICIE",
                 title=f"Antigravity App {latest_app['version']} habilita Agent Plugins 1.1.0 + hooks.json portaveis",
-                evidence_detail=f"Antigravity App {latest_app['version']} ({latest_app['date']}): suporte a hooks.json e MCP 1.1.0 no Desktop App; PARITY-MATRIX hoje marca APP Desktop 2.0 como UNKNOWN.",
+                evidence_detail=f"Antigravity App {latest_app['version']} ({latest_app['date']}): suporte a hooks.json e MCP 1.1.0 no Desktop App.",
                 evidence_url=CHANGELOG_URL,
-                expected_benefit="Fechar a maior lacuna de paridade do ecossistema (APP Desktop 2.0: UNKNOWN -> OBSERVED) e reduzir divergencia com bootstrap imperativo.",
+                expected_benefit="Fechar lacuna de paridade do ecossistema e reduzir divergencia com bootstrap imperativo.",
                 cost_and_risk="0 B em always_on; requer validacao isolada via probe parity antes de alterar Empacotamento.",
                 recommended_action="ATUALIZAR_PARIDADE",
                 next_step="Testar plugin CEH no Antigravity Desktop App e atualizar PARITY-MATRIX.md + ADR-003.",
             )
 
-        if "opentelemetry" in all_text:
+        if "opentelemetry" in app_text:
             add_finding(
                 severity="MEDIA",
                 category="OPORTUNIDADE_ANTI_OVER_SCAFFOLDING",
@@ -586,7 +979,7 @@ def build_findings(
                 next_step="Abrir proposta opcional em enhancements/proposals/TEMPLATE.md apenas se quiser migrar telemetria.",
             )
 
-        if "permission" in all_text and "sandbox" in all_text:
+        if "permission" in app_text and "sandbox" in app_text:
             add_finding(
                 severity="MEDIA",
                 category="SEGURANCA_GUARDRAILS",
@@ -600,19 +993,21 @@ def build_findings(
             )
 
     cli_rels = changelog.get("surfaces", {}).get("Antigravity CLI", [])
-    cli_recent_text = " ".join(
-        b["text"].lower()
-        for rel in cli_rels[:2]
-        for b in rel.get("relevant_bullets", [])
+    cli_is_new = surface_deltas.get("Antigravity CLI") == "NOVA_RELEASE"
+    cli_latest_ver = cli_rels[0]["version"] if cli_rels else ""
+    cli_recent_text = (
+        " ".join(b["text"].lower() for rel in cli_rels[:2] for b in rel.get("relevant_bullets", []))
+        if cli_is_new
+        else ""
     )
 
-    if "mcp_config.json" in cli_recent_text and "0600" in cli_recent_text:
+    if cli_is_new and "mcp_config.json" in cli_recent_text and "0600" in cli_recent_text:
         if mcp_0600_enforced:
             add_finding(
                 severity="BAIXA",
                 category="SEGURANCA_GUARDRAILS",
-                title="Provisionamento mcp_config.json alinhado a 0600 (CLI v1.5.29 + bootstrap-workstation.sh)",
-                evidence_detail="bootstrap-workstation.sh ja aplica chmod 0600 em ~/.gemini/config/mcp_config.json, alinhado ao padrao nativo do CLI v1.5.29+ e a security-policy.md.",
+                title=f"Provisionamento mcp_config.json alinhado a 0600 (CLI {cli_latest_ver} + bootstrap-workstation.sh)",
+                evidence_detail="bootstrap-workstation.sh aplica chmod 0600 em ~/.gemini/config/mcp_config.json, alinhado a security-policy.md.",
                 evidence_url="../antigravity-harness-enhancements/bootstrap-workstation.sh",
                 expected_benefit="Protecao consistente de segredos e headers MCP em disco.",
                 cost_and_risk="0 B em always_on; implementado e validado.",
@@ -623,47 +1018,50 @@ def build_findings(
             add_finding(
                 severity="MEDIA",
                 category="SEGURANCA_GUARDRAILS",
-                title="CLI endurece mcp_config.json para 0600 (gap em bootstrap-workstation.sh)",
-                evidence_detail="CLI v1.5.29 passa a gravar mcp_config.json com permissao 0600; enhancements/bootstrap-workstation.sh ainda grava ~/.gemini/config/mcp_config.json sem chmod 0600.",
+                title=f"CLI {cli_latest_ver} endurece mcp_config.json para 0600 (gap em bootstrap-workstation.sh)",
+                evidence_detail=f"CLI {cli_latest_ver} grava mcp_config.json com permissao 0600; enhancements/bootstrap-workstation.sh nao contem chmod 0600.",
                 evidence_url="../antigravity-harness-enhancements/bootstrap-workstation.sh",
-                expected_benefit="Alinhar provisionamento do Harness ao padrao 0600 nativo do CLI e a security-policy.md do CEH.",
+                expected_benefit="Alinhar provisionamento do Harness ao padrao 0600 nativo e a security-policy.md do CEH.",
                 cost_and_risk="0 B em always_on; patch cirurgico de 1 linha (os.chmod 0o600) em bootstrap-workstation.sh.",
                 recommended_action="ABRIR_PROPOSTA_PROPOSE",
                 next_step="Se aprovado: adicionar os.chmod(mcp_file, 0o600) em bootstrap-workstation.sh e validar com drift-check.",
             )
 
-    if ("pretooluse" in cli_recent_text and "decision" in cli_recent_text) or "hook notice" in app_text:
+    if (cli_is_new and "pretooluse" in cli_recent_text and "decision" in cli_recent_text) or (
+        app_is_new and "hook notice" in app_text
+    ):
         add_finding(
             severity="BAIXA",
             category="SEGURANCA_GUARDRAILS",
-            title="Runtime corrige PreToolUse sem decision (CLI v1.5.30) e colapso visual de hook notice (App v2.40.0)",
-            evidence_detail="Hooks PreToolUse omitindo decision nao geram mais falso deny e avisos de hook nao ocultam mais a resposta final; hooks_dispatcher.py (0.9.4-ponytail) ja emite decision explicito em todos os Elos.",
+            title=f"Runtime corrige PreToolUse sem decision (CLI {cli_latest_ver or 'N/A'}) e hook notice (App {app_latest_ver or 'N/A'})",
+            evidence_detail="Hooks PreToolUse omitindo decision e avisos visuais de hook corrigidos no runtime; hooks_dispatcher.py ja emite decision explicito em todos os Elos.",
             evidence_url="../antigravity-harness-enhancements/hooks/hooks_dispatcher.py",
-            expected_benefit="Maior estabilidade e zero falso bloqueio no Elo 3 (overwrite) e UI Desktop, sem precisar alterar codigo do dispatcher.",
+            expected_benefit="Maior estabilidade e zero falso bloqueio no Elo 3 (overwrite) e UI Desktop.",
             cost_and_risk="Zero codigo e 0 B em always_on.",
             recommended_action="MONITORAR",
-            next_step="Nenhuma mudanca necessaria em hooks_dispatcher.py (manter contrato explicito atual).",
+            next_step="Manter contrato explicito atual em hooks_dispatcher.py.",
         )
 
-    if "20,000-token" in cli_recent_text or "plugin upgrades" in app_text:
+    if (cli_is_new and "20,000-token" in cli_recent_text) or (app_is_new and "plugin upgrades" in app_text):
+        budget_label = f"{total_b:,} / {limit_b:,} B".replace(",", ".") if budget else "N/A"
         add_finding(
             severity="BAIXA",
             category="OPORTUNIDADE_ANTI_OVER_SCAFFOLDING",
-            title="Skills built-in isentas do budget de 20k tokens (CLI v1.5.30) e upgrades de plugins sem resetar hooks (App v2.40.0)",
-            evidence_detail="As 18 skills nativas (native_swarm*, run-workflow, mcp-app-development) nao consomem mais o budget das skills do usuario (e native_swarm usa disable-model-invocation: true, sem conflito com clearer/bc-harness), enquanto always_on segue em 20.600 / 22.000 B.",
+            title=f"Budget 20k tokens / upgrades de plugins (CLI {cli_latest_ver or 'N/A'} · App {app_latest_ver or 'N/A'})",
+            evidence_detail=f"Skills built-in isentas do budget de usuario e upgrades de plugin preservam hooks; always_on medido agora em {budget_label}.",
             evidence_url="./PARITY-MATRIX.md",
-            expected_benefit="Elimina risco de truncamento precoce do catalogo de skills customizadas e evita desativacao acidental do plugin CEH em updates.",
+            expected_benefit="Evita truncamento precoce do catalogo de skills customizadas e desativacao acidental em updates.",
             cost_and_risk="Zero codigo e 0 B em always_on.",
             recommended_action="MONITORAR",
-            next_step="Manter regras always_on atuais; nenhuma poda adicional necessaria neste ciclo.",
+            next_step="Manter regras always_on atuais; revisar somente se o budget subir acima de 95%.",
         )
 
-    if "execution-hijacking" in cli_recent_text or "symlink" in cli_recent_text:
+    if cli_is_new and ("execution-hijacking" in cli_recent_text or "symlink" in cli_recent_text):
         add_finding(
             severity="BAIXA",
             category="OPORTUNIDADE_ANTI_OVER_SCAFFOLDING",
-            title="Hardening nativo contra env-hijack e bypass por symlink (CLI v1.5.29-v1.5.30) vs camadas do Harness",
-            evidence_detail="Runtime bloqueia prefix-allow com variaveis sensiveis (PATH, LD_*, PYTHONPATH, GIT_SSH_COMMAND) e loops de symlink, mas NAO substitui topologia DEV/HML/PRD (safety-gate.py), -maxdepth + killpg (OPT-002) nem compressao rtk (HOOK-OPT-03).",
+            title=f"Hardening nativo contra env-hijack e bypass por symlink (CLI {cli_latest_ver}) vs camadas do Harness",
+            evidence_detail="Runtime reforcado contra variaveis sensiveis e loops de symlink; complementar a topologia DEV/HML/PRD (safety-gate.py), -maxdepth + killpg (OPT-002) e compressao rtk (HOOK-OPT-03).",
             evidence_url="../antigravity-harness-enhancements/EXPERIENCE.md",
             expected_benefit="Defesa em profundidade gratuita do runtime sem invalidar nenhum gatilho de EXPERIENCE.md.",
             cost_and_risk="Zero aposentadoria neste ciclo (evita regressao de protecao por ambiente e economia de tokens).",
@@ -671,22 +1069,46 @@ def build_findings(
             next_step="Manter Elos 1, 1.5, 2 e 3 ativos sem alteracao.",
         )
 
+    # Gap de versao UI Desktop validada vs App upstream
+    if validated_ui_app and app_latest_ver and _version_tuple(app_latest_ver) > _version_tuple(validated_ui_app):
+        add_finding(
+            severity="BAIXA",
+            category="PARIDADE_SUPERFICIE",
+            title=f"UI Desktop validada ({validated_ui_app}) atras do App upstream ({app_latest_ver})",
+            evidence_detail=f"PARITY-MATRIX.md registra validacao local em hub-{validated_ui_app.lstrip('v')}, enquanto changelog aponta {app_latest_ver}.",
+            evidence_url="./PARITY-MATRIX.md",
+            expected_benefit="Evitar assumir paridade local de UI em versao ainda nao aberta na maquina.",
+            cost_and_risk="0 B em always_on; exige apenas checagem manual rapida no Desktop 2.0.",
+            recommended_action="ATUALIZAR_PARIDADE",
+            next_step=f"Validar checklist ADR-003 ao atualizar o Desktop App para {app_latest_ver}.",
+        )
+
     # Novas releases detectadas contra baseline em qualquer superficie
     new_surfaces = [s for s, st in surface_deltas.items() if st == "NOVA_RELEASE"]
     if new_surfaces:
+        parts: list[str] = []
+        if app_latest_ver:
+            parts.append(f"App {app_latest_ver}")
+        if cli_versions and (cli_versions.get("local") or cli_versions.get("web")):
+            local_v = cli_versions.get("local") or "N/A"
+            web_v = cli_versions.get("web") or "N/A"
+            parts.append(f"CLI local {local_v} / web {web_v}")
+        elif cli_latest_ver:
+            parts.append(f"CLI {cli_latest_ver}")
+        version_summary = " · ".join(parts) if parts else ", ".join(new_surfaces)
         add_finding(
             severity="MEDIA",
             category="PARIDADE_SUPERFICIE",
             title=f"Novas versoes detectadas desde o baseline: {', '.join(new_surfaces)}",
-            evidence_detail="Comparacao de versoes de topo contra .ceh/radar-baseline.json",
+            evidence_detail=f"Comparacao de versoes de topo contra .ceh/radar-baseline.json ({version_summary})",
             evidence_url=CHANGELOG_URL,
             expected_benefit="Manter o harness sincronizado com releases oficiais antes que surja drift.",
             cost_and_risk="Baixo (somente leitura ate voce decidir abrir proposta).",
             recommended_action="ATUALIZAR_PARIDADE",
-            next_step="Apos escolher quais itens implementar, atualizar PARITY-MATRIX.md (hub-2.40.0 / agy 1.5.30) e rodar ./scripts/radar-check.py --save-baseline.",
+            next_step=f"Apos triagem, atualizar PARITY-MATRIX.md ({version_summary}) e rodar ./scripts/radar-check.py --no-html --save-baseline.",
         )
 
-    # 3. Link Rot em RESEARCH-SOURCES.md
+    # 3. Link Rot e Redirects em RESEARCH-SOURCES.md
     broken_links = [lk for lk in link_checks if not lk.get("ok")]
     if broken_links:
         urls_str = ", ".join(f"{b['url']} ({b['status']})" for b in broken_links[:4])
@@ -702,7 +1124,22 @@ def build_findings(
             next_step="Atualizar URLs afetadas em RESEARCH-SOURCES.md e RESEARCH-SOURCES_EN.md.",
         )
 
-    # 4. Diff em llms.txt
+    redirected_links = [lk for lk in link_checks if lk.get("ok") and lk.get("redirected")]
+    if redirected_links:
+        red_str = ", ".join(f"{r['url']} -> {r['final_url']}" for r in redirected_links[:3])
+        add_finding(
+            severity="BAIXA",
+            category="LINK_ROT",
+            title=f"{len(redirected_links)} link(s) em RESEARCH-SOURCES.md redirecionando",
+            evidence_detail=red_str,
+            evidence_url="./RESEARCH-SOURCES.md",
+            expected_benefit="Reduzir saltos HTTP e manter rotas canonicas atualizadas.",
+            cost_and_risk="0 B em always_on; atualizacao opcional de documentacao.",
+            recommended_action="MONITORAR",
+            next_step="Promover para rota final se o redirect for permanente.",
+        )
+
+    # 4. Diff em llms.txt (added e removed cruzados com RESEARCH-SOURCES.md)
     added_llms = llms_diff.get("added", [])
     if added_llms:
         add_finding(
@@ -717,9 +1154,122 @@ def build_findings(
             next_step="Inspecionar novas URLs e incluir em RESEARCH-SOURCES.md apenas se impactarem o Harness².",
         )
 
-    # 5. Telemetria local 7d
+    removed_llms = llms_diff.get("removed", [])
+    if removed_llms:
+        norm_research = {_normalize_doc_url(u) for u in (research_urls or [])}
+        impacted = [u for u in removed_llms if _normalize_doc_url(u) in norm_research]
+        sev = "MEDIA" if impacted else "BAIXA"
+        act = "ATUALIZAR_PARIDADE" if impacted else "MONITORAR"
+        detail = ", ".join(removed_llms[:6])
+        if impacted:
+            detail = f"Impacta RESEARCH-SOURCES.md: {', '.join(impacted[:4])} | Removidas: {detail}"
+        add_finding(
+            severity=sev,
+            category="LINK_ROT" if impacted else "PARIDADE_SUPERFICIE",
+            title=f"{len(removed_llms)} pagina(s) removida(s) de antigravity.google/llms.txt",
+            evidence_detail=detail,
+            evidence_url=LLMS_TXT_URL,
+            expected_benefit="Detectar depreciacoes ou realocacoes de documentacao oficial antes de gerar link rot.",
+            cost_and_risk="0 B em always_on.",
+            recommended_action=act,
+            next_step="Checar redirect HTTP das URLs impactadas e atualizar RESEARCH-SOURCES*.md."
+            if impacted
+            else "Acompanhar se paginas removidas foram consolidados no hub de docs.",
+        )
+
+    # 5. Feeds nativos gratuitos (blog RSS, releases.json, GitHub SDK Atom)
+    for sid, src in (native_feeds or {}).items():
+        if not isinstance(src, dict):
+            continue
+        st = src.get("status")
+        if st in ("EMPTY_SUSPECT", "ERROR"):
+            add_finding(
+                severity="MEDIA" if st == "EMPTY_SUSPECT" else "BAIXA",
+                category="FONTE_EXTERNA_SUSPEITA",
+                title=f"Feed nativo {sid} retornou {st}",
+                evidence_detail=f"{src.get('url')} ({src.get('error') or 'sem itens'})",
+                evidence_url=str(src.get("url") or LLMS_TXT_URL),
+                expected_benefit="Evitar falso negativo silencioso em monitoramento gratuito.",
+                cost_and_risk="0 credito; fallback nao bloqueia execucao local.",
+                recommended_action="VERIFICAR_FONTE",
+                next_step="Validar URL/parser ou recorrer a contraprova via Firecrawl.",
+            )
+        elif st == "OK" and sid in prev_markers and src.get("latest_marker") and src["latest_marker"] != prev_markers[sid]:
+            top_item = (src.get("items") or [{}])[0] if src.get("items") else {}
+            detail = (
+                f"Novo marcador {src['latest_marker']} (anterior {prev_markers[sid]})"
+                + (f" — {top_item.get('title')}" if top_item.get("title") else "")
+            )
+            add_finding(
+                severity="MEDIA" if sid != "antigravity-blog-rss" else "BAIXA",
+                category="PARIDADE_SUPERFICIE",
+                title=f"Atualizacao detectada no feed gratuito {sid}",
+                evidence_detail=detail,
+                evidence_url=str(top_item.get("url") or src.get("url") or CHANGELOG_URL),
+                expected_benefit="Capturar novidades oficiais de SDK/blog/releases com custo zero de Firecrawl.",
+                cost_and_risk="0 credito e 0 B em always_on.",
+                recommended_action="ATUALIZAR_PARIDADE" if sid != "antigravity-blog-rss" else "MONITORAR",
+                next_step="Avaliar impacto e salvar --save-baseline apos triagem.",
+            )
+
+    # 6. Envelope externo (--external-feed: Firecrawl / Alexandria)
+    if isinstance(external_feed, dict) and external_feed.get("enabled"):
+        if external_feed.get("error"):
+            add_finding(
+                severity="BAIXA",
+                category="FONTE_EXTERNA_SUSPEITA",
+                title="Envelope --external-feed invalido ou ausente",
+                evidence_detail=str(external_feed.get("error")),
+                evidence_url=str(external_feed.get("path") or "./reports/radar/firecrawl-ingestion-plan.md"),
+                expected_benefit="Garantir que dados externos nao sejam descartados silenciosamente.",
+                cost_and_risk="0 B em always_on; relatorio local continua integro.",
+                recommended_action="VERIFICAR_FONTE",
+                next_step="Corrigir caminho/JSON conforme schema em firecrawl-ingestion-plan.md.",
+            )
+        for src in external_feed.get("sources") or []:
+            sid = str(src.get("source_id") or "")
+            st = src.get("status")
+            note = str(src.get("verification_note") or "")
+            if st == "EMPTY_SUSPECT":
+                add_finding(
+                    severity="MEDIA",
+                    category="FONTE_EXTERNA_SUSPEITA",
+                    title=f"Fonte externa {sid} marcada como EMPTY_SUSPECT (anti-falso-vazio)",
+                    evidence_detail=f"{note or 'Lista vazia sem contraprova'}; marcador previo preservado ({prev_markers.get(sid, 'N/A')}).",
+                    evidence_url=str(src.get("url") or "./reports/radar/firecrawl-ingestion-plan.md"),
+                    expected_benefit="Impedir que falhas silenciosas de conectores (ex.: count: 0 com HTTP 200) escondam releases.",
+                    cost_and_risk="0 B em always_on; exige contraprova secundaria antes de confiar.",
+                    recommended_action="VERIFICAR_FONTE",
+                    next_step="Confirmar via releases.atom ou firecrawl_search (categories=['developer']).",
+                )
+            elif st == "ERROR":
+                add_finding(
+                    severity="BAIXA",
+                    category="FONTE_EXTERNA_SUSPEITA",
+                    title=f"Fonte externa {sid} retornou ERROR",
+                    evidence_detail=note or "Erro reportado pelo coletor externo.",
+                    evidence_url=str(src.get("url") or "./reports/radar/firecrawl-ingestion-plan.md"),
+                    expected_benefit="Manter visibilidade de falhas na camada Firecrawl/Alexandria.",
+                    cost_and_risk="0 B em always_on.",
+                    recommended_action="VERIFICAR_FONTE",
+                    next_step="Aplicar retry unico (max_retries=1) ou registrar como UNKNOWN.",
+                )
+            elif st == "OK" and sid in prev_markers and src.get("latest_marker") and src["latest_marker"] != prev_markers[sid]:
+                add_finding(
+                    severity="MEDIA",
+                    category="PARIDADE_SUPERFICIE",
+                    title=f"Novidade externa detectada em {sid}: {src['latest_marker']}",
+                    evidence_detail=f"Anterior: {prev_markers[sid]} | {note}",
+                    evidence_url=str(src.get("url") or "./reports/radar/firecrawl-ingestion-plan.md"),
+                    expected_benefit="Consolidar achados externos fora de antigravity.google no mesmo relatorio.",
+                    cost_and_risk="0 B em always_on.",
+                    recommended_action="ATUALIZAR_PARIDADE",
+                    next_step="Avaliar impacto e incluir na triagem em decisions.json.",
+                )
+
+    # 7. Telemetria local 7d (deny, p95, unknown stage, zero overwrite)
     if telemetry.get("available") and telemetry.get("total", 0) > 0:
-        total_ev = telemetry["total"]
+        total_ev = int(telemetry["total"])
         deny_rate = (telemetry["deny"] / total_ev) * 100.0
         if deny_rate >= 10.0 or telemetry["p95_latency_ms"] >= 250.0:
             add_finding(
@@ -734,12 +1284,40 @@ def build_findings(
                 next_step="Analisar top regras na secao de telemetria e abrir hipotese se houver falso positivo.",
             )
 
+        unknown_cnt = int((telemetry.get("stages") or {}).get("unknown") or 0)
+        unknown_pct = (unknown_cnt / total_ev) * 100.0
+        if total_ev >= UNKNOWN_STAGE_MIN_EVENTS and unknown_pct >= UNKNOWN_STAGE_WARN_PCT:
+            add_finding(
+                severity="BAIXA",
+                category="OBSERVABILIDADE_TELEMETRIA",
+                title=f"Telemetria 7d com {unknown_pct:.1f}% dos eventos em stage=unknown ({unknown_cnt}/{total_ev})",
+                evidence_detail="Lacuna de instrumentacao de estagio dificulta auditar qual Elo processou cada chamada.",
+                evidence_url="../antigravity-harness-enhancements/telemetry/runs/",
+                expected_benefit="Melhorar visibilidade por Elo em hooks_dispatcher.py sem alterar politicas de seguranca.",
+                cost_and_risk="0 B em always_on; ajuste opcional apenas em enhancements.",
+                recommended_action="MONITORAR",
+                next_step="Inspecionar origem dos registros sem campo stage quando for evoluir telemetria.",
+            )
+
+        if total_ev >= OVERWRITE_ZERO_MIN_EVENTS and int(telemetry.get("overwrite") or 0) == 0:
+            add_finding(
+                severity="BAIXA",
+                category="OBSERVABILIDADE_TELEMETRIA",
+                title=f"Telemetria 7d registra 0 eventos overwrite em {total_ev} chamadas",
+                evidence_detail="Pode indicar ausencia de comandos elegiveis para RTK/Elo 3 ou mudanca na rotulagem de decision.",
+                evidence_url="../antigravity-harness-enhancements/telemetry/runs/",
+                expected_benefit="Confirmar que a compressao RTK (HOOK-OPT-03) continua registrando reescritas quando acionada.",
+                cost_and_risk="0 B em always_on.",
+                recommended_action="MONITORAR",
+                next_step="Conferir amostragem de eventos elo3_1/elo3_3 em telemetry/runs/.",
+            )
+
     if not findings:
         add_finding(
             severity="BAIXA",
             category="SAUDE_LOCAL_DRIFT",
             title="Nenhum desvio critico ou acao urgente detectada",
-            evidence_detail="Drift 6/6, links saudaveis e sem anomalias criticas na telemetria local.",
+            evidence_detail=f"Drift {drift_ratio}, links saudaveis e sem anomalias criticas na telemetria local.",
             evidence_url="./scripts/drift-check.sh",
             expected_benefit="Economia de engenharia: nao mexer no que esta provado e estavel (Ponytail Mode).",
             cost_and_risk="Zero custo.",
@@ -776,21 +1354,31 @@ def render_html_report(
     cl = report["changelog"]
     date_ptbr = report.get("timestamp_ptbr") or format_ptbr_datetime(local_now())
 
+    drift_pass, drift_total = _drift_check_counts(drift)
+    drift_sub = f"{drift_total} invariantes do ecossistema" if drift_total > 0 else "drift-check.sh"
+    cli_versions = report.get("cli_versions") or {}
+    llms_diff = (report.get("llms") or {}).get("diff") or {}
+
     decisions_section_html = ""
     if decision_entry and isinstance(decision_entry.get("topics"), list) and decision_entry["topics"]:
         topics = decision_entry["topics"]
-        imp_cnt = sum(1 for t in topics if t.get("status") == "implemented")
-        disc_cnt = sum(1 for t in topics if t.get("status") != "implemented")
+        imp_cnt = sum(1 for t in topics if _normalize_decision_status(t.get("status")) == "implemented")
+        mon_cnt = sum(1 for t in topics if _normalize_decision_status(t.get("status")) == "monitoring")
+        disc_cnt = sum(1 for t in topics if _normalize_decision_status(t.get("status")) == "discarded")
         topic_cards: list[str] = []
         for t in topics:
-            is_imp = t.get("status") == "implemented"
-            cls = "topic-implemented" if is_imp else "topic-discarded"
-            badge_cls = "badge-imp" if is_imp else "badge-disc"
+            st = _normalize_decision_status(t.get("status"))
+            if st == "implemented":
+                cls, badge_cls, default_lbl = "topic-implemented", "badge-imp", "IMPLEMENTADO"
+            elif st == "monitoring":
+                cls, badge_cls, default_lbl = "topic-monitoring", "badge-mon", "MONITORANDO"
+            else:
+                cls, badge_cls, default_lbl = "topic-discarded", "badge-disc", "DESCARTADO"
             topic_cards.append(
                 f"""
                 <article class="topic-card {cls}">
                   <div class="topic-head">
-                    <span class="badge {badge_cls}">{esc(t.get('status_label') or ('IMPLEMENTADO' if is_imp else 'DESCARTADO'))}</span>
+                    <span class="badge {badge_cls}">{esc(t.get('status_label') or default_lbl)}</span>
                     <code>{esc(t.get('id', ''))}</code>
                   </div>
                   <h3>{esc(t.get('title', ''))}</h3>
@@ -799,11 +1387,15 @@ def render_html_report(
                 </article>
                 """
             )
+        header_stats = f"{imp_cnt} implementado(s)"
+        if mon_cnt > 0:
+            header_stats += f" · {mon_cnt} monitorando"
+        header_stats += f" · {disc_cnt} descartado(s)"
         decisions_section_html = f"""
     <section class="section">
       <div class="section-head">
-        <h2>0. Decisoes Humanas do Ciclo (Implementado vs Descartado)</h2>
-        <span>{imp_cnt} implementado(s)/validado(s) · {disc_cnt} descartado(s)/inativo(s)</span>
+        <h2>0. Decisoes Humanas do Ciclo (Implementado / Monitorando / Descartado)</h2>
+        <span>{header_stats}</span>
       </div>
       <div class="topics-grid">
         {''.join(topic_cards)}
@@ -857,6 +1449,9 @@ def render_html_report(
         )
         if not bullets_html:
             bullets_html = '<li class="muted">Nenhum bullet com palavras-chave do Harness² nesta release.</li>'
+        extra_meta = ""
+        if surf == "Antigravity CLI" and (cli_versions.get("local") or cli_versions.get("web")):
+            extra_meta = f' · <code>local={esc(cli_versions.get("local") or "N/A")}</code> / <code>web={esc(cli_versions.get("web") or "N/A")}</code>'
         surface_cards_html.append(
             f"""
             <div class="surface-card">
@@ -864,7 +1459,7 @@ def render_html_report(
                 <h4>{esc(surf)}</h4>
                 <span class="badge badge-neutral">{esc(latest['version'])} · {esc(delta_tag)}</span>
               </div>
-              <div class="surface-sub">{esc(latest['date'])} — {esc(latest['headline'] or 'Release oficial')}</div>
+              <div class="surface-sub">{esc(latest['date'])} — {esc(latest['headline'] or 'Release oficial')}{extra_meta}</div>
               <div class="surface-count">Filtrados para Harness²: <strong>{len(latest['relevant_bullets'])}</strong> de {latest['total_bullets']} itens</div>
               <ul class="bullet-list">{bullets_html}</ul>
             </div>
@@ -889,6 +1484,57 @@ def render_html_report(
         f"<tr><td style='white-space:nowrap'><code>{esc(e['id'])}</code></td><td>{esc(e['title'])}</td><td>{esc(e['trigger'])}</td></tr>"
         for e in report.get("experience_triggers", [])
     ) or "<tr><td colspan='3' class='muted'>EXPERIENCE.md nao encontrado.</td></tr>"
+
+    llms_removed_list = llms_diff.get("removed") or []
+    llms_removed_html = ""
+    if llms_removed_list:
+        rem_items = "".join(f"<li><code>{esc(u)}</code></li>" for u in llms_removed_list[:15])
+        llms_removed_html = f"""
+      <div style="margin-top:14px">
+        <h3>URLs removidas de <code>llms.txt</code> ({len(llms_removed_list)})</h3>
+        <ul class="bullet-list">{rem_items}</ul>
+      </div>"""
+
+    feed_rows: list[str] = []
+    for sid, src in (report.get("native_feeds") or {}).items():
+        if not isinstance(src, dict):
+            continue
+        st = str(src.get("status") or "UNKNOWN")
+        bcls = "sev-low" if st == "OK" else ("sev-med" if st == "EMPTY_SUSPECT" else "sev-high")
+        feed_rows.append(
+            f"<tr><td><code>{esc(sid)}</code></td><td>{esc(src.get('method'))}</td>"
+            f"<td><span class='badge {bcls}'>{esc(st)}</span></td>"
+            f"<td>{esc(src.get('latest_marker') or src.get('error') or 'N/A')}</td></tr>"
+        )
+    ext_feed = report.get("external_feed") or {}
+    if isinstance(ext_feed, dict) and ext_feed.get("enabled"):
+        if ext_feed.get("error"):
+            feed_rows.append(
+                f"<tr><td><code>external-feed</code></td><td>envelope</td>"
+                f"<td><span class='badge sev-high'>ERROR</span></td>"
+                f"<td>{esc(ext_feed.get('error'))}</td></tr>"
+            )
+        for src in ext_feed.get("sources") or []:
+            st = str(src.get("status") or "UNKNOWN")
+            bcls = "sev-low" if st == "OK" else ("sev-med" if st == "EMPTY_SUSPECT" else "sev-high")
+            feed_rows.append(
+                f"<tr><td><code>{esc(src.get('source_id'))}</code></td><td>{esc(src.get('method'))}</td>"
+                f"<td><span class='badge {bcls}'>{esc(st)}</span></td>"
+                f"<td>{esc(src.get('latest_marker') or src.get('verification_note') or 'N/A')}</td></tr>"
+            )
+    feeds_section_html = ""
+    if feed_rows:
+        feeds_section_html = f"""
+    <section class="section">
+      <div class="section-head">
+        <h2>5. Feeds Nativos Gratuitos &amp; Fontes Externas (Anti-Falso-Vazio)</h2>
+        <span>stdlib RSS/JSON/Atom + --external-feed (Firecrawl)</span>
+      </div>
+      <table>
+        <thead><tr><th>Fonte</th><th>Metodo</th><th>Status</th><th>Marcador / Nota</th></tr></thead>
+        <tbody>{''.join(feed_rows)}</tbody>
+      </table>
+    </section>"""
 
     return f"""<!DOCTYPE html>
 <html lang="pt-BR">
@@ -1017,9 +1663,11 @@ def render_html_report(
     .topics-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }}
     .topic-card {{ border-radius: 11px; padding: 13px 15px; border: 1.5px solid var(--border); border-left-width: 5px; }}
     .topic-implemented {{ background: #f0fdf4; border-color: #86efac; border-left-color: #16a34a; color: #14532d; }}
+    .topic-monitoring {{ background: #eff6ff; border-color: #93c5fd; border-left-color: #2563eb; color: #1e3a8a; }}
     .topic-discarded {{ background: #f4f4f5; border-color: #d4d4d8; border-left-color: #a1a1aa; color: #71717a; }}
-    .topic-head {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }}
+    .topic-head {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }}
     .badge-imp {{ background: #dcfce7; color: #15803d; border: 1px solid #86efac; }}
+    .badge-mon {{ background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }}
     .badge-disc {{ background: #e4e4e7; color: #52525b; border: 1px solid #d4d4d8; }}
     .topic-card h3 {{ margin: 0 0 6px; font-size: 13.5px; font-weight: 800; color: inherit; }}
     .topic-summary {{ margin: 0 0 6px; font-size: 12px; color: inherit; }}
@@ -1057,7 +1705,7 @@ def render_html_report(
         <div class="kpi">
           <div class="kpi-label">Drift Check Local</div>
           <div class="kpi-val">{esc(drift.get('status', 'N/A'))}</div>
-          <div class="kpi-sub">6 invariantes do ecossistema</div>
+          <div class="kpi-sub">{esc(drift_sub)}</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">Orcamento always_on</div>
@@ -1152,8 +1800,10 @@ def render_html_report(
             <tbody>{exp_rows}</tbody>
           </table>
         </div>
-      </div>
+      </div>{llms_removed_html}
     </section>
+
+    {feeds_section_html}
 
     <footer class="footer-box">
       <div><strong>Contrato Read-Only:</strong> este relatorio nao alterou nenhum arquivo do Core, Enhancements ou Benchmark.</div>
@@ -1196,6 +1846,7 @@ def update_reports_index(reports_dir: Path) -> Path:
     for vg, group_files in ordered_groups:
         rows_html: list[str] = []
         grp_imp = 0
+        grp_mon = 0
         grp_disc = 0
         for p in group_files:
             meta = reports_meta.get(p.name, {})
@@ -1208,28 +1859,33 @@ def update_reports_index(reports_dir: Path) -> Path:
                 date_ptbr = format_ptbr_datetime(mtime_dt)
 
             topics = meta.get("topics") or []
-            imp_cnt = sum(1 for t in topics if t.get("status") == "implemented")
-            disc_cnt = sum(1 for t in topics if t.get("status") != "implemented")
+            imp_cnt = sum(1 for t in topics if _normalize_decision_status(t.get("status")) == "implemented")
+            mon_cnt = sum(1 for t in topics if _normalize_decision_status(t.get("status")) == "monitoring")
+            disc_cnt = sum(1 for t in topics if _normalize_decision_status(t.get("status")) == "discarded")
             grp_imp += imp_cnt
+            grp_mon += mon_cnt
             grp_disc += disc_cnt
 
             status_badges = (
-                f'<span class="pill-imp">{imp_cnt} implementado(s)</span> '
-                f'<span class="pill-disc">{disc_cnt} descartado(s)</span>'
+                _format_decision_pills(imp_cnt, mon_cnt, disc_cnt)
                 if topics
                 else '<span class="pill-neutral">Sem triagem</span>'
             )
 
             topic_cards: list[str] = []
             for t in topics:
-                is_imp = t.get("status") == "implemented"
-                cls = "topic-implemented" if is_imp else "topic-discarded"
-                badge_cls = "pill-imp" if is_imp else "pill-disc"
+                st = _normalize_decision_status(t.get("status"))
+                if st == "implemented":
+                    cls, badge_cls, default_lbl = "topic-implemented", "pill-imp", "IMPLEMENTADO"
+                elif st == "monitoring":
+                    cls, badge_cls, default_lbl = "topic-monitoring", "pill-mon", "MONITORANDO"
+                else:
+                    cls, badge_cls, default_lbl = "topic-discarded", "pill-disc", "DESCARTADO"
                 topic_cards.append(
                     f"""
                     <div class="topic-card {cls}">
                       <div class="topic-head">
-                        <span class="{badge_cls}">{esc(t.get('status_label') or ('IMPLEMENTADO' if is_imp else 'DESCARTADO'))}</span>
+                        <span class="{badge_cls}">{esc(t.get('status_label') or default_lbl)}</span>
                         <code>{esc(t.get('id', ''))}</code>
                       </div>
                       <div class="topic-title">{esc(t.get('title', ''))}</div>
@@ -1287,8 +1943,7 @@ def update_reports_index(reports_dir: Path) -> Path:
                   <span class="version-count">{esc(rel_label)}</span>
                 </div>
                 <div class="version-stats">
-                  <span class="pill-imp">{grp_imp} implementado(s)</span>
-                  <span class="pill-disc">{grp_disc} descartado(s)</span>
+                  {_format_decision_pills(grp_imp, grp_mon, grp_disc)}
                 </div>
               </div>
               <table>
@@ -1337,6 +1992,7 @@ def update_reports_index(reports_dir: Path) -> Path:
     .open-link {{ color: #2563eb; text-decoration: none; font-size: 12px; font-weight: 700; }}
     .open-link:hover {{ text-decoration: underline; }}
     .pill-imp {{ display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #dcfce7; color: #15803d; border: 1px solid #86efac; white-space: nowrap; }}
+    .pill-mon {{ display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; white-space: nowrap; }}
     .pill-disc {{ display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #f4f4f5; color: #71717a; border: 1px solid #d4d4d8; white-space: nowrap; }}
     .pill-neutral {{ display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #f4f4f5; color: #52525b; }}
     tr.detail-row td {{ background: #faf8f5; padding: 14px 16px; }}
@@ -1345,6 +2001,7 @@ def update_reports_index(reports_dir: Path) -> Path:
     .topics-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 10px; }}
     .topic-card {{ border-radius: 10px; padding: 11px 13px; border: 1.5px solid #e4e4e7; border-left-width: 5px; }}
     .topic-implemented {{ background: #f0fdf4; border-color: #86efac; border-left-color: #16a34a; color: #14532d; }}
+    .topic-monitoring {{ background: #eff6ff; border-color: #93c5fd; border-left-color: #2563eb; color: #1e3a8a; }}
     .topic-discarded {{ background: #f4f4f5; border-color: #d4d4d8; border-left-color: #a1a1aa; color: #71717a; }}
     .topic-head {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }}
     .topic-title {{ font-size: 12.5px; font-weight: 800; margin-bottom: 4px; }}
@@ -1365,6 +2022,7 @@ def update_reports_index(reports_dir: Path) -> Path:
     <p class="lead">Agrupado semanticamente por versao (changelog do aplicativo, sem exigir sequencia continua). Clique em qualquer linha para expandir os topicos macros.</p>
     <div class="legend">
       <span class="pill-imp">Implementado / Validado</span>
+      <span class="pill-mon">Monitorando (0 codigo / informativo)</span>
       <span class="pill-disc">Nao implementado / Descartado (inativo)</span>
     </div>
     {groups_content}
@@ -1610,16 +2268,35 @@ def classify_radar_urls_with_decision2(
 
 
 def render_markdown_summary(report: dict[str, Any], html_path: Path | None) -> str:
+    drift_pass, drift_total = _drift_check_counts(report["drift"])
+    drift_lbl = f"{report['drift'].get('status', 'N/A')} ({drift_pass}/{drift_total})" if drift_total > 0 else str(report["drift"].get("status", "N/A"))
     lines = [
         f"# Radar Check CEH — {report['timestamp_utc']} (Read-Only)",
         "",
-        f"- **Drift Check:** `{report['drift'].get('status', 'N/A')}`",
-        f"- **Orcamento always_on:** `{report['drift'].get('checks', {}).get('always_on_budget', {}).get('total_bytes', 0)} / 22000 B`",
+        f"- **Drift Check:** `{drift_lbl}`",
+        f"- **Orcamento always_on:** `{report['drift'].get('checks', {}).get('always_on_budget', {}).get('total_bytes', 0)} / {report['drift'].get('checks', {}).get('always_on_budget', {}).get('limit_bytes', 22000)} B`",
         f"- **Changelog comprimido:** `{report['changelog']['raw_bytes']} B -> {report['changelog']['filtered_bytes']} B ({report['changelog']['compression_pct']}%)`",
         f"- **Telemetria ({report['telemetry']['days']}d):** `{report['telemetry']['total']} eventos · p95 {report['telemetry']['p95_latency_ms']} ms · {report['telemetry']['deny']} deny`",
     ]
+    cli_vers = report.get("cli_versions") or {}
+    if cli_vers.get("local") or cli_vers.get("web"):
+        lines.append(
+            f"- **CLI (local vs web):** `local={cli_vers.get('local') or 'N/A'} · web={cli_vers.get('web') or 'N/A'}`"
+        )
+    if report.get("native_feeds"):
+        feed_sum = ", ".join(f"{k}={v.get('status')}" for k, v in report["native_feeds"].items())
+        lines.append(f"- **Feeds nativos:** `{feed_sum}`")
+    ext = report.get("external_feed") or {}
+    if isinstance(ext, dict) and ext.get("enabled"):
+        lines.append(f"- **External feed:** `{ext.get('status')}` (`{ext.get('path')}`)")
     if html_path:
         lines.append(f"- **Relatorio Visual HTML:** `{html_path}`")
+    triage_pending = report.get("triage_pending")
+    if isinstance(triage_pending, list):
+        if triage_pending:
+            lines.append(f"- **Triagem pendente ({len(triage_pending)}):** `{', '.join(triage_pending[:5])}`")
+        else:
+            lines.append("- **Triagem pendente:** `0`")
     d2 = report.get("decision2_pregate")
     if isinstance(d2, dict) and d2.get("enabled"):
         lines.append(
@@ -1642,12 +2319,19 @@ def collect_radar_report(
     max_releases: int = 2,
     days: int = 7,
     with_decision2: bool = False,
+    skip_feeds: bool = False,
+    external_feed_path: Path | None = None,
+    check_triage: bool = False,
+    reports_dir: Path | None = None,
 ) -> dict[str, Any]:
     now = utc_now()
     now_local = local_now()
     enhancements_dir = projects_dir / "antigravity-harness-enhancements"
     baseline_path = repo_root / ".ceh" / "radar-baseline.json"
     baseline = load_baseline(baseline_path)
+    prev_markers = (
+        baseline.get("external_markers") if isinstance(baseline.get("external_markers"), dict) else {}
+    )
 
     changelog_data: dict[str, Any] = {
         "raw_bytes": 0,
@@ -1655,8 +2339,11 @@ def collect_radar_report(
         "compression_pct": 0.0,
         "surfaces": {},
     }
+    cli_versions: dict[str, str] = {"local": "", "web": ""}
     llms_urls: list[str] = []
+    research_urls = extract_research_urls(repo_root / "RESEARCH-SOURCES.md")
     link_checks: list[dict[str, Any]] = []
+    native_feeds: dict[str, Any] = {}
 
     if not offline:
         st_cl, _, cl_text = fetch_text(CHANGELOG_URL, timeout=25.0)
@@ -1667,12 +2354,15 @@ def collect_radar_report(
         if st_cl == 200 and cl_text:
             changelog_data = parse_changelog(cl_text, max_releases_per_surface=max_releases)
 
+        web_cli_rels = changelog_data.get("surfaces", {}).get("Antigravity CLI", [])
+        web_cli_top = web_cli_rels[0]["version"] if web_cli_rels else ""
+        cli_versions["web"] = web_cli_top
+
         local_cli_raw = fetch_local_agy_changelog()
         local_cli_rels = parse_local_agy_changelog(local_cli_raw, max_releases=max_releases)
         if local_cli_rels:
-            web_cli_rels = changelog_data.get("surfaces", {}).get("Antigravity CLI", [])
-            web_cli_top = web_cli_rels[0]["version"] if web_cli_rels else "0.0.0"
-            if _version_tuple(local_cli_rels[0]["version"]) > _version_tuple(web_cli_top):
+            cli_versions["local"] = local_cli_rels[0]["version"]
+            if _version_tuple(local_cli_rels[0]["version"]) > _version_tuple(web_cli_top or "0.0.0"):
                 changelog_data.setdefault("surfaces", {})["Antigravity CLI"] = local_cli_rels
                 changelog_data["raw_bytes"] = int(changelog_data.get("raw_bytes", 0)) + len(
                     local_cli_raw.encode("utf-8")
@@ -1693,8 +2383,11 @@ def collect_radar_report(
         if st_llms == 200 and llms_text:
             llms_urls = extract_llms_urls(llms_text)
 
-        for u in extract_research_urls(repo_root / "RESEARCH-SOURCES.md"):
+        for u in research_urls:
             link_checks.append(check_url_status(u, timeout=6.0))
+
+        if not skip_feeds:
+            native_feeds = collect_native_feeds(prev_markers=prev_markers)
 
     prev_versions = baseline.get("latest_versions", {}) if isinstance(baseline, dict) else {}
     surface_deltas: dict[str, str] = {}
@@ -1713,12 +2406,14 @@ def collect_radar_report(
     llms_diff = {
         "total": len(llms_urls),
         "added": sorted(curr_llms - prev_llms) if prev_llms else [],
-        "removed": sorted(prev_llms - curr_llms) if prev_llms else [],
+        "removed": sorted(prev_llms - curr_llms) if (prev_llms and curr_llms) else [],
     }
 
     drift = run_drift_check(repo_root)
     telemetry = aggregate_telemetry(enhancements_dir, days=days)
     experience_triggers = parse_experience_triggers(enhancements_dir)
+    validated_ui_app = parse_validated_ui_app(repo_root) or str(baseline.get("validated_ui_app") or "")
+    external_feed = load_external_feed(external_feed_path, prev_markers=prev_markers)
     bootstrap_path = enhancements_dir / "bootstrap-workstation.sh"
     mcp_0600_enforced = False
     if bootstrap_path.is_file():
@@ -1735,6 +2430,12 @@ def collect_radar_report(
         drift,
         telemetry,
         mcp_0600_enforced=mcp_0600_enforced,
+        research_urls=research_urls,
+        cli_versions=cli_versions,
+        validated_ui_app=validated_ui_app,
+        native_feeds=native_feeds,
+        external_feed=external_feed,
+        prev_external_markers=prev_markers,
     )
 
     decision2_pregate: dict[str, Any]
@@ -1756,6 +2457,12 @@ def collect_radar_report(
     else:
         decision2_pregate = {"enabled": False, "status": "DISABLED"}
 
+    triage_pending = (
+        find_triage_pending(reports_dir or (repo_root / "reports" / "radar"))
+        if check_triage
+        else None
+    )
+
     return {
         "timestamp_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "timestamp_ptbr": format_ptbr_datetime(now_local),
@@ -1763,13 +2470,18 @@ def collect_radar_report(
         "date_label": now.strftime("%Y-%m-%d_%H%M%S"),
         "offline": offline,
         "changelog": changelog_data,
+        "cli_versions": cli_versions,
+        "validated_ui_app": validated_ui_app,
         "surface_deltas": surface_deltas,
         "llms": {"urls": llms_urls, "diff": llms_diff},
         "link_checks": link_checks,
+        "native_feeds": native_feeds,
+        "external_feed": external_feed,
         "drift": drift,
         "telemetry": telemetry,
         "experience_triggers": experience_triggers,
         "decision2_pregate": decision2_pregate,
+        "triage_pending": triage_pending,
         "findings": findings,
     }
 
@@ -1786,12 +2498,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--releases", type=int, default=2, help="Releases recentes por superficie")
     parser.add_argument("--days", type=int, default=7, help="Janela de dias da telemetria local")
     parser.add_argument("--offline", action="store_true", help="Nao faz chamadas HTTP externas")
+    parser.add_argument("--skip-feeds", action="store_true", help="Pula feeds gratuitos RSS/JSON/Atom")
+    parser.add_argument("--external-feed", default=None, help="Caminho para envelope JSON externo (ex.: Firecrawl)")
+    parser.add_argument("--check-triage", action="store_true", help="Lista relatorios sem triagem em decisions.json")
+    parser.add_argument("--strict-triage", action="store_true", help="Retorna exit 2 se houver relatorios sem triagem")
     parser.add_argument("--with-decision2", action="store_true", help="Ativa pre-gate read-only Gemini Decision 2 (opt-in)")
     parser.add_argument("--no-html", action="store_true", help="Nao gera arquivo HTML em reports/radar/")
     parser.add_argument("--json", action="store_true", help="Imprime o relatorio completo em JSON")
     parser.add_argument("--save-baseline", action="store_true", help="Salva .ceh/radar-baseline.json")
     parser.add_argument("--timestamped", action="store_true", help="Usa sufixo _HHMMSS no nome do arquivo HTML")
     args = parser.parse_args(argv)
+
+    reports_dir = Path(args.reports_dir).resolve()
+    check_triage = bool(args.check_triage or args.strict_triage)
+    ext_path = Path(args.external_feed).resolve() if args.external_feed else None
 
     report = collect_radar_report(
         repo_root=repo_root,
@@ -1800,11 +2520,14 @@ def main(argv: list[str] | None = None) -> int:
         max_releases=max(1, args.releases),
         days=max(1, args.days),
         with_decision2=args.with_decision2,
+        skip_feeds=args.skip_feeds,
+        external_feed_path=ext_path,
+        check_triage=check_triage,
+        reports_dir=reports_dir,
     )
 
     html_path: Path | None = None
     if not args.no_html:
-        reports_dir = Path(args.reports_dir).resolve()
         reports_dir.mkdir(parents=True, exist_ok=True)
         fname = (
             f"{report['date_label']}-radar-report.html"
@@ -1818,6 +2541,8 @@ def main(argv: list[str] | None = None) -> int:
         clean_html = "\n".join(line.rstrip() for line in rendered_html.splitlines()) + "\n"
         html_path.write_text(clean_html, encoding="utf-8")
         update_reports_index(reports_dir)
+        if check_triage:
+            report["triage_pending"] = find_triage_pending(reports_dir)
 
     if args.save_baseline:
         save_baseline(repo_root / ".ceh" / "radar-baseline.json", report)
@@ -1829,6 +2554,9 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(out, indent=2, ensure_ascii=False))
     else:
         print(render_markdown_summary(report, html_path))
+
+    if args.strict_triage and (report.get("triage_pending") or []):
+        return 2
     return 0
 
 
