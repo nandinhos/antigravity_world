@@ -11,8 +11,9 @@
 - **Status:** Pronto para iniciar após `W7-02` (Core `feat/onda-7-clearer-grill`) e `W7-03` (`PROP-008` em `enhancements`)
 - **Última atividade:** Governança `W7-01` concluída em `antigravity_world` (`e33f3fd`); `benchmark-antigravity` limpo em `dev`
 - **Commits `OBSERVED`:**
+  - `clearer-engineering-harness` (`feat/onda-7-clearer-grill`): `6bae1a8` (`feat (grill): adicionar skill clearer-grill e evoluir ceh-decide` — `W7-02` concluída e auditada)
   - `benchmark-antigravity` (`dev`): `18b0433` (`Merge pull request #10 from nandinhos/feat/w5-dec2-recalibration`)
-  - `antigravity_world` (`feat/onda-7-clearer-grill-governance`): `e33f3fd` (`docs (onda7): mover avaliacao do loop-enginner para backlog CAND-LOOP-01`)
+  - `antigravity_world` (`feat/onda-7-clearer-grill-governance`): `40ec75c` (`docs (handoff): criar handoffs cirurgicos da Onda 7 para W7-02, W7-03 e W7-04`)
 - **Referências normativas a ler antes de codar:**
   - `/home/nandodev/projects/antigravity_world/ADRs/ADR-001-fronteira-evals-vs-benchmark.md`
   - `/home/nandodev/projects/antigravity_world/ADRs/ADR-004-native-replacement-parity-gate.md` (definição normativa de `M1–M6` e `6/6`)

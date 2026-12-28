@@ -44,9 +44,9 @@
 ## 3. Contrato Congelado (SDD 2.0 / Zero-Decision Rule)
 
 ### RIGID (Requisitos Verificáveis Binários)
-- [ ] `RF-01` (`W7-01`, `antigravity_world`): `ADRs/ADR-004-native-replacement-parity-gate.md`, `11-plano-integracao-clearer-grill.md` (v2.2), `04-backlog-evolucao.md` (Fase G + `CAND-LOOP-01`) e `docs/specs/2026-12-28-clearer-grill-onda7.md` existem em branch dedicada (nunca commit direto na `main`), com `python3 -m unittest discover -s tests` e `bash scripts/drift-check.sh` passando (`exit 0`).
-- [ ] `RF-02` (`W7-02`, `clearer-engineering-harness`): `ceh_decisions.py` estende `run_route()` com `ambiguity_complexity`, `needs_domain_invariants`, `external_research_tier`, `grill_mode`, `recommended_granularity`, `activate_domain_invariants` e `confirm_before_external_spend`, além do subcomando `grill-check` (`run_grill_check()`), ambos com fallback offline 100% stdlib e formatação `--human` em pt-BR.
-- [ ] `RF-03` (`W7-02`, `clearer-engineering-harness`): `skills/clearer-grill/SKILL.md` possui `<= 170` linhas, frontmatter `agentskills.io` aprovado por `test_content_schema.py`, binding multi-host de 3 níveis, contrato `docs/specs/` e slot `EXTERNAL_VERIFY` (sem acoplamento a `loop-enginner`); `skills/clearer/SKILL.md` e `skills/clearer-feature/SKILL.md` roteiam para `clearer-grill`.
+- [x] `RF-01` (`W7-01`, `antigravity_world`): `ADRs/ADR-004-native-replacement-parity-gate.md`, `11-plano-integracao-clearer-grill.md` (v2.2), `04-backlog-evolucao.md` (Fase G + `CAND-LOOP-01`) e `docs/specs/2026-12-28-clearer-grill-onda7.md` existem em branch dedicada (`feat/onda-7-clearer-grill-governance @ 40ec75c`), com `31/31 unittest` e `drift-check.sh PASS 9/9` (`exit 0`).
+- [x] `RF-02` (`W7-02`, `clearer-engineering-harness` @ `6bae1a8`): `ceh_decisions.py` estende `run_route()` com `ambiguity_complexity`, `needs_domain_invariants`, `external_research_tier`, `grill_mode`, `recommended_granularity`, `activate_domain_invariants` e `confirm_before_external_spend`, além do subcomando `grill-check` (`run_grill_check()`), ambos com fallback offline 100% stdlib, `--human` em pt-BR e validados em `LIVE_API` (`SPEC_READY`, `510.8 ms`, `94.7%–99.4%` conf).
+- [x] `RF-03` (`W7-02`, `clearer-engineering-harness` @ `6bae1a8`): `skills/clearer-grill/SKILL.md` (`101` linhas `<= 170`), frontmatter `agentskills.io` aprovado em `test_content_schema.py` (`0` warnings), binding multi-host de 3 níveis, contrato `docs/specs/` e slot `EXTERNAL_VERIFY`; rotas atualizadas em `clearer` e `clearer-feature`; `78/78 run-all-tests.sh`, `5/5 evals/run.sh`, `+0 B` em `rules/`.
 - [ ] `RF-04` (`W7-03`, `antigravity-harness-enhancements`): `proposals/PROP-008-clearer-grill-decisions-and-research.md`, bridge opcional Firecrawl + Credit-Refund Loop (`< 2 min` com `note` / `< 20 min` Alexandria) e registro `ACTIVE_3P` das 4 skills em `EXPERIENCE.md`, com `+0 B` em `rules/guardrails-safety.md` (`988 B`).
 - [ ] `RF-05` (`W7-04`, `benchmark-antigravity`): corpus de `9` cenários (`3 MEDIUM`, `3 HIGH`, `3 Adversariais`) e avaliador determinístico `M1–M6` executáveis sem custo LLM na Camada 1, prontos para campanha `H_legacy` vs `H_native`.
 
@@ -73,8 +73,9 @@
 
 ## 4. Fechamento Pós-Entrega & Lições Aprendidas
 
-- **Status da Fase `W7-01` (`antigravity_world`):** Concluída na branch `feat/onda-7-clearer-grill-governance` (`31/31 unittest OK`, `drift-check.sh PASS 9/9`, `diff-audit.sh LIVE_API LOW`).
-- **Status das Fases `W7-02..W7-04`:** Aguardando execução em workspaces próprios (`CEH WORKSPACE CONFINEMENT`).
+- **Status da Fase `W7-01` (`antigravity_world`):** Concluída na branch `feat/onda-7-clearer-grill-governance` (`40ec75c`, `31/31 unittest OK`, `drift-check.sh PASS 9/9`).
+- **Status da Fase `W7-02` (`clearer-engineering-harness`):** Concluída e auditada na branch `feat/onda-7-clearer-grill` (`6bae1a8`: `5` arquivos da whitelist, `0` alterações em `rules/`, `clearer-grill/SKILL.md` com `101` linhas, `31/31 unittest`, `78/78 run-all-tests.sh`, `5/5 evals/run.sh`, dogfooding `LIVE_API grill-check` sobre este spec retornando `SPEC_READY` em `510.8 ms` com `94.7%–99.4%` de confiança).
+- **Status das Fases `W7-03..W7-04`:** `W7-03` liberada para execução imediata em `antigravity-harness-enhancements`; `W7-04` na sequência.
 - **Desvios da Zero-Decision Rule:** Nenhum registrado em `W7-01`.
 - **Acertos da Entrevista:**
   1. Inspeção ao vivo de `G9/AL1` evitou adotar `.ceh/specs/` (que quebraria no primeiro uso real);

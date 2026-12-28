@@ -8,11 +8,12 @@
 ---
 
 ## 1. Estado
-- **Status:** Pronto para iniciar após conclusão de `W7-02` no Core (`clearer-engineering-harness` / branch `feat/onda-7-clearer-grill`)
-- **Última atividade:** Governança `W7-01` concluída em `antigravity_world` (`e33f3fd`); `antigravity-harness-enhancements` limpo em `dev`
+- **Status:** **Liberado para execução imediata** (`W7-01` e `W7-02` concluídas e auditadas com evidência `OBSERVED`)
+- **Última atividade:** `W7-02` concluída e auditada no Core (`clearer-engineering-harness`, branch `feat/onda-7-clearer-grill @ 6bae1a8`, `31/31 unittest`, `78/78 run-all-tests.sh`, `5/5 evals/run.sh`, `LIVE_API grill-check SPEC_READY` em `510.8 ms`, `+0 B` em `rules/`)
 - **Commits `OBSERVED`:**
+  - `clearer-engineering-harness` (`feat/onda-7-clearer-grill`): `6bae1a8` (`feat (grill): adicionar skill clearer-grill e evoluir ceh-decide` — 5 arquivos, `+836/-12`, `clearer-grill/SKILL.md` `101` linhas)
   - `antigravity-harness-enhancements` (`dev`): `82a8e3a` (`Merge pull request #18 from nandinhos/feat/onda-6-prop-007-helium-subagents`)
-  - `antigravity_world` (`feat/onda-7-clearer-grill-governance`): `e33f3fd` (`docs (onda7): mover avaliacao do loop-enginner para backlog CAND-LOOP-01`)
+  - `antigravity_world` (`feat/onda-7-clearer-grill-governance`): `40ec75c` (`docs (handoff): criar handoffs cirurgicos da Onda 7 para W7-02, W7-03 e W7-04`)
 - **Referências normativas a ler antes de editar:**
   - `/home/nandodev/projects/antigravity_world/11-plano-integracao-clearer-grill.md` (v2.2, especialmente §2.4 e §2.6)
   - `/home/nandodev/projects/antigravity_world/ADRs/ADR-004-native-replacement-parity-gate.md`
@@ -55,7 +56,7 @@ Criar a micro-skill operacional opcional fora do Core (`<= 130` linhas, seguindo
      - Se `TEAM_OPTED_OUT` ou ferramenta ausente → pular sem workaround; nunca incluir segredos nem HTML/texto bruto raspado nos campos de feedback; registrar `spent / feedback_sent / refunded` + URLs no bloco de Evidência Externa de `docs/specs/<YYYY-MM-DD>-<slug>.md`.
 
 ### Entrega 3 — Atualização de `EXPERIENCE.md`
-- Adicionar entrada **`W7-GRILL-01`** na Matriz Resumo e na seção de Onda 7 (`Status: PROPOSTO (PILOTO)`), vinculando `PROP-008`, o hash do commit de `W7-02` no Core (ou `PENDENTE W7-02` se ainda não mergeado) e a tabela de rastreamento `ADR-004` das 4 ferramentas externas em status **`ACTIVE_3P`**:
+- Adicionar entrada **`W7-GRILL-01`** na Matriz Resumo e na seção de Onda 7 (`Status: PROPOSTO (PILOTO)`), vinculando `PROP-008`, o commit real de `W7-02` no Core (`clearer-engineering-harness`, branch `feat/onda-7-clearer-grill @ 6bae1a8`, `78/78 PASS`, `5/5 evals`, `LIVE_API grill-check SPEC_READY`) e a tabela de rastreamento `ADR-004` das 4 ferramentas externas em status **`ACTIVE_3P`**:
   - `brainstorming` (`~/.agents/skills/brainstorming`)
   - `scope-guard` (`~/.agents/skills/scope-guard`)
   - `bc-plan` (`~/.gemini/config/skills/bc-plan` — com ressalva de pipelines `PHASES.md` / `CAND-LOOP-01`)
