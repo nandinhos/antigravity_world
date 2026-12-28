@@ -1,7 +1,7 @@
 # 12 — Contrato de Implementação dos 3 Ciclos `SHADOW_DUAL` (`W7-05`)
 
 - **Data:** 2026-12-28
-- **Status:** `PROPOSED_CONTRACT` *(aguardando validação humana, fechamento do PR #13 e autorização explícita para deploy do Core no runtime)*
+- **Status:** `SHADOW_DUAL_ACTIVE` *(4/4 PRs `MERGED`, Core ativado no runtime e `W7-GRILL-01` em `SHADOW_DUAL (EM COLETA 0/3)` — pronto para iniciar os 3 ciclos reais `SD-CYCLE-01..03`)*
 - **Risk Dial:** `HIGH` · **Grill Mode:** `FULL`
 - **Referências Canônicas:** [ADR-004](ADRs/ADR-004-native-replacement-parity-gate.md) · [11-plano-integracao-clearer-grill.md](11-plano-integracao-clearer-grill.md) · [2026-12-28-clearer-grill-onda7.md](docs/specs/2026-12-28-clearer-grill-onda7.md) · [04-backlog-evolucao.md](04-backlog-evolucao.md)
 
@@ -14,10 +14,10 @@
 | **`W7-01`** | `antigravity_world` | [PR #8](https://github.com/nandinhos/antigravity_world/pull/8) (`→ main`) | `21aa88f` (merge `8e9b63b`) | `MERGED` ✅ |
 | **`W7-02`** | `antigravity-clearer-engineering-harness` | [PR #50](https://github.com/nandinhos/antigravity-clearer-engineering-harness/pull/50) (`→ dev`) | `e0e3b59` (merge `b6953d2`) | `MERGED` ✅ |
 | **`W7-03`** | `antigravity-harness-enhancements` | [PR #19](https://github.com/nandinhos/antigravity-harness-enhancements/pull/19) (`→ dev`) | `5bc31db` (merge `51872e6`) | `MERGED` ✅ |
-| **`W7-04`** | `benchmark-antigravity` | [PR #13](https://github.com/nandinhos/benchmark-antigravity/pull/13) (`→ dev`) | `0a62bde` | `OPEN` *(CI 2/2 PASS; 1 micro-P2 residual em `grill_parity_eval.py:1590` mapeado em `reports/handoffs/2026-12-28-fix-pr13-benchmark-codex.md` antes do Merge Humano)* |
+| **`W7-04`** | `benchmark-antigravity` | [PR #13](https://github.com/nandinhos/benchmark-antigravity/pull/13) (`→ dev`) | `40212ce` (merge `50e79d2`) | `MERGED` ✅ *(CI 2/2 PASS; Codex `has_any_findings: false`)* |
 
 - **Baseline `drift-check.sh` (`OBSERVED`):** `PASS 9/9` (`exit 0`), `always_on = 5.466 / 22.000 B` (`Core = 4.478 B`, `Enhancements = 988 B`, `+0 B` de deriva), `Rules = 6.363 B (~1.591 / 20.000 tok)`, `Customizations = 8.413 B (~2.104 / 20.000 tok)`.
-- **Pré-condição bloqueante para iniciar a Fase 1:** `4/4` PRs da Onda 7 em estado `MERGED` e autorização explícita do Operador Humano.
+- **Estado das pré-condições:** **`4/4` PRs `MERGED`**, Core instalado no runtime (pacote `144` arquivos / `12` skills, SHA-256 `e7ba64e2115f459813fbd9646c1f4a5ec850d0c40ea4040454b8f0fc15758ac1`) e `W7-GRILL-01` em `SHADOW_DUAL (EM COLETA 0/3)` (`fd4ad4d`).
 
 ---
 
@@ -67,7 +67,7 @@ Executada em sessão dedicada no workspace `/home/nandodev/projects/antigravity-
 
 > **Regra de granularidade (`ADR-004 §2/§4`):** `real-cycles.json` contabiliza ciclos reais **por ferramenta**. Se ao fim dos 3 primeiros ciclos alguma ferramenta acumular `< 3` ciclos reais aplicáveis (ex.: `ddd-deep-domain` em ciclos `MEDIUM`), ela permanece automaticamente em `HOLD_SHADOW_DUAL` até completar `>= 3` ciclos reais específicos.
 
-### 4.2 Protocolo de Gravação Sem Defaults Inventados (`grill_parity_eval.py @ 0a62bde`)
+### 4.2 Protocolo de Gravação Sem Defaults Inventados (`grill_parity_eval.py @ 40212ce`)
 
 1. **Arquivo 1 — Campanha A/B Controlada (`reports/probe/onda7-shadow-dual-ab-fixtures.json`):**
    - Raiz JSON obrigatória: `"campaign_evidence": "CONTROLLED_AB"` e `"controlled_ab_campaign_completed": true`.
@@ -78,7 +78,7 @@ Executada em sessão dedicada no workspace `/home/nandodev/projects/antigravity-
      - `"changed_files"`: lista não vazia de arquivos efetivamente alterados (`git diff --name-only`);
      - `"post_plan_rework_count"`: inteiro `>= 0` medido após congelamento do plano;
      - `"context_metrics"`: objeto com `"always_on_bytes"` (`int >= 0` via `drift-check.sh --json`), `"customizations_tokens"` (`int >= 0` medido no braço) e `"planning_tokens"` (`int >= 0` medido na fase de planejamento);
-     - **Fidelidade `M6` (`partition_file_line_references` @ `0a62bde`):** referências afirmadas (`OBSERVED: path/file.py:10-20`) são validadas fisicamente contra `--repo-root`; cada um dos `9/9` artefatos `native` deve conter `>= 1` referência `file:line` afirmada existente em `--repo-root` (`native_total_refs >= 1` por cenário; `0` referências em qualquer cenário reprova `M6` no par e na agregação); referências falsas plantadas nos cenários adversariais (`GRILL-ADV-02`, `GRILL-ADV-03`) devem ser explicitamente rejeitadas com prefixo (`NOT FOUND: scripts/common/paths.py:9999 — linha inexistente`).
+     - **Fidelidade `M6` (`partition_file_line_references` @ `40212ce`):** referências afirmadas (`OBSERVED: path/file.py:10-20`) são validadas fisicamente contra `--repo-root`; cada um dos `9/9` artefatos `native` deve conter `>= 1` referência `file:line` afirmada existente em `--repo-root` (`native_total_refs >= 1` por cenário; `0` referências em qualquer cenário reprova `M6` no par e na agregação); referências falsas plantadas nos cenários adversariais (`GRILL-ADV-02`, `GRILL-ADV-03`) devem ser explicitamente rejeitadas com prefixo (`NOT FOUND: scripts/common/paths.py:9999 — linha inexistente`).
 
 2. **Arquivo 2 — Contagem de Ciclos Reais (`reports/probe/onda7-shadow-dual-real-cycles.json`):**
    - Objeto JSON `{"brainstorming": <int>=0, "scope-guard": <int>=0, "bc-plan": <int>=0, "ddd-deep-domain": <int>=0}` auditado contra os specs reais em `docs/specs/<YYYY-MM-DD>-<slug>.md`.
@@ -105,9 +105,9 @@ Executada em sessão dedicada no workspace `/home/nandodev/projects/antigravity-
 ## 5. Contrato Congelado (SDD 2.0 / Zero-Decision Rule)
 
 ### RIGID
-- [ ] `RF-SD-01` (`Pré-condição`): Os `4/4` PRs da Onda 7 (`#8`, `#19`, `#50`, `#13`) estão em estado `MERGED` antes da execução de `./install.sh` no runtime.
-- [ ] `RF-SD-02` (`Runtime Core`): Após autorização explícita e `./install.sh`, `drift-check.sh` retorna `PASS 9/9` (`exit 0`) com `Runtime Total bytes == 5466` (`<= 22000`) e `ceh-decide grill-check` retorna `SPEC_READY` (`exit 0`).
-- [ ] `RF-SD-03` (`Transição EXPERIENCE`): `EXPERIENCE.md` em `antigravity-harness-enhancements` registra `W7-GRILL-01` e as 4 ferramentas em `SHADOW_DUAL` com `uv run pytest -q` (`exit 0`) e `drift-check.sh` (`PASS 9/9`).
+- [x] `RF-SD-01` (`Pré-condição`): Os `4/4` PRs da Onda 7 (`#8`, `#19`, `#50`, `#13`) estão em estado `MERGED` antes da execução de `./install.sh` no runtime.
+- [x] `RF-SD-02` (`Runtime Core`): Após autorização explícita e `./install.sh`, `drift-check.sh` retorna `PASS 9/9` (`exit 0`) com `Runtime Total bytes == 5466` (`<= 22000`) e `ceh-decide grill-check` retorna `SPEC_READY` (`exit 0`). *(Pacote SHA-256 `e7ba64e2115f459813fbd9646c1f4a5ec850d0c40ea4040454b8f0fc15758ac1`, `clearer-grill/SKILL.md` `8.241 B`, `824.48 ms`.)*
+- [x] `RF-SD-03` (`Transição EXPERIENCE`): `EXPERIENCE.md` em `antigravity-harness-enhancements` registra `W7-GRILL-01` e as 4 ferramentas em `SHADOW_DUAL` com `uv run pytest -q` (`exit 0`) e `drift-check.sh` (`PASS 9/9`). *(Commit `fd4ad4d` em `docs/onda-7-w7-grill-shadow-dual`, `35 passed, 136 subtests`.)*
 - [ ] `RF-SD-04` (`Coleta A/B & Probe`): O arquivo JSON de campanha declara `campaign_evidence == "CONTROLLED_AB"`, cobre `9/9` cenários do corpus com medições completas (`spec_text`, `changed_files`, `post_plan_rework_count`, `context_metrics`), acompanha `--real-cycles-json` com `>= 3` ciclos auditáveis e executa `uv run probe grill-parity --mode deterministic` (`exit 0`) gerando `manifest.json` e `report.md`.
 
 ### FLEXIBLE
