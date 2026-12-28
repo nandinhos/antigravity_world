@@ -1,10 +1,10 @@
-# 11 — Plano de Integração Nativa: `clearer-grill` (v2.1 — Validado & Refinado)
+# 11 — Plano de Integração Nativa: `clearer-grill` (v2.2 — Validado & Enxuto)
 
-- **Data:** 2026-12-28 *(v1: 2026-12-27 → v2.1: pós-revisão das 6 questões + auditoria Ponytail + compatibilidade `loop-enginner`)*
+- **Data:** 2026-12-28 *(v1: 2026-12-27 → v2.2: pós-revisão das 6 questões + auditoria Ponytail + `loop-enginner` movido para backlog dedicado `CAND-LOOP-01`)*
 - **Status:** **Aprovado para Execução Sequencial (Onda 7: `W7-01` → `W7-04`)**
 - **Escopo:** `clearer-engineering` (`v2.4.0` → `v2.5.0`), `antigravity-harness-enhancements`, `benchmark-antigravity` e `antigravity_world`
 - **ADRs Vinculados:** [ADR-001](ADRs/ADR-001-fronteira-evals-vs-benchmark.md), [ADR-002](ADRs/ADR-002-contrato-hooks-e-safety-gate.md), [ADR-003](ADRs/ADR-003-paridade-app-ide-cli.md), [ADR-004](ADRs/ADR-004-native-replacement-parity-gate.md)
-- **Objetivo:** Internalizar no CLEARER Engineering Harness (CEH) uma camada nativa de entrevista adaptativa e especificação verificável (`clearer-grill` + `ceh-decide` + specs versionáveis em `docs/specs/` com loop de `learned-lesson` e suporte opt-in a planos multi-fase compatíveis com `loop-enginner`), mantendo desacoplamento rigoroso de ferramentas externas até prova numérica (`ADR-004`).
+- **Objetivo:** Internalizar no CLEARER Engineering Harness (CEH) uma camada nativa de entrevista adaptativa e especificação verificável (`clearer-grill` + `ceh-decide` + specs versionáveis em `docs/specs/` com loop de `learned-lesson`), mantendo desacoplamento rigoroso de ferramentas externas até prova numérica (`ADR-004`).
 
 ---
 
@@ -14,10 +14,7 @@
 2. **`/grill-me` nativo do Antigravity (`OBSERVED`):** listado no catálogo de sessão e em [PARITY-MATRIX.md](PARITY-MATRIX.md#L54); é comando exclusivo do usuário no host (não invocável autonomamente por agente).
 3. **Achado Crítico de Segurança `G9/AL1` (`OBSERVED`):** o guardrail `[CEH CERTIFICATE INTEGRITY - G9/AL1]` bloqueia qualquer escrita de agente dentro de `.ceh/` (território reservado a certificados `last-ci-run.json`, `last-evals-run.json`, `radar-baseline.json`). Por isso, **é proibido armazenar specs em `.ceh/specs/`**; o local canônico versionável passa a ser **`docs/specs/<YYYY-MM-DD>-<slug>.md`**.
 4. **Confinamento de Workspace (`OBSERVED`):** `hooks_dispatcher.py` impõe `[CEH WORKSPACE CONFINEMENT]`, impedindo escrita fora do workspace ativo da sessão. Logo, a Onda 7 executa em **1 sessão dedicada por repositório** na sequência `antigravity_world` (`W7-01`) → `clearer-engineering-harness` (`W7-02`) → `antigravity-harness-enhancements` (`W7-03`) → `benchmark-antigravity` (`W7-04`).
-5. **Contrato Real do `loop-enginner` (`OBSERVED` em `/home/nandodev/projects/loop-enginner/`):**
-   - Fork agnóstico do ralph-loop com 4 gates mecânicos (G0 término, G1 escrita, G2 testes, G3 verificador independente somente-leitura) e `1` commit por fase;
-   - Aceita **qualquer caminho explícito** (`loop-enginner run docs/specs/YYYY-MM-DD-slug.phases.md`), sem copiar para `.loop-enginner/` nem acoplar o projeto ao wrapper;
-   - Contrato de formato (`templates/PHASES.example.md` e `docs/GUIA-USO-PORTATIL.md`): headings `## Phase N: <Título>` (N inteiro positivo único sem zeros à esquerda; título sem `|` ou tab; `### Phase N.M:` sub-fase; qualquer outro `## ` encerra a fase), ao menos 1 checkbox `- [ ]` por fase descrito pelo **estado verificável no repositório** (arquivo/conteúdo/teste, pois o Gate 3 só lê), fases **autocontidas** (cada fase abre sessão nova) e zero menção a runtime do wrapper no trabalho de domínio.
+5. **Projeto `loop-enginner` em Backlog Estratégico (`CAND-LOOP-01`):** o projeto `/home/nandodev/projects/loop-enginner` encontra-se em ajustes/melhorias ativas pelo autor; por decisão de escopo (Ponytail/YAGNI), **não entra na Onda 7** e foi registrado em [04-backlog-evolucao.md](04-backlog-evolucao.md) (`CAND-LOOP-01`) para uma sessão dedicada futura que avaliará se ele deve ou não ingressar no ecossistema `antigravity_world`.
 6. **Observação sobre Firecrawl (`OBSERVED`):** plugin `firecrawl` (`v1.8.0`) instalado em `~/.gemini/config/plugins/firecrawl/`, porém tools `firecrawl_*` não estavam expostas em `<mcp_servers>` durante esta auditoria — prova prática de que o Core ($H_0$) **nunca** deve depender de Firecrawl, operando com fallback gracioso para `search_web` e mantendo o Firecrawl isolado na camada 3rd-party/Radar ([firecrawl-ingestion-plan.md](reports/radar/firecrawl-ingestion-plan.md)).
 7. **Testes Congeladores e Frontmatter do Core (`OBSERVED` em `clearer-engineering/tests/`):**
    - `test_content_schema.py`: exige `name == dir_name`, `description` string não vazia, proíbe `version` no top-level (usar `metadata.version`), exige `compatibility` como string `<= 500` caracteres e valida que toda referência `/clearer-*` em agentes/skills resolve para `skills/<nome>/SKILL.md` existente;
@@ -66,22 +63,17 @@ Aplicando a **Escada Ponytail v5** sobre os engates propostos no `ceh_decisions.
   5. `has_internal_contradiction` (`noul`) — falha se `>= 0.70`
   - Emite `spec_ready: bool`, `blocking_defects: list[str]`, `low_confidence_flags: list[str]` e `exit code 0/1` (com fallback determinístico 100% stdlib no `_deterministic_fallback_evaluator` + saída `--human` em pt-BR).
 
-### 2.3 Artefato Versionável, Loop de Lições Aprendidas & Plus `loop-enginner` (Ponto 3)
+### 2.3 Artefato Versionável & Loop de Lições Aprendidas (Ponto 3)
 1. **Artefato Principal Versionável:** **`docs/specs/<YYYY-MM-DD>-<slug>.md`** (obrigatório em `grill_mode == FULL`; opcional em `LIGHT`; omitido em `SKIP`).
    - Compatível como prova `SUPPORTED` com SHA-256 no `evidence-report.sh`; `0 B` em `always_on` e `Customizations`.
    - **4 Blocos canônicos:** (1) Contexto `OBSERVED`; (2) Tabela da *Design Tree* (nó, complexidade, decisão escolhida, alternativas rejeitadas + motivo, evidência); (3) Contrato Congelado (`RIGID`, `FLEXIBLE`, `FORA DE ESCOPO`, `INVARIANTS` condicionais, Clarifier `Q-XX` + veredito `grill-check` / `ponytail-check`, trilha externa de créditos quando usada); (4) **Fechamento Pós-Entrega & Lições Aprendidas** (resultado do `evidence-report.sh`, desvios da Zero-Decision Rule, acertos, erros descobertos e vínculo com `learned-lesson` → `dev-memory` / `.dev-memory/learned-lessons.jsonl` e `EXPERIENCE.md`).
 2. **Cartão de Aprovação na IDE:** `implementation_plan.md` com `RequestFeedback: true` referencia o spec versionado sem duplicar texto.
-3. **Plus Opt-In — Compatibilidade Neutra com Planos Multi-Fase (`loop-enginner` / Orquestração Longa):**
-   - **Somente** quando a entrega exigir múltiplas fases autônomas longas (opt-in explícito ou `HIGH` multi-fase), o `clearer-grill` emite o arquivo irmão **`docs/specs/<YYYY-MM-DD>-<slug>.phases.md`** seguindo estritamente o contrato neutro observado em `loop-enginner`:
-     - Headings `## Phase N: <Título>` (N inteiro positivo único, sem `|` ou tab; sub-fases `### Phase N.M:`);
-     - Cada fase **autocontida** (objetivo, contexto/caminhos, referência ao spec, limites, comando de teste);
-     - Cada checkbox `- [ ]` escrito pelo **estado verificável no repositório** (arquivo, símbolo, teste — compatível com o Gate 3 somente-leitura);
-     - Zero dependência de runtime do `loop-enginner` (utilizável tanto via orquestração nativa do Antigravity quanto via `loop-enginner run docs/specs/<YYYY-MM-DD>-<slug>.phases.md` ou humano).
+3. **Execução Multi-Fase / Loops Longos (Fora da Onda 7):** a eventual emissão de planos `*.phases.md` para loops externos fica adiada para a sessão dedicada **`CAND-LOOP-01`** ([04-backlog-evolucao.md](04-backlog-evolucao.md)), mantendo a Onda 7 enxuta e focada na orquestração nativa do Antigravity.
 
 ### 2.4 Desacoplamento Quantitativo de Ferramentas Externas (Ponto 4 — [ADR-004](ADRs/ADR-004-native-replacement-parity-gate.md))
 - Ferramentas em avaliação (`ACTIVE_3P` → `SHADOW_DUAL` → `RETIRED_BY_NATIVE`): `brainstorming`, `scope-guard`, `bc-plan`, `ddd-deep-domain`.
 - **Nenhuma** é removida antes de `>= 3` ciclos reais + campanha Probe A/B (`benchmark-antigravity`) atingir **`6/6` nas métricas `M1–M6`** definidas em [ADR-004](ADRs/ADR-004-native-replacement-parity-gate.md), com avaliação **individual por ferramenta**.
-- Com o plus `*.phases.md` compatível com `loop-enginner`, até a dependência histórica do `PHASES.md` do `bc-plan` passa a ter substituto nativo testável sem regressão.
+- **Ressalva explícita para `bc-plan`:** enquanto a decisão sobre loops longos (`CAND-LOOP-01` / `ralph-control`) estiver aberta, `clearer-grill` avalia paridade sobre especificação/clarifier e `bc-plan` permanece preservado para fluxos `PHASES.md` se ainda utilizados.
 
 ### 2.5 Arquitetura Multi-Host Agnóstica por Capacidades (Ponto 5)
 - **Camada 1 (Núcleo Semântico Agnóstico):** `clearer-grill/SKILL.md` usa 4 primitivas abstratas (`ELICIT_NODE`, `VERIFY_DECISION`, `PERSIST_SPEC`, `CHECKPOINT_PLAN`) sem nomes de tool hardcoded no fluxo de negócio.
@@ -115,7 +107,7 @@ flowchart LR
 
 | Etapa | Repositório (Workspace Dedicado) | Branch Base → Feature | Entregas Cirúrgicas | Validação Obrigatória |
 | :---: | :--- | :--- | :--- | :--- |
-| **`W7-01`** | `antigravity_world` | `main` → `feat/onda-7-clearer-grill-governance` | [ADR-004](ADRs/ADR-004-native-replacement-parity-gate.md), Plano `11` v2.1, Backlog Fase G (`04`), Spec canônico + `*.phases.md` da Onda 7 em `docs/specs/` | `python3 -m unittest discover -s tests` + `bash scripts/drift-check.sh` (`PASS 9/9`) |
+| **`W7-01`** | `antigravity_world` | `main` → `feat/onda-7-clearer-grill-governance` | [ADR-004](ADRs/ADR-004-native-replacement-parity-gate.md), Plano `11` v2.2, Backlog Fase G + `CAND-LOOP-01` (`04`), Spec canônico da Onda 7 em `docs/specs/` | `python3 -m unittest discover -s tests` + `bash scripts/drift-check.sh` (`PASS 9/9`) |
 | **`W7-02`** | `clearer-engineering-harness` | `dev` → `feat/onda-7-clearer-grill` | `ceh_decisions.py` (`route` enriquecido + `grill-check` + fallback stdlib + `--human`), `skills/clearer-grill/SKILL.md` (`<= 170 L`), rotas em `clearer/SKILL.md` e `clearer-feature/SKILL.md`, testes em `test_ceh_decisions.py` | `bash clearer-engineering/tests/run-all-tests.sh` + `bash evals/run.sh` (`5/5`) + `drift-check.sh` (`+0 B always_on`) |
 | **`W7-03`** | `antigravity-harness-enhancements` | `dev` → `feat/onda-7-clearer-grill-bridge` | `proposals/PROP-008-clearer-grill-decisions-and-research.md`, `docs/research-bridge-firecrawl.md` (ou playbook opcional fora do Core), registro `ACTIVE_3P` + critérios `M1–M6` das 4 skills em `EXPERIENCE.md` | `uv run pytest` + `guardrails-safety.md` intacto (`988 B`, `+0 B always_on`) |
 | **`W7-04`** | `benchmark-antigravity` | `dev` → `feat/onda-7-probe-grill-parity` | Corpus held-out de `9` cenários (`3 MEDIUM`, `3 HIGH`, `3 Adversariais`) + avaliador determinístico `M1–M6` (`H_legacy` vs `H_native`) em Camada 1 + runner preparado para Camada 2 sob teto explícito | `uv run pytest` + `uv run probe parity` + campanha `H_legacy` vs `H_native` com `manifest.json`/`report.md` |
