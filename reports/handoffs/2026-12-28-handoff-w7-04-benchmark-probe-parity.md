@@ -8,12 +8,13 @@
 ---
 
 ## 1. Estado
-- **Status:** Pronto para iniciar após `W7-02` (Core `feat/onda-7-clearer-grill`) e `W7-03` (`PROP-008` em `enhancements`)
-- **Última atividade:** Governança `W7-01` concluída em `antigravity_world` (`e33f3fd`); `benchmark-antigravity` limpo em `dev`
+- **Status:** **Liberado para execução imediata** (`W7-01`, `W7-02 @ 6bae1a8` e `W7-03 @ 5bc31db` concluídas e auditadas com evidência `OBSERVED`)
+- **Última atividade:** `W7-03` concluída e auditada em `antigravity-harness-enhancements` (`feat/onda-7-clearer-grill-bridge @ 5bc31db`, `35 passed / 136 subtests`, `guardrails-safety.md = 988 B`, `drift-check.sh PASS 9/9`); `benchmark-antigravity` limpo em `dev`
 - **Commits `OBSERVED`:**
-  - `clearer-engineering-harness` (`feat/onda-7-clearer-grill`): `6bae1a8` (`feat (grill): adicionar skill clearer-grill e evoluir ceh-decide` — `W7-02` concluída e auditada)
+  - `clearer-engineering-harness` (`feat/onda-7-clearer-grill` — branch ativa com `run_grill_check` já implementado): `6bae1a8` (`feat (grill): adicionar skill clearer-grill e evoluir ceh-decide`)
+  - `antigravity-harness-enhancements` (`feat/onda-7-clearer-grill-bridge`): `5bc31db` (`feat (grill): adicionar PROP-008, ceh-research-bridge e W7-GRILL-01`)
   - `benchmark-antigravity` (`dev`): `18b0433` (`Merge pull request #10 from nandinhos/feat/w5-dec2-recalibration`)
-  - `antigravity_world` (`feat/onda-7-clearer-grill-governance`): `40ec75c` (`docs (handoff): criar handoffs cirurgicos da Onda 7 para W7-02, W7-03 e W7-04`)
+  - `antigravity_world` (`feat/onda-7-clearer-grill-governance`): `97f56d4` (`docs (onda7): registrar conclusao auditada de W7-02 (6bae1a8) e liberar W7-03`)
 - **Referências normativas a ler antes de codar:**
   - `/home/nandodev/projects/antigravity_world/ADRs/ADR-001-fronteira-evals-vs-benchmark.md`
   - `/home/nandodev/projects/antigravity_world/ADRs/ADR-004-native-replacement-parity-gate.md` (definição normativa de `M1–M6` e `6/6`)

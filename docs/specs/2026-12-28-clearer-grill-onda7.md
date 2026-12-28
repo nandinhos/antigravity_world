@@ -47,7 +47,7 @@
 - [x] `RF-01` (`W7-01`, `antigravity_world`): `ADRs/ADR-004-native-replacement-parity-gate.md`, `11-plano-integracao-clearer-grill.md` (v2.2), `04-backlog-evolucao.md` (Fase G + `CAND-LOOP-01`) e `docs/specs/2026-12-28-clearer-grill-onda7.md` existem em branch dedicada (`feat/onda-7-clearer-grill-governance @ 40ec75c`), com `31/31 unittest` e `drift-check.sh PASS 9/9` (`exit 0`).
 - [x] `RF-02` (`W7-02`, `clearer-engineering-harness` @ `6bae1a8`): `ceh_decisions.py` estende `run_route()` com `ambiguity_complexity`, `needs_domain_invariants`, `external_research_tier`, `grill_mode`, `recommended_granularity`, `activate_domain_invariants` e `confirm_before_external_spend`, além do subcomando `grill-check` (`run_grill_check()`), ambos com fallback offline 100% stdlib, `--human` em pt-BR e validados em `LIVE_API` (`SPEC_READY`, `510.8 ms`, `94.7%–99.4%` conf).
 - [x] `RF-03` (`W7-02`, `clearer-engineering-harness` @ `6bae1a8`): `skills/clearer-grill/SKILL.md` (`101` linhas `<= 170`), frontmatter `agentskills.io` aprovado em `test_content_schema.py` (`0` warnings), binding multi-host de 3 níveis, contrato `docs/specs/` e slot `EXTERNAL_VERIFY`; rotas atualizadas em `clearer` e `clearer-feature`; `78/78 run-all-tests.sh`, `5/5 evals/run.sh`, `+0 B` em `rules/`.
-- [ ] `RF-04` (`W7-03`, `antigravity-harness-enhancements`): `proposals/PROP-008-clearer-grill-decisions-and-research.md`, bridge opcional Firecrawl + Credit-Refund Loop (`< 2 min` com `note` / `< 20 min` Alexandria) e registro `ACTIVE_3P` das 4 skills em `EXPERIENCE.md`, com `+0 B` em `rules/guardrails-safety.md` (`988 B`).
+- [x] `RF-04` (`W7-03`, `antigravity-harness-enhancements` @ `5bc31db`): `proposals/PROP-008-clearer-grill-decisions-and-research.md` (`67 L`), `skills/ceh-research-bridge/SKILL.md` (`84 L`, `agentskills.io`, Escada de Custo 0–3 + Credit-Refund Loop + anti-colisão `/browser`) e registro `W7-GRILL-01` + 4 skills `ACTIVE_3P` em `EXPERIENCE.md`, com `rules/guardrails-safety.md` intacto em `988 B` (`+0 B always_on`), `35 passed / 136 subtests` e `drift-check.sh PASS 9/9`.
 - [ ] `RF-05` (`W7-04`, `benchmark-antigravity`): corpus de `9` cenários (`3 MEDIUM`, `3 HIGH`, `3 Adversariais`) e avaliador determinístico `M1–M6` executáveis sem custo LLM na Camada 1, prontos para campanha `H_legacy` vs `H_native`.
 
 ### FLEXIBLE (Autonomia do Implementador)
@@ -75,7 +75,8 @@
 
 - **Status da Fase `W7-01` (`antigravity_world`):** Concluída na branch `feat/onda-7-clearer-grill-governance` (`40ec75c`, `31/31 unittest OK`, `drift-check.sh PASS 9/9`).
 - **Status da Fase `W7-02` (`clearer-engineering-harness`):** Concluída e auditada na branch `feat/onda-7-clearer-grill` (`6bae1a8`: `5` arquivos da whitelist, `0` alterações em `rules/`, `clearer-grill/SKILL.md` com `101` linhas, `31/31 unittest`, `78/78 run-all-tests.sh`, `5/5 evals/run.sh`, dogfooding `LIVE_API grill-check` sobre este spec retornando `SPEC_READY` em `510.8 ms` com `94.7%–99.4%` de confiança).
-- **Status das Fases `W7-03..W7-04`:** `W7-03` liberada para execução imediata em `antigravity-harness-enhancements`; `W7-04` na sequência.
+- **Status da Fase `W7-03` (`antigravity-harness-enhancements`):** Concluída e auditada na branch `feat/onda-7-clearer-grill-bridge` (`5bc31db`: `3` arquivos da whitelist, `rules/guardrails-safety.md = 988 B`, `skills/ceh-research-bridge/SKILL.md` com `84` linhas, `35 passed / 136 subtests`, `drift-check.sh PASS 9/9`).
+- **Status da Fase `W7-04` (`benchmark-antigravity`):** Liberada para execução imediata em `benchmark-antigravity`.
 - **Desvios da Zero-Decision Rule:** Nenhum registrado em `W7-01`.
 - **Acertos da Entrevista:**
   1. Inspeção ao vivo de `G9/AL1` evitou adotar `.ceh/specs/` (que quebraria no primeiro uso real);
