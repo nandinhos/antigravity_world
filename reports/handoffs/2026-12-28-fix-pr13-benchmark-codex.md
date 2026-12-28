@@ -48,3 +48,20 @@
 3. Commitar em pt-BR (sem emojis/co-author): `fix (probe): endurecer cobertura de corpus, M2, M6 e trava A/B em grill-parity`.
 4. Rodar `PATH="/home/nandodev/projects/benchmark-antigravity/.venv/bin:$PATH" bash /home/nandodev/.gemini/config/plugins/clearer-engineering/scripts/test-runner.sh` (`pytest` 100% PASS, emite certificado no novo HEAD) + `uv run probe parity`.
 5. Executar `git push origin feat/onda-7-probe-grill-parity` para atualizar o PR #13 (sem merge) e retornar o novo commit hash + evidências.
+
+---
+
+## Rodada Complementar pós-`0a62bde` — Achado `P2-M6-AGG` (`id: 5073129795`, `grill_parity_eval.py:1590`)
+
+- **Problema `OBSERVED`:** Quando uma spec `native` não-vazia não contém nenhuma referência `file:line` afirmada (`native_total_refs == 0`), o `M6` do par reprova corretamente com fidelidade `0.0`, mas `_aggregate_metrics()` soma `+0 / +0` em `nat_v / nat_t` e descarta silenciosamente a falha (`8/8 == 100%`), podendo conceder `ELIGIBLE_FOR_SHADOW_TO_RETIRE` com uma spec sem evidência `OBSERVED`.
+- **Correção cirúrgica (~10 linhas em `_aggregate_metrics`, `scripts/probe/grill_parity_eval.py:1571–1605`):**
+  - Coletar `m6_unreferenced_native_scenarios = [r.scenario_id for r in results if not r.raw_counts.get("m6_missing_spec_text") and r.raw_counts.get("native_total_refs", 0) == 0]`.
+  - No ramo `else:` de `M6` (quando `m6_missing_by_scenario` é vazio), exigir `len(m6_unreferenced_native_scenarios) == 0` para aprovar `M6`:
+    `m6_pass = (len(m6_unreferenced_native_scenarios) == 0) and (m6_native >= m6_legacy) and (m6_native >= M6_TARGET_OBSERVED_FIDELITY)`
+  - Incluir em `m6_agg_details`: `"unreferenced_native_scenarios": m6_unreferenced_native_scenarios` (e, quando não-vazio, `"status": "MISSING_NATIVE_REFERENCES"` e `"reason": "MISSING_NATIVE_REFERENCES"`).
+- **Teste de regressão obrigatório em `scripts/probe/tests/test_grill_parity_eval.py`:**
+  - Carregar os `9` pares completos, remover o `:linha` da única citação afirmada no artefato `native` de `GRILL-ADV-03` (deixando `native_total_refs == 0` apenas naquele cenário), rodar `run_grill_parity_suite` com evidência `CONTROLLED_AB` e `real_cycles=3`, e validar que `M6` agregado falha (`passed is False`, `unreferenced_native_scenarios == ["GRILL-ADV-03"]`) e que as ferramentas alvo (`scope-guard`, `brainstorming`, `ddd-deep-domain`) recebem `KEEP_ACTIVE_3P` (nunca `ELIGIBLE_FOR_SHADOW_TO_RETIRE`).
+- **Certificação & Push na sessão `benchmark-antigravity`:**
+  - Commitar em pt-BR: `fix (probe): preservar falha de spec nativa sem referencias em M6`.
+  - Rodar `PATH="/home/nandodev/projects/benchmark-antigravity/.venv/bin:$PATH" bash /home/nandodev/.gemini/config/plugins/clearer-engineering/scripts/test-runner.sh` no novo `HEAD` + `uv run probe parity`.
+  - Em turno separado, executar `git push origin feat/onda-7-probe-grill-parity` e disparar `gh pr comment 13 --repo nandinhos/benchmark-antigravity --body "@codex review"`.
