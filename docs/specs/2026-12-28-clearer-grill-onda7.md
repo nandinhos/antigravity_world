@@ -1,7 +1,7 @@
 # SPEC: Integração Nativa `clearer-grill`, `ceh-decide` Enxuto & Governança de Paridade (Onda 7)
 
 - **ID:** `SPEC-2026-12-28-clearer-grill-onda7`
-- **Status:** `APPROVED` *(W7-01 em execução em `antigravity_world`; W7-02..W7-04 prontos para sessões dedicadas por workspace)*
+- **Status:** `IMPLEMENTED` *(Onda 7 `W7-01..W7-04` concluída e auditada nos 4 repositórios; pronta para revisão/PRs e 3 ciclos `SHADOW_DUAL`)*
 - **Risk Dial:** `HIGH` · **Grill Mode:** `FULL`
 - **Documento de Plano:** [11-plano-integracao-clearer-grill.md](../../11-plano-integracao-clearer-grill.md) · **ADR:** [ADR-004](../../ADRs/ADR-004-native-replacement-parity-gate.md)
 - **Backlog Relacionado (fora da Onda 7):** `CAND-LOOP-01` em [04-backlog-evolucao.md](../../04-backlog-evolucao.md) (sessão dedicada futura para avaliar candidatura de `loop-enginner`)
@@ -48,7 +48,7 @@
 - [x] `RF-02` (`W7-02`, `clearer-engineering-harness` @ `6bae1a8`): `ceh_decisions.py` estende `run_route()` com `ambiguity_complexity`, `needs_domain_invariants`, `external_research_tier`, `grill_mode`, `recommended_granularity`, `activate_domain_invariants` e `confirm_before_external_spend`, além do subcomando `grill-check` (`run_grill_check()`), ambos com fallback offline 100% stdlib, `--human` em pt-BR e validados em `LIVE_API` (`SPEC_READY`, `510.8 ms`, `94.7%–99.4%` conf).
 - [x] `RF-03` (`W7-02`, `clearer-engineering-harness` @ `6bae1a8`): `skills/clearer-grill/SKILL.md` (`101` linhas `<= 170`), frontmatter `agentskills.io` aprovado em `test_content_schema.py` (`0` warnings), binding multi-host de 3 níveis, contrato `docs/specs/` e slot `EXTERNAL_VERIFY`; rotas atualizadas em `clearer` e `clearer-feature`; `78/78 run-all-tests.sh`, `5/5 evals/run.sh`, `+0 B` em `rules/`.
 - [x] `RF-04` (`W7-03`, `antigravity-harness-enhancements` @ `5bc31db`): `proposals/PROP-008-clearer-grill-decisions-and-research.md` (`67 L`), `skills/ceh-research-bridge/SKILL.md` (`84 L`, `agentskills.io`, Escada de Custo 0–3 + Credit-Refund Loop + anti-colisão `/browser`) e registro `W7-GRILL-01` + 4 skills `ACTIVE_3P` em `EXPERIENCE.md`, com `rules/guardrails-safety.md` intacto em `988 B` (`+0 B always_on`), `35 passed / 136 subtests` e `drift-check.sh PASS 9/9`.
-- [ ] `RF-05` (`W7-04`, `benchmark-antigravity`): corpus de `9` cenários (`3 MEDIUM`, `3 HIGH`, `3 Adversariais`) e avaliador determinístico `M1–M6` executáveis sem custo LLM na Camada 1, prontos para campanha `H_legacy` vs `H_native`.
+- [x] `RF-05` (`W7-04`, `benchmark-antigravity` @ `c21f38d`): `scripts/probe/grill_parity_eval.py` (corpus held-out imutável de `9` cenários: `3 MEDIUM`, `3 HIGH`, `3 ADVERSARIAL`), avaliador determinístico `M1–M6` integrando `ceh_decisions.run_grill_check` via subprocesso hermético, `probe grill-parity` em `cli.py` (`deterministic` USD `0,0000` + `live` *fail-closed*) e `test_grill_parity_eval.py`; `61 passed`, `probe parity PASS`, smoke ao vivo `9/9` (`HOLD_SHADOW_DUAL` para as 4 ferramentas, `0` paths hardcoded).
 
 ### FLEXIBLE (Autonomia do Implementador)
 - Nomes internos de funções auxiliares de heurística no `_deterministic_fallback_evaluator` em `ceh_decisions.py`.
@@ -73,13 +73,21 @@
 
 ## 4. Fechamento Pós-Entrega & Lições Aprendidas
 
-- **Status da Fase `W7-01` (`antigravity_world`):** Concluída na branch `feat/onda-7-clearer-grill-governance` (`40ec75c`, `31/31 unittest OK`, `drift-check.sh PASS 9/9`).
-- **Status da Fase `W7-02` (`clearer-engineering-harness`):** Concluída e auditada na branch `feat/onda-7-clearer-grill` (`6bae1a8`: `5` arquivos da whitelist, `0` alterações em `rules/`, `clearer-grill/SKILL.md` com `101` linhas, `31/31 unittest`, `78/78 run-all-tests.sh`, `5/5 evals/run.sh`, dogfooding `LIVE_API grill-check` sobre este spec retornando `SPEC_READY` em `510.8 ms` com `94.7%–99.4%` de confiança).
-- **Status da Fase `W7-03` (`antigravity-harness-enhancements`):** Concluída e auditada na branch `feat/onda-7-clearer-grill-bridge` (`5bc31db`: `3` arquivos da whitelist, `rules/guardrails-safety.md = 988 B`, `skills/ceh-research-bridge/SKILL.md` com `84` linhas, `35 passed / 136 subtests`, `drift-check.sh PASS 9/9`).
-- **Status da Fase `W7-04` (`benchmark-antigravity`):** Liberada para execução imediata em `benchmark-antigravity`.
-- **Desvios da Zero-Decision Rule:** Nenhum registrado em `W7-01`.
-- **Acertos da Entrevista:**
+- **Status Consolidado da Onda 7 (`4/4` Repositórios Auditados com Evidência `OBSERVED`):**
+  - **`W7-01` (`antigravity_world`):** branch `feat/onda-7-clearer-grill-governance` (`31/31 unittest OK`, `drift-check.sh PASS 9/9`, `always_on = 5.466 / 22.000 B` / `+0 B`).
+  - **`W7-02` (`clearer-engineering-harness`):** branch `feat/onda-7-clearer-grill @ 6bae1a8` (`5` arquivos da whitelist, `0` alterações em `rules/`, `clearer-grill/SKILL.md` com `101 L`, `31/31 unittest`, `78/78 run-all-tests.sh`, `5/5 evals/run.sh`, dogfooding `LIVE_API grill-check` sobre este spec retornando `SPEC_READY` em `510.8 ms` com `94.7%–99.4%` de confiança).
+  - **`W7-03` (`antigravity-harness-enhancements`):** branch `feat/onda-7-clearer-grill-bridge @ 5bc31db` (`3` arquivos da whitelist, `rules/guardrails-safety.md = 988 B`, `skills/ceh-research-bridge/SKILL.md` com `84 L`, `35 passed / 136 subtests`, `drift-check.sh PASS 9/9`).
+  - **`W7-04` (`benchmark-antigravity`):** branch `feat/onda-7-probe-grill-parity @ c21f38d` (`4` arquivos da whitelist, `0` paths hardcoded, `61 passed`, `probe parity PASS`, smoke ao vivo `uv run probe grill-parity --mode deterministic` com custo `USD 0,0000` retornando `6/6` em `HOLD_SHADOW_DUAL` por exigir `>= 3` ciclos reais conforme `ADR-004`).
+- **Desvios da Zero-Decision Rule:** Nenhum (`0` arquivos fora das whitelists; `0` alterações em blacklists nos 4 repositórios).
+- **Acertos da Entrevista & Arquitetura:**
   1. Inspeção ao vivo de `G9/AL1` evitou adotar `.ceh/specs/` (que quebraria no primeiro uso real);
   2. Auditoria Ponytail cortou `research-route` como subcomando separado antes de escrever 1 linha de código;
-  3. Separação disciplinada do `loop-enginner` para backlog dedicado (`CAND-LOOP-01`) evitou acoplamento prematuro com projeto em desenvolvimento ativo.
-- **Lição Persistida (`learned-lesson`):** A avaliar ao término de `W7-02` (candidata: padrão de spec fora de `.ceh/` por causa de `G9/AL1` e consolidação de perguntas ortogonais no mesmo prefill `ceh-decide route`).
+  3. Separação disciplinada do `loop-enginner` para backlog dedicado (`CAND-LOOP-01`) evitou acoplamento prematuro com projeto em desenvolvimento ativo;
+  4. Handoffs cirúrgicos padronizados (10 seções, enums literais, whitelist/blacklist) permitiram execução zero-retrabalho entre 4 sessões isoladas por `CEH WORKSPACE CONFINEMENT`.
+- **Atritos / Ajustes Descobertos na Implementação (`W7-02`):**
+  1. Matching de palavras-chave no fallback offline de `ceh_decisions.py` exigiu *word boundaries* (`\b`) porque a substring `"porta"` casava dentro de `"exportação"`;
+  2. Scanner de segredos em `diff-audit.sh` disparou falso positivo em string fictícia longa de `api_key` em teste mock (corrigido usando string curta de teste);
+  3. Hook `G9/AL1` também inspeciona texto de mensagem de commit contendo o literal do diretório de certificados — mensagens de commit devem referenciar a política (`G9/AL1`) sem citar o path protegido.
+- **Lições Candidatas para `learned-lesson` (`dev-memory`):**
+  1. *Fallback léxico em `ceh_decisions.py` deve usar `\b` (word boundaries) para evitar falsos positivos por substring em português.*
+  2. *Specs versionáveis no CEH devem residir em `docs/specs/` (nunca em diretório protegido por `G9/AL1`), ganhando prova `SUPPORTED` nativa no `evidence-report.sh`.*
