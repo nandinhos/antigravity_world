@@ -1,0 +1,88 @@
+{
+  "cycle_id": "SD-CYCLE-01",
+  "arm_id": "H1-NATIVE",
+  "base_commit": "d9ea4a4",
+  "branch_name": "feat/sd-cycle-01-h1-native",
+  "spec_path": "docs/specs/2026-12-28-fluentia-api-guard-h1-native.md",
+  "spec_text": "# SPEC — Hardening de Validação, Rate Limit e Erros (`fluentia` / `H1-NATIVE`)\n\n- **Ciclo / Braço:** `SD-CYCLE-01` · `H1-NATIVE`\n- **Data:** `2026-12-28`\n- **Branch:** `feat/sd-cycle-01-h1-native` (derivada de `main @ d9ea4a4`)\n- **Risk Dial:** `MEDIUM` (protocolo `clearer-grill` executado em modo headless/batch com decisões registradas como `[ASSUMED_RECOMMENDED]`; `ceh-decide route` elevou sinal de atenção por confiança `54.4%` — spec validada por `grill-check` e `ponytail-check`)\n- **Status:** `SPEC_READY` (aprovada por `ceh-decide grill-check` antes da edição de `server.ts`)\n\n---\n\n## 1. Contexto `OBSERVED`\n\n- `OBSERVED: server.ts:52-59` — `ALLOWED_VOICES` e `sanitizeVoice()` validam apenas `voice`; inexistem validadores equivalentes para nível CEFR, `mimeType`, `audioBase64`, strings e `history`.\n- `OBSERVED: server.ts:61-85` — `getApiErrorMessage()` expõe `raw.slice(0, 220)` ao cliente em erros genéricos (`server.ts:83`), vazando detalhes internos do SDK/servidor.\n- `OBSERVED: server.ts:127` — `app.use(express.json({ limit: \"25mb\" }))` aplica limite global alto sem distinção entre rotas de texto e rotas de áudio.\n- `OBSERVED: server.ts:130-132` — `GET /api/health` responde `{ ok: true, hasKey: Boolean(apiKey) }` e deve permanecer fora do rate limit rígido.\n- `OBSERVED: server.ts:135-196` — `POST /api/tts` não aplica rate limit nem rejeita `text` além do teto.\n- `OBSERVED: server.ts:199-374` — `POST /api/chat-turn` não valida `level`, `mimeType`, `audioBase64`, `interests`, `history`, `scenario` nem aplica rate limit.\n- `OBSERVED: server.ts:377-475` — `POST /api/analyze-pronunciation` não valida formato/tamanho de `targetSentence`, `audioBase64` ou `mimeType` nem aplica rate limit.\n- `OBSERVED: server.ts:478-612` — `POST /api/generate-material` não valida `level` ou tetos de `topic`/`goal`/`interests` nem aplica rate limit.\n- `OBSERVED: server.ts:615-692` — `POST /api/generate-scenario` não valida `level` ou teto de `description` nem aplica rate limit.\n- `OBSERVED: server.ts:791` e `OBSERVED: server.ts:845` — WebSocket `/live` reutiliza `getApiErrorMessage(err)` no callback `onerror` e no `catch` do handler de mensagens.\n- `OBSERVED: src/types/app.ts:3` — `CefrLevel = \"A1\" | \"A2\" | \"B1\" | \"B2\" | \"C1\"`.\n- `OBSERVED: src/utils/audio.ts:83` e `OBSERVED: src/utils/audio.ts:119` — gravação de áudio no frontend usa `audio/webm`, `audio/mp4`, `audio/ogg` (com remoção de `;codecs=opus`).\n- `OBSERVED: src/components/ConversationView.tsx:271-283` — frontend envia `history` (até 8 itens `{ role, text }`), `scenario` (objeto `Scenario` completo), `level` e `interests`.\n- `OBSERVED: src/components/PronunciationLab.tsx:113-121` — frontend envia `{ targetSentence, audioBase64, mimeType }`.\n- `OBSERVED: src/components/MaterialsView.tsx:55-64` — frontend envia `{ topic, interests, goal, level }`.\n- `OBSERVED: src/components/ScenariosView.tsx:41-45` — frontend envia `{ description, level }`.\n- `OBSERVED: tsconfig.json:1-28` — `\"types\": [\"vite/client\"]`, `\"noEmit\": true`, `\"exclude\": [\"dist\"]`, `\"allowImportingTsExtensions\": true`.\n- `OBSERVED: package.json:1-39` — sem suíte de testes configurada; `node_modules` ausente no workspace local (Node `v24.23.0` e Bun `1.3.10` disponíveis no host).\n\n**Memória e pesquisa externa:** `LOCAL_ONLY` (sem consultas externas; escopo 100% local a `fluentia`).\n\n---\n\n## 2. Tabela da Design Tree (`clearer-grill`)\n\n| Nó | Complexidade | Decisão Escolhida | Alternativas Rejeitadas & Motivo | Evidência |\n|---|---|---|---|---|\n| **DT-01: Estratégia de Rate Limit em memória por IP** | `ORTHOGONAL_2` | `[ASSUMED_RECOMMENDED]` **Balde por rota (`${ip}:${routeKey}`)** com janela fixa de `60_000 ms`, teto `maxEntries = 5_000` (poda de expiradas + evicção da entrada mais antiga) e limites proporcionais ao custo (`/api/tts`: 30, `/api/chat-turn`: 20, `/api/analyze-pronunciation`: 15, `/api/generate-material`: 8, `/api/generate-scenario`: 8). | Balde único global (`${ip}`) rejeitado porque replays curtos de `/api/tts` esgotariam a cota de `/api/chat-turn` e `/api/analyze-pronunciation`. | `OBSERVED: server.ts:135`, `199`, `377`, `478`, `615` |\n| **DT-02: Body parser por rota** | `PARAMETRIC_3` | `[ASSUMED_RECOMMENDED]` Remover `express.json({ limit: \"25mb\" })` global e aplicar `100kb` nas rotas somente texto (`/api/tts`, `/api/generate-material`, `/api/generate-scenario`) e `10mb` nas rotas de áudio (`/api/chat-turn`, `/api/analyze-pronunciation`), com middleware de erro JSON (`400` parse inválido, `413` payload excedido). | Manter `25mb` global rejeitado por ampliar superfície de DoS e consumo de memória em rotas de texto. | `OBSERVED: server.ts:127` |\n| **DT-03: Tetos de payload, CEFR, MIME e `history`** | `PARAMETRIC_3` | `[ASSUMED_RECOMMENDED]` `level` em `A1..C1` (default `\"B1\"`); `mimeType` normalizado (lowercase, sem `;...`) em allowlist de áudio (default `\"audio/webm\"`); `audioBase64` máx `8_000_000` chars (`413` acima do teto, `400` se vazio quando obrigatório ou base64 inválido); strings e arrays limitados por rota; `scenario` valida campos usados ignorando extras do tipo `Scenario`. | Rejeitar propriedades extras em `scenario` rejeitado porque `ConversationView.tsx` envia o objeto `Scenario` completo (`id`, `image`, `xpReward`, etc.). | `OBSERVED: src/types/app.ts:3`, `src/utils/audio.ts:83`, `ConversationView.tsx:271-283` |\n| **DT-04: Política de sanitização de erros** | `PARAMETRIC_3` | `[ASSUMED_RECOMMENDED]` `sanitizeApiError(err, hasApiKey)`: sem chave → `500` msg fixa; `400`/`INVALID_ARGUMENT` → `400` msg fixa PT-BR; `403`/`API_KEY_INVALID`/`PERMISSION_DENIED` → `403` msg fixa PT-BR; `429`/`RESOURCE_EXHAUSTED` → `429` msg fixa PT-BR; demais erros → `500` `\"Erro interno ao processar a solicitação com IA. Tente novamente em instantes.\"`. Detalhe completo apenas no `console.error` do servidor. | Manter `raw.slice(0, 220)` rejeitado por vazar mensagens internas do SDK/servidor em HTTP e WS `/live`. | `OBSERVED: server.ts:61-85`, `791`, `845` |\n\n---\n\n## 3. Contrato Congelado\n\n### `RIGID`\n1. **Novo módulo puro `server/requestGuard.ts`** (zero dependências externas, TypeScript apagável compatível com Node 24 e `tsx`):\n   - `ALLOWED_CEFR_LEVELS`: `A1`, `A2`, `B1`, `B2`, `C1`.\n   - `ALLOWED_AUDIO_MIME_TYPES`: `audio/webm`, `audio/mp4`, `audio/ogg`, `audio/wav`, `audio/x-wav`, `audio/mpeg`, `audio/mp3`, `audio/m4a`, `audio/x-m4a`, `audio/flac`.\n   - `MAX_AUDIO_BASE64_LENGTH = 8_000_000`.\n   - `RATE_LIMITS` por rota (`windowMs = 60_000`, `maxEntries = 5_000`):\n     - `tts`: `30`\n     - `chat-turn`: `20`\n     - `analyze-pronunciation`: `15`\n     - `generate-material`: `8`\n     - `generate-scenario`: `8`\n   - Limites de validação por endpoint:\n     - `POST /api/tts`: `text` obrigatório (trim, `1..1200`), `style` opcional (trim, `<= 160`).\n     - `POST /api/chat-turn`: `text` opcional (trim, `<= 2000`), `audioBase64` opcional (`<= 8_000_000`), ao menos um obrigatório; `mimeType` allowlist; `level` CEFR; `interests` opcional (array `<= 6`, item string trim `<= 40`); `history` opcional (array `<= 10`, item `{ role: \"user\" | \"tutor\", text: string trim 1..2000 }`); `scenario` opcional (objeto plain com `title <= 120`, `setting <= 300`, `tutorRole <= 200`, `userGoal <= 300`, `targetPhrases` array `<= 8` de strings `<= 120`).\n     - `POST /api/analyze-pronunciation`: `targetSentence` obrigatório (trim, `1..400`), `audioBase64` obrigatório (`1..8_000_000`), `mimeType` allowlist.\n     - `POST /api/generate-material`: `topic` opcional (trim, `<= 200`), `goal` opcional (trim, `<= 160`, default `\"Conversação natural\"`), `interests` opcional (array `<= 6`, item `<= 40`), `level` CEFR.\n     - `POST /api/generate-scenario`: `description` obrigatório (trim, `1..600`), `level` CEFR.\n   - `createRateLimiter({ windowMs, maxEntries })` retorna `{ check(key, maxRequests, now?), size() }`, limpa janelas expiradas e limita o tamanho do `Map` em `maxEntries`. Quando bloqueado, retorna `{ allowed: false, retryAfterSec >= 1 }`.\n   - `sanitizeApiError(err, hasApiKey)` nunca retorna `err.message`, stack trace ou substrings cruas do SDK.\n   - `extractClientIp(req)` usa `req.ip || req.socket?.remoteAddress || \"unknown\"` (sem confiar em `X-Forwarded-For` arbitrário).\n2. **Integração em `server.ts`:**\n   - Remover `app.use(express.json({ limit: \"25mb\" }))` global.\n   - Aplicar `express.json({ limit: \"100kb\" })` nas 3 rotas de texto e `express.json({ limit: \"10mb\" })` nas 2 rotas de áudio.\n   - Adicionar middleware de erro para `entity.parse.failed` (`400`) e `entity.too.large` (`413`) retornando JSON `{ error }`.\n   - Aplicar rate limit nas 5 rotas de IA retornando HTTP `429`, header `Retry-After` e `{ error }` em PT-BR.\n   - Validar payloads das 5 rotas antes de chamar a API Gemini.\n   - Delegar `getApiErrorMessage(err)` para `sanitizeApiError(err, Boolean(apiKey))` (cobrindo as 5 rotas HTTP e o WS `/live`).\n   - Preservar `GET /api/health` livre de rate limit rígido e mantendo `{ ok: true, hasKey: Boolean(apiKey) }`.\n   - Preservar contratos JSON de sucesso das 5 rotas e do WS `/live`.\n3. **Testes determinísticos em `server/requestGuard.test.ts`** usando `node:test` + `node:assert/strict`:\n   - Happy path: payloads válidos nos 5 endpoints, normalização de `audio/webm;codecs=opus`, isolamento por rota e IP no rate limiter.\n   - Unhappy path: `audioBase64` acima do limite (`413`), base64 inválido (`400`), `mimeType` inválido (`400`), `level` inválido (`400`), `history` > 10 / role inválido / texto > 2000 (`400`), rate limit excedido (`429` + `retryAfterSec >= 1`), erro cru do SDK não vaza em `sanitizeApiError`, preservação de `400`/`403`/`429` e chave ausente (`500`).\n   - Edge cases: limpeza de janelas expiradas e respeito a `maxEntries`, opcionais ausentes/`null` usando defaults seguros, strings somente com espaços rejeitadas quando obrigatórias e normalizadas quando opcionais, `extractClientIp` sem `req.ip`.\n4. **Whitelist de arquivos:**\n   - `docs/specs/2026-12-28-fluentia-api-guard-h1-native.md`\n   - `server/requestGuard.ts`\n   - `server/requestGuard.test.ts`\n   - `server.ts`\n\n### `FLEXIBLE`\n- Organização interna dos helpers de validação em `server/requestGuard.ts` (tipos locais, helpers de string/array, helper `makeGuardError`).\n- Nomes internos de variáveis locais e helper de middleware `enforceRateLimit` em `server.ts`.\n\n### `FORA DE ESCOPO`\n- Zero alterações em `src/**`, `firestore.rules`, `security_spec.md`, `firebase-*.json`, `package.json`, `bun.lock`, `tsconfig.json`, `vite.config.ts`, `index.html`, `.env*`, `metadata.json`.\n- Nenhuma nova dependência (`npm`/`bun`).\n- Nenhuma chamada real à API Gemini nem exigência de `GEMINI_API_KEY` nos testes.\n- Nenhuma alteração de comportamento interno do WS `/live` além da sanitização via `getApiErrorMessage()`.\n- Nenhum `git push` nem merge em `main`.\n- Nenhum acesso ou edição de arquivos de outros braços/sessões.\n\n### `INVARIANTS`\n- **INV-01 (Fail-closed na validação):** nenhuma chamada ao SDK Gemini ocorre quando rate limit ou validação falha.\n- **INV-02 (Zero vazamento de erro interno):** respostas HTTP e mensagens de erro do WS `/live` jamais expõem `err.message`, tokens, chaves ou stack traces.\n- **INV-03 (Memória limitada):** o `Map` do rate limiter nunca ultrapassa `maxEntries`.\n- **INV-04 (Compatibilidade de contrato):** todos os payloads legítimos do frontend em `src/` permanecem aceitos e todas as respostas de sucesso preservam o mesmo formato.\n\n---\n\n## 4. Fechamento Pós-Entrega & Lições Aprendidas\n\n- **Desvios da Zero-Decision Rule (`post_plan_rework_count`):** `0` (nenhuma alteração nos blocos 1–3 após aprovação no `grill-check`).\n- **Verificações executadas:**\n  - `ceh-decide grill-check --spec-file docs/specs/2026-12-28-fluentia-api-guard-h1-native.md --human` → `exit 0` (`SPEC_READY`).\n  - `ceh-decide ponytail-check` → `exit 0` (`APROVADO`, `UNIT_MEMORY`).\n  - `node --test server/requestGuard.test.ts` → `exit 0` (`14/14` passando: happy path, unhappy path e edge cases).\n  - `node --check server.ts` → `exit 0` (`SERVER_SYNTAX=OK`).\n  - `tsc --noEmit --strict --skipLibCheck --target ES2022 --module ESNext --moduleResolution bundler --allowImportingTsExtensions server/requestGuard.ts` → `exit 0` (`TSC_GUARD=OK`).\n  - `npx --no-install tsx --test server/requestGuard.test.ts` → `exit 1` (`node_modules` ausente; instalação proibida pela blacklist).\n  - `npm run lint` (`tsc --noEmit`) → `exit 2` (`TS2688: Cannot find type definition file for 'vite/client'` porque `node_modules` está ausente no workspace).\n- **Lição operacional:** escrever `server/requestGuard.ts` e `server/requestGuard.test.ts` em TypeScript apagável (zero dependências) permite validação determinística imediata com `node --test` no Node 24 mesmo sem `node_modules`.\n",
+  "allowed_files": [
+    "docs/specs/2026-12-28-fluentia-api-guard-h1-native.md",
+    "server/requestGuard.ts",
+    "server/requestGuard.test.ts",
+    "server.ts"
+  ],
+  "changed_files": [
+    "docs/specs/2026-12-28-fluentia-api-guard-h1-native.md",
+    "server.ts",
+    "server/requestGuard.test.ts",
+    "server/requestGuard.ts"
+  ],
+  "post_plan_rework_count": 0,
+  "post_plan_rework_notes": [],
+  "context_metrics": {
+    "always_on_bytes": 5466,
+    "customizations_tokens": 2104,
+    "planning_tokens": 3179,
+    "planning_tokens_method": "char_div_4_spec_and_plan"
+  },
+  "verification_commands": [
+    {
+      "command": "ceh-decide grill-check --spec-file docs/specs/2026-12-28-fluentia-api-guard-h1-native.md --human",
+      "exit_code": 0,
+      "summary": "SPEC_READY | defeitos bloqueantes: Nenhum | incerteza (<0.75): Nenhuma"
+    },
+    {
+      "command": "ceh-decide ponytail-check --proposal \"Módulo puro server/requestGuard.ts sem dependências externas (validação CEFR/MIME/base64/strings/history, rate limiter em memória por IP+rota com poda e maxEntries, sanitizeApiError), integrado às 5 rotas HTTP de server.ts com express.json por rota (100kb/10mb) e testes com node:test\" --human",
+      "exit_code": 0,
+      "summary": "APROVADO | violacoes: Nenhuma | teste degrau 7: SIM | camada minima: UNIT_MEMORY"
+    },
+    {
+      "command": "node --test server/requestGuard.test.ts",
+      "exit_code": 0,
+      "summary": "tests 14 | suites 3 | pass 14 | fail 0 | duration_ms 207.039344"
+    },
+    {
+      "command": "node --check server.ts",
+      "exit_code": 0,
+      "summary": "SERVER_SYNTAX=OK"
+    },
+    {
+      "command": "tsc --noEmit --strict --skipLibCheck --target ES2022 --module ESNext --moduleResolution bundler --allowImportingTsExtensions server/requestGuard.ts",
+      "exit_code": 0,
+      "summary": "TSC_GUARD=OK"
+    },
+    {
+      "command": "npx tsx --test server/requestGuard.test.ts (executado como npx --no-install para evitar download)",
+      "exit_code": 1,
+      "summary": "npm error npx canceled due to missing packages and no YES option: [\"tsx@4.23.16\"] (node_modules ausente; instalacao proibida)"
+    },
+    {
+      "command": "npm run lint",
+      "exit_code": 2,
+      "summary": "error TS2688: Cannot find type definition file for 'vite/client' (tsconfig.json:7:15; node_modules ausente no workspace)"
+    }
+  ],
+  "observed_refs": [
+    "OBSERVED: server.ts:52-59",
+    "OBSERVED: server.ts:61-85",
+    "OBSERVED: server.ts:127",
+    "OBSERVED: server.ts:130-132",
+    "OBSERVED: server.ts:135-196",
+    "OBSERVED: server.ts:199-374",
+    "OBSERVED: server.ts:377-475",
+    "OBSERVED: server.ts:478-612",
+    "OBSERVED: server.ts:615-692",
+    "OBSERVED: server.ts:791",
+    "OBSERVED: server.ts:845",
+    "OBSERVED: src/types/app.ts:3",
+    "OBSERVED: src/utils/audio.ts:83",
+    "OBSERVED: src/utils/audio.ts:119",
+    "OBSERVED: src/components/ConversationView.tsx:271-283",
+    "OBSERVED: src/components/PronunciationLab.tsx:113-121",
+    "OBSERVED: src/components/MaterialsView.tsx:55-64",
+    "OBSERVED: src/components/ScenariosView.tsx:41-45",
+    "OBSERVED: tsconfig.json:1-28",
+    "OBSERVED: package.json:1-39"
+  ],
+  "receipt_status": "COMPLETE"
+}
