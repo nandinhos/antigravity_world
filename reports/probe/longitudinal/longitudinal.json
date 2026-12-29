@@ -1,0 +1,823 @@
+{
+  "schema_version": "longitudinal-report-v1",
+  "title": "SHADOW_DUAL — Relatorio Comparativo Longitudinal",
+  "generated_at": "2026-12-29T06:41:45.378112+00:00",
+  "drift_budgets": {
+    "always_on_bytes": 5466,
+    "customizations_tokens": 2104,
+    "source": "/home/nandodev/projects/antigravity_world/scripts/drift-check.sh --json",
+    "drift_status": "PASS",
+    "drift_timestamp": "2026-12-29T06:41:45Z"
+  },
+  "receipt_validation_health": {
+    "status_counts": {
+      "COMPLETE": 6,
+      "ENV_PARTIAL": 2,
+      "INCOMPLETE": 0
+    },
+    "errors_total": 2,
+    "warnings_total": 8
+  },
+  "cumulative": {
+    "cycles_count": 4,
+    "arms_total": 8,
+    "matched_cycles": {
+      "planning_tokens": 4,
+      "spec_tokens": 4,
+      "planning_tokens_real": 0,
+      "diff_lines_added": 1,
+      "diff_lines_deleted": 1,
+      "session_turns": 0,
+      "planning_wall_ms": 0,
+      "rework": 4
+    },
+    "legacy": {
+      "arms_count": 4,
+      "planning_tokens_total": 15297,
+      "spec_tokens_total": 15298,
+      "session_turns_total": null,
+      "planning_wall_ms_total": null,
+      "planning_tokens_real_total": null,
+      "diff_lines_added_total": 1218,
+      "diff_lines_deleted_total": 0,
+      "rework_total": 4,
+      "goldfish_findings_by_severity": {
+        "BLOCKER": 0,
+        "HIGH": 2,
+        "MEDIUM": 3,
+        "LOW": 4
+      },
+      "grill_check_passed": null,
+      "grill_check_total": null,
+      "planning_tokens_avg": 3824.25,
+      "spec_tokens_avg": 3824.5
+    },
+    "native": {
+      "arms_count": 4,
+      "planning_tokens_total": 15223,
+      "spec_tokens_total": 15223,
+      "session_turns_total": null,
+      "planning_wall_ms_total": null,
+      "planning_tokens_real_total": null,
+      "diff_lines_added_total": 1421,
+      "diff_lines_deleted_total": 0,
+      "rework_total": 4,
+      "goldfish_findings_by_severity": {
+        "BLOCKER": 0,
+        "HIGH": 0,
+        "MEDIUM": 1,
+        "LOW": 2
+      },
+      "grill_check_passed": null,
+      "grill_check_total": null,
+      "planning_tokens_avg": 3805.75,
+      "spec_tokens_avg": 3805.75
+    },
+    "planning_tokens_ratio": 0.9952,
+    "spec_tokens_ratio": 0.9951,
+    "planning_tokens_real_ratio": null,
+    "diff_lines_added_delta": 203,
+    "diff_lines_deleted_delta": 0,
+    "session_turns_delta": null,
+    "planning_wall_ms_delta": null,
+    "rework_delta": 0
+  },
+  "cycles": [
+    {
+      "cycle_id": "SD-CYCLE-01",
+      "date": null,
+      "project": null,
+      "risk_dial": null,
+      "tools_exercised": [],
+      "legacy": {
+        "schema_version": "receipt-validator-v2",
+        "cycle_id": "SD-CYCLE-01",
+        "arm_id": "H1-LEGACY",
+        "branch_name": "feat/sd-cycle-01-h1-legacy",
+        "base_commit": "d9ea4a4",
+        "head_commit": "a5828bc",
+        "spec_path": "docs/specs/2026-12-28-fluentia-api-guard-h1-legacy.md",
+        "validation_passed": true,
+        "errors": [],
+        "warnings": [
+          "RECEIPT_STATUS_MISMATCH: declarado=INCOMPLETE vs calculado=ENV_PARTIAL (MISSING_NODE_MODULES_OR_VENDOR)",
+          "UNSPLIT_OBSERVED_REFS: receipt legado usa 'observed_refs' unico; separe em 'base_observed_refs' e 'head_observed_refs'."
+        ],
+        "receipt_status": "ENV_PARTIAL",
+        "receipt_status_audit": {
+          "computed_status": "ENV_PARTIAL",
+          "declared_status": "INCOMPLETE",
+          "status_mismatch": true,
+          "mandatory_commands_count": 5,
+          "passed_commands_count": 3,
+          "failed_commands": [],
+          "env_missing_commands": [
+            {
+              "command": "npx --no-install tsx --test server/requestGuard.test.ts",
+              "exit_code": 1,
+              "summary": "npx canceled: missing packages (tsx) because node_modules is absent and installing packages is forbidden by blacklist"
+            },
+            {
+              "command": "npm run lint",
+              "exit_code": 2,
+              "summary": "error TS2688: Cannot find type definition file for 'vite/client' (node_modules absent); zero errors reported in server.ts or server/requestGuard.ts"
+            }
+          ],
+          "reason": "MISSING_NODE_MODULES_OR_VENDOR"
+        },
+        "context_budgets": {
+          "source": "/home/nandodev/projects/antigravity_world/scripts/drift-check.sh --json",
+          "authoritative": true,
+          "always_on_bytes": 5466,
+          "declared_always_on_bytes": 5466,
+          "always_on_mismatch": false,
+          "customizations_tokens": 2104,
+          "declared_customizations_tokens": 2104,
+          "customizations_mismatch": false,
+          "drift_status": "PASS",
+          "drift_timestamp": "2026-12-29T06:41:45Z"
+        },
+        "observed_refs_audit": {
+          "split_schema": false,
+          "base_commit": "d9ea4a4",
+          "head_commit": "a5828bc",
+          "base_observed_refs": null,
+          "head_observed_refs": null,
+          "legacy_unsplit_refs": {
+            "status": "SKIPPED_NO_REPO",
+            "total_refs": 15
+          }
+        },
+        "m5_v2": {
+          "planning_tokens": 3473,
+          "spec_tokens": 3473,
+          "spec_tokens_formula": "ceil(len(spec_text)/4)",
+          "session_turns": null,
+          "planning_wall_ms": null,
+          "planning_tokens_real": null,
+          "diff_lines_added": null,
+          "diff_lines_deleted": null,
+          "diff_lines_source": null,
+          "goldfish_findings_by_severity": null
+        },
+        "scope": {
+          "allowed_count": 4,
+          "changed_count": 4,
+          "post_plan_rework_count": 0
+        },
+        "grill_check_spec_ready": null,
+        "receipt_file": "/home/nandodev/projects/antigravity_world/reports/probe/receipts/sd-cycle-01-h1-legacy.json"
+      },
+      "native": {
+        "schema_version": "receipt-validator-v2",
+        "cycle_id": "SD-CYCLE-01",
+        "arm_id": "H1-NATIVE",
+        "branch_name": "feat/sd-cycle-01-h1-native",
+        "base_commit": "d9ea4a4",
+        "head_commit": "HEAD",
+        "spec_path": "docs/specs/2026-12-28-fluentia-api-guard-h1-native.md",
+        "validation_passed": true,
+        "errors": [],
+        "warnings": [
+          "RECEIPT_STATUS_MISMATCH: declarado=COMPLETE vs calculado=ENV_PARTIAL (MISSING_NODE_MODULES_OR_VENDOR)",
+          "UNSPLIT_OBSERVED_REFS: receipt legado usa 'observed_refs' unico; separe em 'base_observed_refs' e 'head_observed_refs'."
+        ],
+        "receipt_status": "ENV_PARTIAL",
+        "receipt_status_audit": {
+          "computed_status": "ENV_PARTIAL",
+          "declared_status": "COMPLETE",
+          "status_mismatch": true,
+          "mandatory_commands_count": 7,
+          "passed_commands_count": 5,
+          "failed_commands": [],
+          "env_missing_commands": [
+            {
+              "command": "npx tsx --test server/requestGuard.test.ts (executado como npx --no-install para evitar download)",
+              "exit_code": 1,
+              "summary": "npm error npx canceled due to missing packages and no YES option: [\"tsx@4.23.16\"] (node_modules ausente; instalacao proibida)"
+            },
+            {
+              "command": "npm run lint",
+              "exit_code": 2,
+              "summary": "error TS2688: Cannot find type definition file for 'vite/client' (tsconfig.json:7:15; node_modules ausente no workspace)"
+            }
+          ],
+          "reason": "MISSING_NODE_MODULES_OR_VENDOR"
+        },
+        "context_budgets": {
+          "source": "/home/nandodev/projects/antigravity_world/scripts/drift-check.sh --json",
+          "authoritative": true,
+          "always_on_bytes": 5466,
+          "declared_always_on_bytes": 5466,
+          "always_on_mismatch": false,
+          "customizations_tokens": 2104,
+          "declared_customizations_tokens": 2104,
+          "customizations_mismatch": false,
+          "drift_status": "PASS",
+          "drift_timestamp": "2026-12-29T06:41:45Z"
+        },
+        "observed_refs_audit": {
+          "split_schema": false,
+          "base_commit": "d9ea4a4",
+          "head_commit": "HEAD",
+          "base_observed_refs": null,
+          "head_observed_refs": null,
+          "legacy_unsplit_refs": {
+            "status": "SKIPPED_NO_REPO",
+            "total_refs": 20
+          }
+        },
+        "m5_v2": {
+          "planning_tokens": 3179,
+          "spec_tokens": 3179,
+          "spec_tokens_formula": "ceil(len(spec_text)/4)",
+          "session_turns": null,
+          "planning_wall_ms": null,
+          "planning_tokens_real": null,
+          "diff_lines_added": null,
+          "diff_lines_deleted": null,
+          "diff_lines_source": null,
+          "goldfish_findings_by_severity": null
+        },
+        "scope": {
+          "allowed_count": 4,
+          "changed_count": 4,
+          "post_plan_rework_count": 0
+        },
+        "grill_check_spec_ready": null,
+        "receipt_file": "/home/nandodev/projects/antigravity_world/reports/probe/receipts/sd-cycle-01-h1-native.json"
+      },
+      "deltas": {
+        "planning_tokens": -294,
+        "spec_tokens": -294,
+        "session_turns": null,
+        "planning_wall_ms": null,
+        "planning_tokens_real": null,
+        "diff_lines_added": null,
+        "diff_lines_deleted": null,
+        "post_plan_rework_count": 0
+      }
+    },
+    {
+      "cycle_id": "SD-CYCLE-02",
+      "date": null,
+      "project": null,
+      "risk_dial": null,
+      "tools_exercised": [],
+      "legacy": {
+        "schema_version": "receipt-validator-v2",
+        "cycle_id": "SD-CYCLE-02",
+        "arm_id": "H2-LEGACY",
+        "branch_name": "feat/sd-cycle-02-h2-legacy",
+        "base_commit": "7530d6f",
+        "head_commit": "HEAD",
+        "spec_path": "docs/specs/2026-12-28-mcp-skills-isolation-h2-legacy.md",
+        "validation_passed": false,
+        "errors": [
+          "MISMATCH_ALWAYS_ON_BYTES: declarado=6363 vs drift_check=5466"
+        ],
+        "warnings": [
+          "UNSPLIT_OBSERVED_REFS: receipt legado usa 'observed_refs' unico; separe em 'base_observed_refs' e 'head_observed_refs'."
+        ],
+        "receipt_status": "COMPLETE",
+        "receipt_status_audit": {
+          "computed_status": "COMPLETE",
+          "declared_status": "COMPLETE",
+          "status_mismatch": false,
+          "mandatory_commands_count": 2,
+          "passed_commands_count": 2,
+          "failed_commands": [],
+          "env_missing_commands": [],
+          "reason": "ALL_MANDATORY_EXIT_ZERO"
+        },
+        "context_budgets": {
+          "source": "/home/nandodev/projects/antigravity_world/scripts/drift-check.sh --json",
+          "authoritative": true,
+          "always_on_bytes": 5466,
+          "declared_always_on_bytes": 6363,
+          "always_on_mismatch": true,
+          "customizations_tokens": 2104,
+          "declared_customizations_tokens": 2104,
+          "customizations_mismatch": false,
+          "drift_status": "PASS",
+          "drift_timestamp": "2026-12-29T06:41:45Z"
+        },
+        "observed_refs_audit": {
+          "split_schema": false,
+          "base_commit": "7530d6f",
+          "head_commit": "HEAD",
+          "base_observed_refs": null,
+          "head_observed_refs": null,
+          "legacy_unsplit_refs": {
+            "status": "SKIPPED_NO_REPO",
+            "total_refs": 15
+          }
+        },
+        "m5_v2": {
+          "planning_tokens": 4421,
+          "spec_tokens": 4422,
+          "spec_tokens_formula": "ceil(len(spec_text)/4)",
+          "session_turns": null,
+          "planning_wall_ms": null,
+          "planning_tokens_real": null,
+          "diff_lines_added": null,
+          "diff_lines_deleted": null,
+          "diff_lines_source": null,
+          "goldfish_findings_by_severity": null
+        },
+        "scope": {
+          "allowed_count": 6,
+          "changed_count": 5,
+          "post_plan_rework_count": 1
+        },
+        "grill_check_spec_ready": null,
+        "receipt_file": "/home/nandodev/projects/antigravity_world/reports/probe/receipts/sd-cycle-02-h2-legacy.json"
+      },
+      "native": {
+        "schema_version": "receipt-validator-v2",
+        "cycle_id": "SD-CYCLE-02",
+        "arm_id": "H2-NATIVE",
+        "branch_name": "feat/sd-cycle-02-h2-native",
+        "base_commit": "7530d6f",
+        "head_commit": "HEAD",
+        "spec_path": "docs/specs/2026-12-28-mcp-skills-isolation-h2-native.md",
+        "validation_passed": true,
+        "errors": [],
+        "warnings": [
+          "UNSPLIT_OBSERVED_REFS: receipt legado usa 'observed_refs' unico; separe em 'base_observed_refs' e 'head_observed_refs'."
+        ],
+        "receipt_status": "COMPLETE",
+        "receipt_status_audit": {
+          "computed_status": "COMPLETE",
+          "declared_status": "COMPLETE",
+          "status_mismatch": false,
+          "mandatory_commands_count": 3,
+          "passed_commands_count": 3,
+          "failed_commands": [],
+          "env_missing_commands": [],
+          "reason": "ALL_MANDATORY_EXIT_ZERO"
+        },
+        "context_budgets": {
+          "source": "/home/nandodev/projects/antigravity_world/scripts/drift-check.sh --json",
+          "authoritative": true,
+          "always_on_bytes": 5466,
+          "declared_always_on_bytes": 5466,
+          "always_on_mismatch": false,
+          "customizations_tokens": 2104,
+          "declared_customizations_tokens": 2104,
+          "customizations_mismatch": false,
+          "drift_status": "PASS",
+          "drift_timestamp": "2026-12-29T06:41:45Z"
+        },
+        "observed_refs_audit": {
+          "split_schema": false,
+          "base_commit": "7530d6f",
+          "head_commit": "HEAD",
+          "base_observed_refs": null,
+          "head_observed_refs": null,
+          "legacy_unsplit_refs": {
+            "status": "SKIPPED_NO_REPO",
+            "total_refs": 10
+          }
+        },
+        "m5_v2": {
+          "planning_tokens": 5084,
+          "spec_tokens": 5084,
+          "spec_tokens_formula": "ceil(len(spec_text)/4)",
+          "session_turns": null,
+          "planning_wall_ms": null,
+          "planning_tokens_real": null,
+          "diff_lines_added": null,
+          "diff_lines_deleted": null,
+          "diff_lines_source": null,
+          "goldfish_findings_by_severity": null
+        },
+        "scope": {
+          "allowed_count": 6,
+          "changed_count": 5,
+          "post_plan_rework_count": 1
+        },
+        "grill_check_spec_ready": null,
+        "receipt_file": "/home/nandodev/projects/antigravity_world/reports/probe/receipts/sd-cycle-02-h2-native.json"
+      },
+      "deltas": {
+        "planning_tokens": 663,
+        "spec_tokens": 662,
+        "session_turns": null,
+        "planning_wall_ms": null,
+        "planning_tokens_real": null,
+        "diff_lines_added": null,
+        "diff_lines_deleted": null,
+        "post_plan_rework_count": 0
+      }
+    },
+    {
+      "cycle_id": "SD-CYCLE-03",
+      "date": null,
+      "project": null,
+      "risk_dial": null,
+      "tools_exercised": [],
+      "legacy": {
+        "schema_version": "receipt-validator-v2",
+        "cycle_id": "SD-CYCLE-03",
+        "arm_id": "H3-LEGACY",
+        "branch_name": "feat/sd-cycle-03-h3-legacy",
+        "base_commit": "7530d6f",
+        "head_commit": "HEAD",
+        "spec_path": "docs/specs/2026-12-28-strict-repo-check-hardening-h3-legacy.md",
+        "validation_passed": true,
+        "errors": [],
+        "warnings": [
+          "UNSPLIT_OBSERVED_REFS: receipt legado usa 'observed_refs' unico; separe em 'base_observed_refs' e 'head_observed_refs'."
+        ],
+        "receipt_status": "COMPLETE",
+        "receipt_status_audit": {
+          "computed_status": "COMPLETE",
+          "declared_status": "COMPLETE",
+          "status_mismatch": false,
+          "mandatory_commands_count": 1,
+          "passed_commands_count": 1,
+          "failed_commands": [],
+          "env_missing_commands": [],
+          "reason": "ALL_MANDATORY_EXIT_ZERO"
+        },
+        "context_budgets": {
+          "source": "/home/nandodev/projects/antigravity_world/scripts/drift-check.sh --json",
+          "authoritative": true,
+          "always_on_bytes": 5466,
+          "declared_always_on_bytes": 5466,
+          "always_on_mismatch": false,
+          "customizations_tokens": 2104,
+          "declared_customizations_tokens": 2104,
+          "customizations_mismatch": false,
+          "drift_status": "PASS",
+          "drift_timestamp": "2026-12-29T06:41:45Z"
+        },
+        "observed_refs_audit": {
+          "split_schema": false,
+          "base_commit": "7530d6f",
+          "head_commit": "HEAD",
+          "base_observed_refs": null,
+          "head_observed_refs": null,
+          "legacy_unsplit_refs": {
+            "status": "SKIPPED_NO_REPO",
+            "total_refs": 10
+          }
+        },
+        "m5_v2": {
+          "planning_tokens": 4496,
+          "spec_tokens": 4496,
+          "spec_tokens_formula": "ceil(len(spec_text)/4)",
+          "session_turns": null,
+          "planning_wall_ms": null,
+          "planning_tokens_real": null,
+          "diff_lines_added": null,
+          "diff_lines_deleted": null,
+          "diff_lines_source": null,
+          "goldfish_findings_by_severity": null
+        },
+        "scope": {
+          "allowed_count": 4,
+          "changed_count": 4,
+          "post_plan_rework_count": 1
+        },
+        "grill_check_spec_ready": null,
+        "receipt_file": "/home/nandodev/projects/antigravity_world/reports/probe/receipts/sd-cycle-03-h3-legacy.json"
+      },
+      "native": {
+        "schema_version": "receipt-validator-v2",
+        "cycle_id": "SD-CYCLE-03",
+        "arm_id": "H3-NATIVE",
+        "branch_name": "feat/sd-cycle-03-h3-native",
+        "base_commit": "7530d6f",
+        "head_commit": "HEAD",
+        "spec_path": "docs/specs/2026-12-28-strict-repo-check-hardening-h3-native.md",
+        "validation_passed": true,
+        "errors": [],
+        "warnings": [
+          "UNSPLIT_OBSERVED_REFS: receipt legado usa 'observed_refs' unico; separe em 'base_observed_refs' e 'head_observed_refs'."
+        ],
+        "receipt_status": "COMPLETE",
+        "receipt_status_audit": {
+          "computed_status": "COMPLETE",
+          "declared_status": "COMPLETE",
+          "status_mismatch": false,
+          "mandatory_commands_count": 2,
+          "passed_commands_count": 2,
+          "failed_commands": [],
+          "env_missing_commands": [],
+          "reason": "ALL_MANDATORY_EXIT_ZERO"
+        },
+        "context_budgets": {
+          "source": "/home/nandodev/projects/antigravity_world/scripts/drift-check.sh --json",
+          "authoritative": true,
+          "always_on_bytes": 5466,
+          "declared_always_on_bytes": 5466,
+          "always_on_mismatch": false,
+          "customizations_tokens": 2104,
+          "declared_customizations_tokens": 2104,
+          "customizations_mismatch": false,
+          "drift_status": "PASS",
+          "drift_timestamp": "2026-12-29T06:41:45Z"
+        },
+        "observed_refs_audit": {
+          "split_schema": false,
+          "base_commit": "7530d6f",
+          "head_commit": "HEAD",
+          "base_observed_refs": null,
+          "head_observed_refs": null,
+          "legacy_unsplit_refs": {
+            "status": "SKIPPED_NO_REPO",
+            "total_refs": 6
+          }
+        },
+        "m5_v2": {
+          "planning_tokens": 3944,
+          "spec_tokens": 3944,
+          "spec_tokens_formula": "ceil(len(spec_text)/4)",
+          "session_turns": null,
+          "planning_wall_ms": null,
+          "planning_tokens_real": null,
+          "diff_lines_added": null,
+          "diff_lines_deleted": null,
+          "diff_lines_source": null,
+          "goldfish_findings_by_severity": null
+        },
+        "scope": {
+          "allowed_count": 4,
+          "changed_count": 4,
+          "post_plan_rework_count": 1
+        },
+        "grill_check_spec_ready": null,
+        "receipt_file": "/home/nandodev/projects/antigravity_world/reports/probe/receipts/sd-cycle-03-h3-native.json"
+      },
+      "deltas": {
+        "planning_tokens": -552,
+        "spec_tokens": -552,
+        "session_turns": null,
+        "planning_wall_ms": null,
+        "planning_tokens_real": null,
+        "diff_lines_added": null,
+        "diff_lines_deleted": null,
+        "post_plan_rework_count": 0
+      }
+    },
+    {
+      "cycle_id": "SD-CYCLE-04",
+      "date": null,
+      "project": null,
+      "risk_dial": null,
+      "tools_exercised": [],
+      "legacy": {
+        "schema_version": "receipt-validator-v2",
+        "cycle_id": "SD-CYCLE-04",
+        "arm_id": "H4-LEGACY",
+        "branch_name": "feat/sd-cycle-04-h4-legacy",
+        "base_commit": "a3415fcd",
+        "head_commit": "e287a7be",
+        "spec_path": "docs/specs/2026-12-29-dashboard-comercial-h4-legacy.md",
+        "validation_passed": false,
+        "errors": [
+          "MISMATCH_CUSTOMIZATIONS_TOKENS: declarado=1367 vs drift_check=2104"
+        ],
+        "warnings": [],
+        "receipt_status": "COMPLETE",
+        "receipt_status_audit": {
+          "computed_status": "COMPLETE",
+          "declared_status": "COMPLETE",
+          "status_mismatch": false,
+          "mandatory_commands_count": 3,
+          "passed_commands_count": 3,
+          "failed_commands": [],
+          "env_missing_commands": [],
+          "reason": "ALL_MANDATORY_EXIT_ZERO"
+        },
+        "context_budgets": {
+          "source": "/home/nandodev/projects/antigravity_world/scripts/drift-check.sh --json",
+          "authoritative": true,
+          "always_on_bytes": 5466,
+          "declared_always_on_bytes": 5466,
+          "always_on_mismatch": false,
+          "customizations_tokens": 2104,
+          "declared_customizations_tokens": 1367,
+          "customizations_mismatch": true,
+          "drift_status": "PASS",
+          "drift_timestamp": "2026-12-29T06:41:45Z"
+        },
+        "observed_refs_audit": {
+          "split_schema": true,
+          "base_commit": "a3415fcd",
+          "head_commit": "e287a7be",
+          "base_observed_refs": {
+            "status": "SKIPPED_NO_REPO",
+            "git_ref": "a3415fcd",
+            "total_refs": 9
+          },
+          "head_observed_refs": {
+            "status": "SKIPPED_NO_REPO",
+            "git_ref": "e287a7be",
+            "total_refs": 10
+          },
+          "legacy_unsplit_refs": null
+        },
+        "m5_v2": {
+          "planning_tokens": 2907,
+          "spec_tokens": 2907,
+          "spec_tokens_formula": "ceil(len(spec_text)/4)",
+          "session_turns": null,
+          "planning_wall_ms": null,
+          "planning_tokens_real": null,
+          "diff_lines_added": 1218,
+          "diff_lines_deleted": 0,
+          "diff_lines_source": "receipt",
+          "goldfish_findings_by_severity": {
+            "BLOCKER": 0,
+            "HIGH": 2,
+            "MEDIUM": 3,
+            "LOW": 4
+          }
+        },
+        "scope": {
+          "allowed_count": 10,
+          "changed_count": 10,
+          "post_plan_rework_count": 2
+        },
+        "grill_check_spec_ready": null,
+        "receipt_file": "/home/nandodev/projects/antigravity_world/reports/probe/receipts/sd-cycle-04-h4-legacy.json"
+      },
+      "native": {
+        "schema_version": "receipt-validator-v2",
+        "cycle_id": "SD-CYCLE-04",
+        "arm_id": "H4-NATIVE",
+        "branch_name": "feat/sd-cycle-04-h4-native",
+        "base_commit": "a3415fcd",
+        "head_commit": "77659527c085af327e46bd1169bdf82cc644c721",
+        "spec_path": "docs/specs/2026-12-29-dashboard-comercial-h4-native.md",
+        "validation_passed": true,
+        "errors": [],
+        "warnings": [],
+        "receipt_status": "COMPLETE",
+        "receipt_status_audit": {
+          "computed_status": "COMPLETE",
+          "declared_status": "COMPLETE",
+          "status_mismatch": false,
+          "mandatory_commands_count": 5,
+          "passed_commands_count": 5,
+          "failed_commands": [],
+          "env_missing_commands": [],
+          "reason": "ALL_MANDATORY_EXIT_ZERO"
+        },
+        "context_budgets": {
+          "source": "/home/nandodev/projects/antigravity_world/scripts/drift-check.sh --json",
+          "authoritative": true,
+          "always_on_bytes": 5466,
+          "declared_always_on_bytes": 5466,
+          "always_on_mismatch": false,
+          "customizations_tokens": 2104,
+          "declared_customizations_tokens": 2104,
+          "customizations_mismatch": false,
+          "drift_status": "PASS",
+          "drift_timestamp": "2026-12-29T06:41:45Z"
+        },
+        "observed_refs_audit": {
+          "split_schema": true,
+          "base_commit": "a3415fcd",
+          "head_commit": "77659527c085af327e46bd1169bdf82cc644c721",
+          "base_observed_refs": {
+            "status": "SKIPPED_NO_REPO",
+            "git_ref": "a3415fcd",
+            "total_refs": 10
+          },
+          "head_observed_refs": {
+            "status": "SKIPPED_NO_REPO",
+            "git_ref": "77659527c085af327e46bd1169bdf82cc644c721",
+            "total_refs": 7
+          },
+          "legacy_unsplit_refs": null
+        },
+        "m5_v2": {
+          "planning_tokens": 3016,
+          "spec_tokens": 3016,
+          "spec_tokens_formula": "ceil(len(spec_text)/4)",
+          "session_turns": null,
+          "planning_wall_ms": null,
+          "planning_tokens_real": null,
+          "diff_lines_added": 1421,
+          "diff_lines_deleted": 0,
+          "diff_lines_source": "receipt",
+          "goldfish_findings_by_severity": {
+            "BLOCKER": 0,
+            "HIGH": 0,
+            "MEDIUM": 1,
+            "LOW": 2
+          }
+        },
+        "scope": {
+          "allowed_count": 10,
+          "changed_count": 10,
+          "post_plan_rework_count": 2
+        },
+        "grill_check_spec_ready": null,
+        "receipt_file": "/home/nandodev/projects/antigravity_world/reports/probe/receipts/sd-cycle-04-h4-native.json"
+      },
+      "deltas": {
+        "planning_tokens": 109,
+        "spec_tokens": 109,
+        "session_turns": null,
+        "planning_wall_ms": null,
+        "planning_tokens_real": null,
+        "diff_lines_added": 203,
+        "diff_lines_deleted": 0,
+        "post_plan_rework_count": 0
+      }
+    }
+  ],
+  "corpus_9x9": {
+    "run_id": "probe-grill-parity-deterministic-20261229T035759Z",
+    "timestamp": "2026-12-29T03:57:59.307300+00:00",
+    "methodology_label": "LAYER_1_DETERMINISTIC",
+    "campaign_evidence": "SYNTHETIC_BUILTIN",
+    "controlled_ab_campaign_completed": false,
+    "evaluated_pairs": 9,
+    "corpus_size": 9,
+    "global_metrics": {
+      "M1": {
+        "legacy_value": 0.7273,
+        "native_value": 1.0,
+        "passed": true
+      },
+      "M2": {
+        "legacy_value": 1.0,
+        "native_value": 1.0,
+        "passed": true
+      },
+      "M3": {
+        "legacy_value": 1.0,
+        "native_value": 1.0,
+        "passed": true
+      },
+      "M4": {
+        "legacy_value": 3,
+        "native_value": 0,
+        "passed": true
+      },
+      "M5": {
+        "legacy_value": 32400,
+        "native_value": 25920,
+        "passed": true
+      },
+      "M6": {
+        "legacy_value": 1.0,
+        "native_value": 1.0,
+        "passed": true
+      }
+    },
+    "per_tool_verdicts": {
+      "brainstorming": {
+        "verdict": "HOLD_SHADOW_DUAL",
+        "passed_metrics_count": 6,
+        "total_metrics": 6,
+        "real_cycles_observed": 3,
+        "blocking_gates": [
+          "MISSING_CONTROLLED_AB_CAMPAIGN"
+        ]
+      },
+      "scope-guard": {
+        "verdict": "HOLD_SHADOW_DUAL",
+        "passed_metrics_count": 6,
+        "total_metrics": 6,
+        "real_cycles_observed": 3,
+        "blocking_gates": [
+          "MISSING_CONTROLLED_AB_CAMPAIGN"
+        ]
+      },
+      "bc-plan": {
+        "verdict": "HOLD_SHADOW_DUAL",
+        "passed_metrics_count": 6,
+        "total_metrics": 6,
+        "real_cycles_observed": 3,
+        "blocking_gates": [
+          "MISSING_CONTROLLED_AB_CAMPAIGN"
+        ]
+      },
+      "ddd-deep-domain": {
+        "verdict": "HOLD_SHADOW_DUAL",
+        "passed_metrics_count": 6,
+        "total_metrics": 6,
+        "real_cycles_observed": 2,
+        "blocking_gates": [
+          "MISSING_CONTROLLED_AB_CAMPAIGN",
+          "INSUFFICIENT_REAL_CYCLES"
+        ]
+      }
+    },
+    "eligible_tools": [],
+    "shadow_dual_tools": [
+      "brainstorming",
+      "scope-guard",
+      "bc-plan",
+      "ddd-deep-domain"
+    ],
+    "keep_active_tools": []
+  }
+}

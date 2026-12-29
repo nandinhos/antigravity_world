@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SHADOW_DUAL — Relatorio Comparativo Longitudinal</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --info: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 32px;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    h2 { margin: 28px 0 12px; font-size: 18px; color: #e2e8f0; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .kpi .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+    .kpi .val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .kpi .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 18px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: #cbd5e1; font-weight: 600; background: rgba(15,23,42,.45); }
+    code { background: rgba(15,23,42,.65); padding: 1px 5px; border-radius: 4px; font-size: 12px; color: #7dd3fc; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-native { background: rgba(56,189,248,.18); color: #7dd3fc; }
+    .badge-legacy { background: rgba(148,163,184,.18); color: #cbd5e1; }
+    .badge-ok { background: rgba(16,185,129,.18); color: #6ee7b7; }
+    .badge-warn { background: rgba(245,158,11,.18); color: #fcd34d; }
+    .badge-err { background: rgba(239,68,68,.18); color: #fca5a5; }
+    ul { margin: 0; padding-left: 18px; font-size: 13px; }
+    li { margin-bottom: 6px; }
+    .foot { color: var(--muted); font-size: 12px; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>SHADOW_DUAL — Relatorio Comparativo Longitudinal</h1>
+    <div class="sub">
+      Gerado em <code>2026-12-29T06:41:45.378112+00:00</code> ·
+      Schema: <code>longitudinal-report-v1</code>
+    </div>
+
+    <div class="grid">
+      <div class="kpi">
+        <div class="label">Ciclos Reais</div>
+        <div class="val" style="color:var(--info)">4</div>
+        <div class="hint">8 bracos avaliados</div>
+      </div>
+      <div class="kpi">
+        <div class="label">M5 Legado (planning_tokens)</div>
+        <div class="val" style="color:var(--warn)">0.9952x</div>
+        <div class="hint">15223 / 15297 tok</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Delta Diff Added (M5 v2)</div>
+        <div class="val" style="color:var(--ok)">+203 linhas</div>
+        <div class="hint">1421 vs 1218 add</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Saude dos Receipts</div>
+        <div class="val" style="color:var(--err)">2 erros</div>
+        <div class="hint">COMPLETE=6 · ENV_PARTIAL=2 · INCOMPLETE=0</div>
+      </div>
+    </div>
+
+    <h2>Evolucao Comparativa por Ciclo</h2>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Ciclo</th><th>Braco</th><th>Status</th><th>always_on</th><th>cust_tok</th>
+            <th>plan_tok</th><th>spec_tok</th><th>turns</th><th>wall_ms</th><th>tok_real</th>
+            <th>diff (+/-)</th><th>rework</th><th>Goldfish (B/H/M/L)</th><th>Erros</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>SD-CYCLE-01</strong></td><td><span class="badge badge-legacy">H1-LEGACY</span></td><td><span class="badge badge-warn">ENV_PARTIAL</span></td><td>5466</td><td>2104</td><td>3473</td><td>3473</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td><td>0</td><td>N/A</td><td>0</td></tr><tr><td><strong>SD-CYCLE-01</strong></td><td><span class="badge badge-native">H1-NATIVE</span></td><td><span class="badge badge-warn">ENV_PARTIAL</span></td><td>5466</td><td>2104</td><td>3179</td><td>3179</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td><td>0</td><td>N/A</td><td>0</td></tr><tr><td><strong>SD-CYCLE-02</strong></td><td><span class="badge badge-legacy">H2-LEGACY</span></td><td><span class="badge badge-ok">COMPLETE</span></td><td>5466</td><td>2104</td><td>4421</td><td>4422</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td><td>1</td><td>N/A</td><td>1</td></tr><tr><td><strong>SD-CYCLE-02</strong></td><td><span class="badge badge-native">H2-NATIVE</span></td><td><span class="badge badge-ok">COMPLETE</span></td><td>5466</td><td>2104</td><td>5084</td><td>5084</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td><td>1</td><td>N/A</td><td>0</td></tr><tr><td><strong>SD-CYCLE-03</strong></td><td><span class="badge badge-legacy">H3-LEGACY</span></td><td><span class="badge badge-ok">COMPLETE</span></td><td>5466</td><td>2104</td><td>4496</td><td>4496</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td><td>1</td><td>N/A</td><td>0</td></tr><tr><td><strong>SD-CYCLE-03</strong></td><td><span class="badge badge-native">H3-NATIVE</span></td><td><span class="badge badge-ok">COMPLETE</span></td><td>5466</td><td>2104</td><td>3944</td><td>3944</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td><td>1</td><td>N/A</td><td>0</td></tr><tr><td><strong>SD-CYCLE-04</strong></td><td><span class="badge badge-legacy">H4-LEGACY</span></td><td><span class="badge badge-ok">COMPLETE</span></td><td>5466</td><td>2104</td><td>2907</td><td>2907</td><td>N/A</td><td>N/A</td><td>N/A</td><td>+1218 / -0</td><td>2</td><td>B:0/H:2/M:3/L:4</td><td>1</td></tr><tr><td><strong>SD-CYCLE-04</strong></td><td><span class="badge badge-native">H4-NATIVE</span></td><td><span class="badge badge-ok">COMPLETE</span></td><td>5466</td><td>2104</td><td>3016</td><td>3016</td><td>N/A</td><td>N/A</td><td>N/A</td><td>+1421 / -0</td><td>2</td><td>B:0/H:0/M:1/L:2</td><td>0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Auditoria de Receipts</h2><div class="card"><ul><li><span class="badge badge-warn">AVISO</span> <code>SD-CYCLE-01</code> / <code>H1-LEGACY</code>: RECEIPT_STATUS_MISMATCH: declarado=INCOMPLETE vs calculado=ENV_PARTIAL (MISSING_NODE_MODULES_OR_VENDOR)</li><li><span class="badge badge-warn">AVISO</span> <code>SD-CYCLE-01</code> / <code>H1-LEGACY</code>: UNSPLIT_OBSERVED_REFS: receipt legado usa &#x27;observed_refs&#x27; unico; separe em &#x27;base_observed_refs&#x27; e &#x27;head_observed_refs&#x27;.</li><li><span class="badge badge-warn">AVISO</span> <code>SD-CYCLE-01</code> / <code>H1-NATIVE</code>: RECEIPT_STATUS_MISMATCH: declarado=COMPLETE vs calculado=ENV_PARTIAL (MISSING_NODE_MODULES_OR_VENDOR)</li><li><span class="badge badge-warn">AVISO</span> <code>SD-CYCLE-01</code> / <code>H1-NATIVE</code>: UNSPLIT_OBSERVED_REFS: receipt legado usa &#x27;observed_refs&#x27; unico; separe em &#x27;base_observed_refs&#x27; e &#x27;head_observed_refs&#x27;.</li><li><span class="badge badge-err">ERRO</span> <code>SD-CYCLE-02</code> / <code>H2-LEGACY</code>: MISMATCH_ALWAYS_ON_BYTES: declarado=6363 vs drift_check=5466</li><li><span class="badge badge-warn">AVISO</span> <code>SD-CYCLE-02</code> / <code>H2-LEGACY</code>: UNSPLIT_OBSERVED_REFS: receipt legado usa &#x27;observed_refs&#x27; unico; separe em &#x27;base_observed_refs&#x27; e &#x27;head_observed_refs&#x27;.</li><li><span class="badge badge-warn">AVISO</span> <code>SD-CYCLE-02</code> / <code>H2-NATIVE</code>: UNSPLIT_OBSERVED_REFS: receipt legado usa &#x27;observed_refs&#x27; unico; separe em &#x27;base_observed_refs&#x27; e &#x27;head_observed_refs&#x27;.</li><li><span class="badge badge-warn">AVISO</span> <code>SD-CYCLE-03</code> / <code>H3-LEGACY</code>: UNSPLIT_OBSERVED_REFS: receipt legado usa &#x27;observed_refs&#x27; unico; separe em &#x27;base_observed_refs&#x27; e &#x27;head_observed_refs&#x27;.</li><li><span class="badge badge-warn">AVISO</span> <code>SD-CYCLE-03</code> / <code>H3-NATIVE</code>: UNSPLIT_OBSERVED_REFS: receipt legado usa &#x27;observed_refs&#x27; unico; separe em &#x27;base_observed_refs&#x27; e &#x27;head_observed_refs&#x27;.</li><li><span class="badge badge-err">ERRO</span> <code>SD-CYCLE-04</code> / <code>H4-LEGACY</code>: MISMATCH_CUSTOMIZATIONS_TOKENS: declarado=1367 vs drift_check=2104</li></ul></div>
+    <h2>Corpus Held-Out 9/9 (<code>probe grill-parity</code>)</h2><div class="card"><p class="sub">Run ID: <code>probe-grill-parity-deterministic-20261229T035759Z</code> · Metodologia: <code>LAYER_1_DETERMINISTIC</code> · Evidencia: <code>SYNTHETIC_BUILTIN</code> · Pares: <code>9/9</code></p><table><thead><tr><th>Metrica</th><th>H_legacy</th><th>H_native</th><th>Status</th></tr></thead><tbody><tr><td><code>M1</code></td><td>0.7273</td><td>1.0000</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><code>M2</code></td><td>1.0000</td><td>1.0000</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><code>M3</code></td><td>1.0000</td><td>1.0000</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><code>M4</code></td><td>3</td><td>0</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><code>M5</code></td><td>32400</td><td>25920</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><code>M6</code></td><td>1.0000</td><td>1.0000</td><td><span class="badge badge-ok">PASS</span></td></tr></tbody></table><br/><table><thead><tr><th>Ferramenta</th><th>Pontuacao</th><th>Ciclos Reais</th><th>Veredito</th><th>Gates Bloqueantes</th></tr></thead><tbody><tr><td><code>brainstorming</code></td><td>6/6</td><td>3</td><td><code>HOLD_SHADOW_DUAL</code></td><td>MISSING_CONTROLLED_AB_CAMPAIGN</td></tr><tr><td><code>scope-guard</code></td><td>6/6</td><td>3</td><td><code>HOLD_SHADOW_DUAL</code></td><td>MISSING_CONTROLLED_AB_CAMPAIGN</td></tr><tr><td><code>bc-plan</code></td><td>6/6</td><td>3</td><td><code>HOLD_SHADOW_DUAL</code></td><td>MISSING_CONTROLLED_AB_CAMPAIGN</td></tr><tr><td><code>ddd-deep-domain</code></td><td>6/6</td><td>2</td><td><code>HOLD_SHADOW_DUAL</code></td><td>MISSING_CONTROLLED_AB_CAMPAIGN, INSUFFICIENT_REAL_CYCLES</td></tr></tbody></table></div>
+
+    <div class="foot">Relatorio gerado deterministicamente por <code>scripts/probe/receipt_validator.py</code> (stdlib, zero CDN).</div>
+  </div>
+</body>
+</html>
