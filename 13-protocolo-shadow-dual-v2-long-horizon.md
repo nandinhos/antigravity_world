@@ -58,6 +58,8 @@
 
 ## 4. Contrato do Lote 2 — Formato `blind problem brief`
 
+> **Template literal canônico (`SD-CYCLE-05+`):** [TEMPLATE-blind-problem-brief-v2.md](reports/handoffs/TEMPLATE-blind-problem-brief-v2.md) *(inclui JSON literal `Evidence Receipt V2`, gate obrigatório `validate-receipt --strict` e regra de timeout/fallback para `ceh-reviewer`)*.
+
 Para cada ciclo real `SD-CYCLE-04+` (mantendo ordem alternada e sessões limpas isoladas):
 
 1. **O que o handoff PODE conter:**

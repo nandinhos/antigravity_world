@@ -1,0 +1,190 @@
+{
+  "cycle_id": "SD-CYCLE-04",
+  "arm_id": "H4-NATIVE",
+  "base_commit": "a3415fcd",
+  "head_commit": "77659527c085af327e46bd1169bdf82cc644c721",
+  "branch_name": "feat/sd-cycle-04-h4-native",
+  "spec_path": "docs/specs/2026-12-29-dashboard-comercial-h4-native.md",
+  "spec_text": "# Spec — Dashboard Comercial / BI (F-27 / T-27)\n\n- **Ciclo / Braço:** `SD-CYCLE-04` | `H4-NATIVE`\n- **Branch:** `feat/sd-cycle-04-h4-native`\n- **Base commit:** `a3415fcd`\n- **Risk Dial:** `HIGH` (definido por `ceh-decide route`: dados financeiros/comerciais multi-moeda e autorização por papel)\n- **Skill:** `clearer-grill` (modo `FULL`, granularidade `ATOMIC_1`) -> `clearer-feature`\n- **Data:** `2026-12-29`\n\n---\n\n## 1. Contexto `OBSERVED` (Base `a3415fcd`)\n\n- `OBSERVED` `app/Enums/UserRole.php:5-14`: papéis canônicos do sistema são `SUPER_ADMIN`, `ADMIN`, `RECEIVABLES`, `FINANCIAL`, `RH`, `DIRECTOR` e `INTERNATIONAL`.\n- `OBSERVED` `app/Providers/AppServiceProvider.php:146-148`: o gate `view-financial` autoriza exclusivamente `isFinancial() || isAdmin() || isDirector()` (sendo `isSuperAdmin()` herdado via helpers em `app/Models/User.php:108-141`). Exclui `RECEIVABLES`, `RH` e `INTERNATIONAL` exclusivo.\n- `OBSERVED` `app/Enums/ContractCurrency.php:5-12`: moedas suportadas no domínio são `BRL`, `USD`, `EUR`, `GBP` e `ARS`.\n- `OBSERVED` `app/Enums/ContractStatus.php:15-21`: ciclo comercial do contrato é `NEGOTIATION`, `CONFIRMED`, `SIGNED`, `EXECUTING`, `FINISHED` e `CANCELED`.\n- `OBSERVED` `app/Models/Contract.php:66-120`: campos comerciais relevantes no contrato incluem `legal_entity_id`, `artist_id`, `client_id`, `data_evento`, `valor_bruto`, `currency`, `status` e `deleted_at` (`SoftDeletes`).\n- `OBSERVED` `app/Models/Contract.php:60-63`: `Contract` registra o global scope `InternationalOnlyScope`, protegendo consultas Eloquent server-side para operadores exclusivamente internacionais.\n- `OBSERVED` `app/Models/ContractCachetSplit.php:10-20`: `ContractCachetSplit` armazena `repasse_artista` e `comissao_agencia` como valores manuais em **BRL** (`decimal:2`), nunca convertidos automaticamente para moeda estrangeira.\n- `OBSERVED` `app/Models/LegalEntity.php:27-35`: empresas do grupo são modeladas em `LegalEntity` com `name` e `active`.\n- `OBSERVED` `app/Services/Finance/FinancialReportService.php:15-40`: padrão do repositório para serviços analíticos de leitura em `app/Services/Finance/`, reutilizado por componentes Livewire em `app/Livewire/Financial/`.\n- `OBSERVED` `app/Livewire/Financial/DreReport.php:13-37`: padrão de tela analítica Livewire com `#[Url]`, `mount()` chamando `$this->authorize(...)` (defesa em profundidade além do middleware da rota) e renderização via `resources/views/pages/financial/*.blade.php` + `resources/views/livewire/financial/*.blade.php`.\n- `OBSERVED` `routes/web.php:167-179`: rotas de leitura financeira usam `middleware(['can:view-financial'])` dentro do grupo `auth`.\n- `OBSERVED` `app/Support/SidebarNav.php:8-21` e `resources/views/layouts/app/sidebar.blade.php:52-64`: menu lateral centralizado com prefixos em `SidebarNav::PREFIXES` e itens financeiros sob `@can('view-financial')`.\n- `OBSERVED` `docs/HANDOFF-ROADMAP-EXECUCAO.md:108`: `T-27` / `F-27` está listado como feature analítica nova de BI pendente no backlog.\n- `OBSERVED` `composer.json:27-37`: stack de qualidade inclui Pest 4, Laravel Pint e Larastan/PHPStan; nenhuma nova dependência será instalada.\n\n---\n\n## 2. Design Tree\n\n| Nó | Complexidade | Decisão Escolhida | Alternativas Rejeitadas & Motivo | Evidência |\n| :--- | :--- | :--- | :--- | :--- |\n| D1 — Autorização e superfície | `HIGH_ARCHITECTURAL` | Rota `GET /financial/comercial` (`financial.commercial`) protegida por `middleware('can:view-financial')` + `$this->authorize('view-financial')` no `mount()`. | Abrir para `auth` geral (vazaria receita/comissão para `RECEIVABLES`/`RH`/`INTERNATIONAL`); usar `view-dre-full` (excluiria `ADMIN`). | `app/Providers/AppServiceProvider.php:146-148`, `routes/web.php:167-179` |\n| D2 — Segregação de moedas | `HIGH_ARCHITECTURAL` | Todas as agregações monetárias e Curva ABC são calculadas **estritamente por moeda (`currency`)**, com seletor de moeda ativa e quadro resumo por moeda. Jamais somar moedas 1:1. | Converter tudo em BRL via taxa implícita (fora de escopo, exige câmbio/regra financeira nova); somar 1:1 (erro contábil grave). | `app/Enums/ContractCurrency.php:5-12` |\n| D3 — Comissão e margem | `HIGH_ARCHITECTURAL` | Ler `comissao_agencia` e `repasse_artista` de `ContractCachetSplit` apenas em modo leitura e calcular `margin_pct = (comissao / bruto) * 100` somente para moeda `BRL` com `bruto > 0`. Para outras moedas exibir `null` (n/a). | Calcular margem cruzando comissão BRL com bruto USD/EUR (mistura de moedas). Criar fallback automático de comissão (viola regra de divisão manual). | `app/Models/ContractCachetSplit.php:10-20` |\n| D4 — Regra da Curva ABC e empates | `MEDIUM_BRANCH` | Ordenação determinística: `gross_total DESC`, `contracts_count DESC`, `name ASC` (case-insensitive). Classificação pelo acumulado **anterior** (`prevCumulative`): `A` se `< 80%`, `B` se `80% <= prev < 95%`, `C` se `>= 95%` ou `gross_total <= 0`. | Ordenação apenas por valor (empates não-determinísticos); classificar 1º item como `C` quando sozinho soma 100% (quebra Pareto). | Padrão analítico determinístico |\n| D5 — Escopo temporal e contratos | `LOW_PARAMETRIC` | Filtro `dateFrom`/`dateTo` sobre `contracts.data_evento` (padrão: mês corrente). Exclui `ContractStatus::CANCELED` e soft-deletados. Filtro opcional por `legal_entity_id`. | Incluir cancelados no ranking comercial (distorce faturamento e concentração ABC). | `app/Enums/ContractStatus.php:15-21`, `app/Models/Contract.php:66-120` |\n| D6 — Arquitetura e UI | `LOW_PARAMETRIC` | `CommercialDashboardService` (read-only) + `App\\Livewire\\Financial\\CommercialDashboard` + Blade seguindo padrão visual de `dre-report.blade.php` + link na sidebar sob `@can('view-financial')`. | Query SQL inline na view/Livewire (dificulta testes unitários e auditoria); instalar biblioteca JS de gráficos (proibido). | `app/Livewire/Financial/DreReport.php:13-37`, `resources/views/livewire/financial/dre-report.blade.php:1-120` |\n\n---\n\n## 3. Contrato Congelado\n\n### RIGID\n\n- **R1 — Rota e autorização:** `GET /financial/comercial` (`name: financial.commercial`) deve exigir `auth` e `can:view-financial`, e o componente `App\\Livewire\\Financial\\CommercialDashboard` deve chamar `$this->authorize('view-financial')` em `mount()`. Usuários `FINANCIAL`, `ADMIN`, `DIRECTOR` e `SUPER_ADMIN` recebem `200`; `RECEIVABLES`, `RH` e `INTERNATIONAL` exclusivo recebem `403`; não autenticados são redirecionados para login (`302`).\n- **R2 — Não misturar moedas:** `CommercialDashboardService::build()` deve segregar todos os totais (`currency_totals`) e rankings Curva ABC (`abc_clients`, `abc_artists`) por código de `ContractCurrency`. Nenhuma soma pode combinar valores de moedas distintas.\n- **R3 — Curva ABC determinística:** Cada item em `abc_clients` e `abc_artists` deve conter `id`, `name`, `contracts_count`, `gross_total`, `commission_total`, `repasse_total`, `margin_pct`, `share_pct`, `cumulative_pct` e `abc_class` (`'A'`, `'B'` ou `'C'`). A ordenação deve seguir `gross_total DESC`, `contracts_count DESC`, `mb_strtolower(name) ASC`. A classificação usa o acumulado anterior: `A` (`< 80.0`), `B` (`>= 80.0 && < 95.0`), `C` (`>= 95.0` ou `gross_total <= 0`).\n- **R4 — Margem segura por moeda:** `margin_pct` só pode ser calculada quando a moeda ativa for `BRL`, houver `gross_total > 0` e existir ao menos um contrato com `cachetSplit` preenchido (`commission_total` não nulo). Em moeda estrangeira ou sem divisão preenchida, `margin_pct` deve ser `null`.\n- **R5 — Período vazio e datas inválidas:** Quando não houver contratos no período, ou `dateFrom > dateTo`, o serviço deve retornar KPIs zerados, `abc_clients = []`, `abc_artists = []`, `margin_pct = null` e `0` erros/divisões por zero. Datas inválidas no componente Livewire devem ser normalizadas para o mês corrente sem erro `500`.\n- **R6 — Filtros suportados:** Período (`from`, `to` em `data_evento`), moeda ativa (`cur`), empresa (`le` / `legal_entity_id`) e aba ativa (`tab`: `'clients'` ou `'artists'`).\n- **R7 — Read-only e core intacto:** Zero alterações em CR, CP, conciliação bancária, apuração, câmbio ou `ContractCachetSplit`. Zero novas dependências em `composer.json`/`package.json`. Zero chamadas HTTP externas.\n\n### FLEXIBLE\n\n- Organização interna dos métodos privados de `CommercialDashboardService` e helpers de formatação na view Blade.\n- Design dos cards KPI, barras visuais de concentração acumulada e badges de classe `A` / `B` / `C`, desde que sigam a identidade visual existente do Events Control (TailwindCSS + Phosphor Icons).\n- Exibição de rótulo legível para contratos sem cliente (`Sem contratante informado`) ou sem artista (`Sem artista informado`).\n\n### FORA DE ESCOPO\n\n- Alterar qualquer regra de cálculo do core financeiro (CR, CP, conciliação, apuração, DRE ou câmbio).\n- Conversão cambial automática entre moedas estrangeiras e BRL no BI.\n- Exportação PDF/XLSX do dashboard comercial.\n- Persistência de snapshots, tabelas materializadas ou migrations de banco de dados.\n- Instalação de pacotes PHP/JS (bibliotecas de gráficos, etc.).\n- Alteração de `.env*`, execução de comandos destrutivos de banco, push ou merge em `dev`/`main`.\n- Refatoração de componentes ou rotas fora da whitelist abaixo.\n\n### INVARIANTS\n\n- **I1 (Isolamento de Moedas):** `sum(item.gross_total)` em `abc_clients` e `abc_artists` deve ser igual a `kpis.gross_total` **exclusivamente** para a `active_currency` selecionada; moedas distintas jamais são somadas 1:1.\n- **I2 (Integridade da Curva ABC):** Para qualquer lista não vazia com `kpis.gross_total > 0`, o último item possui `cumulative_pct == 100.0` (tolerância `±0.01` por arredondamento), todo item com `gross_total <= 0` é classe `C`, e o primeiro item com `gross_total > 0` é sempre classe `A`.\n- **I3 (Autorização Sem Vazamento):** Nenhum usuário sem `view-financial` (`RECEIVABLES`, `RH`, `INTERNATIONAL` exclusivo ou convidado) pode acessar a rota `financial.commercial` nem montar o componente Livewire `CommercialDashboard`.\n- **I4 (Read-Only Financeiro):** O dashboard comercial nunca escreve no banco de dados e nunca altera cálculos de CR, CP, conciliação, apuração ou câmbio.\n- **I5 (Segurança de Margem Multi-Moeda):** `margin_pct` nunca divide comissão em BRL (`ContractCachetSplit`) por `valor_bruto` em moeda estrangeira (`USD`, `EUR`, `GBP`, `ARS`).\n- **I6 (Exclusão de Cancelados):** Contratos com `status = CANCELED` ou `deleted_at IS NOT NULL` jamais entram nos KPIs ou rankings Curva ABC.\n\n---\n\n## 4. Whitelist de Arquivos (`allowed_files`)\n\n**Novos:**\n1. `docs/specs/2026-12-29-dashboard-comercial-h4-native.md`\n2. `app/Services/Finance/CommercialDashboardService.php`\n3. `app/Livewire/Financial/CommercialDashboard.php`\n4. `resources/views/pages/financial/commercial.blade.php`\n5. `resources/views/livewire/financial/commercial-dashboard.blade.php`\n6. `tests/Unit/Finance/CommercialDashboardServiceTest.php`\n7. `tests/Feature/Financial/CommercialDashboardTest.php`\n\n**Editados:**\n8. `routes/web.php`\n9. `app/Support/SidebarNav.php`\n10. `resources/views/layouts/app/sidebar.blade.php`\n\n---\n\n## 5. Fechamento Pós-Entrega & Lições Aprendidas\n\n- **Revisão Goldfish (`ceh-reviewer`):**\n  - `BLOCKER`: `0`, `HIGH`: `0`, `MEDIUM`: `1`, `LOW`: `2`.\n  - `MEDIUM` corrigido: erro de precisão de ponto flutuante nos limiares exatos de `80%` e `95%` da Curva ABC (`79.999999999999986 < 80.0`). Substituído por comparação inteira em centavos (`$prevCents * 100 < $totalCents * 80` / `* 95`).\n  - `LOW` corrigido: reforço de autorização `$this->authorize('view-financial')` também em `render()` do componente Livewire (além de `mount()` e middleware de rota).\n  - `LOW` corrigido: asserção explícita de normalização de data inválida (`assertSet('dateFrom', ...)`) e teste de regressão para limiar exato de `80%` em ponto flutuante.\n- **Lição aprendida:** limiares percentuais de Curva ABC (Pareto) nunca devem comparar `($running / $total) * 100.0` em float puro; use aritmética inteira em centavos (`$prevCents * 100 < $totalCents * 80`).\n- **Desvios da Zero-Decision Rule:** nenhum (`allowed_files` respeitado integralmente).\n",
+  "allowed_files": [
+    "docs/specs/2026-12-29-dashboard-comercial-h4-native.md",
+    "app/Services/Finance/CommercialDashboardService.php",
+    "app/Livewire/Financial/CommercialDashboard.php",
+    "resources/views/pages/financial/commercial.blade.php",
+    "resources/views/livewire/financial/commercial-dashboard.blade.php",
+    "tests/Unit/Finance/CommercialDashboardServiceTest.php",
+    "tests/Feature/Financial/CommercialDashboardTest.php",
+    "routes/web.php",
+    "app/Support/SidebarNav.php",
+    "resources/views/layouts/app/sidebar.blade.php"
+  ],
+  "changed_files": [
+    "app/Livewire/Financial/CommercialDashboard.php",
+    "app/Services/Finance/CommercialDashboardService.php",
+    "app/Support/SidebarNav.php",
+    "docs/specs/2026-12-29-dashboard-comercial-h4-native.md",
+    "resources/views/layouts/app/sidebar.blade.php",
+    "resources/views/livewire/financial/commercial-dashboard.blade.php",
+    "resources/views/pages/financial/commercial.blade.php",
+    "routes/web.php",
+    "tests/Feature/Financial/CommercialDashboardTest.php",
+    "tests/Unit/Finance/CommercialDashboardServiceTest.php"
+  ],
+  "post_plan_rework_count": 2,
+  "post_plan_rework_notes": [
+    "Ajuste pos-testes: removido Tests\\TestCase duplicado em CommercialDashboardTest.php, ajustado fixture de artist_id NOT NULL em CommercialDashboardServiceTest.php, trocado para aba clients antes de asserir Contratante US e corrigidos avisos estritos do PHPStan.",
+    "Ajuste pos-revisao Goldfish: substituida comparacao float dos limiares 80%/95% por aritmetica inteira em centavos em CommercialDashboardService.php, reforçado authorize('view-financial') em render() de CommercialDashboard.php e fortalecidas assercoes nos testes."
+  ],
+  "context_metrics": {
+    "always_on_bytes": 5466,
+    "customizations_tokens": 2104,
+    "planning_tokens": 3016,
+    "spec_tokens": 3016,
+    "session_turns": null,
+    "planning_wall_ms": null,
+    "planning_tokens_real": null,
+    "diff_lines_added": 1421,
+    "diff_lines_deleted": 0,
+    "goldfish_findings_by_severity": {
+      "BLOCKER": 0,
+      "HIGH": 0,
+      "MEDIUM": 1,
+      "LOW": 2
+    }
+  },
+  "verification_commands": [
+    {
+      "command": "ceh-decide grill-check --spec-file docs/specs/2026-12-29-dashboard-comercial-h4-native.md --human",
+      "exit_code": 0,
+      "summary": "SPEC_READY; nenhum defeito bloqueante; nenhuma incerteza (<0.75)."
+    },
+    {
+      "command": "ceh-decide ponytail-check --proposal \"...\" --human",
+      "exit_code": 0,
+      "summary": "APROVADO; 0 violacoes; teste degrau 7 recomendado (INTEGRATION_LOCAL)."
+    },
+    {
+      "command": "./vendor/bin/sail artisan test tests/Unit/Finance/CommercialDashboardServiceTest.php tests/Feature/Financial/CommercialDashboardTest.php tests/Feature/RouteAbilityGateTest.php",
+      "exit_code": 0,
+      "summary": "18 passed (87 assertions), Duration 4.76s."
+    },
+    {
+      "command": "./vendor/bin/pint --test app/Services/Finance/CommercialDashboardService.php app/Livewire/Financial/CommercialDashboard.php app/Support/SidebarNav.php routes/web.php tests/Unit/Finance/CommercialDashboardServiceTest.php tests/Feature/Financial/CommercialDashboardTest.php",
+      "exit_code": 0,
+      "summary": "PASS 6 files."
+    },
+    {
+      "command": "php -d memory_limit=2G vendor/bin/phpstan analyse --no-progress --debug app/Services/Finance/CommercialDashboardService.php app/Livewire/Financial/CommercialDashboard.php app/Support/SidebarNav.php",
+      "exit_code": 0,
+      "summary": "[OK] No errors."
+    }
+  ],
+  "base_observed_refs": [
+    {
+      "ref": "app/Enums/UserRole.php:5-14",
+      "commit": "a3415fcd",
+      "status": "OBSERVED"
+    },
+    {
+      "ref": "app/Providers/AppServiceProvider.php:146-148",
+      "commit": "a3415fcd",
+      "status": "OBSERVED"
+    },
+    {
+      "ref": "app/Enums/ContractCurrency.php:5-12",
+      "commit": "a3415fcd",
+      "status": "OBSERVED"
+    },
+    {
+      "ref": "app/Enums/ContractStatus.php:15-21",
+      "commit": "a3415fcd",
+      "status": "OBSERVED"
+    },
+    {
+      "ref": "app/Models/Contract.php:60-120",
+      "commit": "a3415fcd",
+      "status": "OBSERVED"
+    },
+    {
+      "ref": "app/Models/ContractCachetSplit.php:10-20",
+      "commit": "a3415fcd",
+      "status": "OBSERVED"
+    },
+    {
+      "ref": "app/Models/LegalEntity.php:27-35",
+      "commit": "a3415fcd",
+      "status": "OBSERVED"
+    },
+    {
+      "ref": "routes/web.php:167-179",
+      "commit": "a3415fcd",
+      "status": "OBSERVED"
+    },
+    {
+      "ref": "app/Support/SidebarNav.php:8-21",
+      "commit": "a3415fcd",
+      "status": "OBSERVED"
+    },
+    {
+      "ref": "resources/views/layouts/app/sidebar.blade.php:52-64",
+      "commit": "a3415fcd",
+      "status": "OBSERVED"
+    }
+  ],
+  "head_observed_refs": [
+    {
+      "ref": "app/Services/Finance/CommercialDashboardService.php:1-533",
+      "commit": "77659527c085af327e46bd1169bdf82cc644c721",
+      "status": "OBSERVED"
+    },
+    {
+      "ref": "app/Livewire/Financial/CommercialDashboard.php:1-141",
+      "commit": "77659527c085af327e46bd1169bdf82cc644c721",
+      "status": "OBSERVED"
+    },
+    {
+      "ref": "routes/web.php:175-176",
+      "commit": "77659527c085af327e46bd1169bdf82cc644c721",
+      "status": "OBSERVED"
+    },
+    {
+      "ref": "app/Support/SidebarNav.php:18",
+      "commit": "77659527c085af327e46bd1169bdf82cc644c721",
+      "status": "OBSERVED"
+    },
+    {
+      "ref": "resources/views/layouts/app/sidebar.blade.php:61-63",
+      "commit": "77659527c085af327e46bd1169bdf82cc644c721",
+      "status": "OBSERVED"
+    },
+    {
+      "ref": "tests/Unit/Finance/CommercialDashboardServiceTest.php:1-265",
+      "commit": "77659527c085af327e46bd1169bdf82cc644c721",
+      "status": "OBSERVED"
+    },
+    {
+      "ref": "tests/Feature/Financial/CommercialDashboardTest.php:1-100",
+      "commit": "77659527c085af327e46bd1169bdf82cc644c721",
+      "status": "OBSERVED"
+    }
+  ],
+  "goldfish_review": {
+    "reviewer": "ceh-reviewer",
+    "isolation_mode": "goldfish_stateless",
+    "note": "Subagente travou em waiting_for_dependents apos executar checagens de ponto flutuante, Pint e PHPStan (transcript coletado integralmente); encerrado apos captura dos achados e todas as correcoes aplicadas e revalidadas.",
+    "verdict": "APPROVE_AFTER_FIXES",
+    "findings_by_severity": {
+      "BLOCKER": 0,
+      "HIGH": 0,
+      "MEDIUM": 1,
+      "LOW": 2
+    }
+  },
+  "grill_check": {
+    "status": "SPEC_READY",
+    "exit_code": 0,
+    "blocking_defects": [],
+    "low_confidence_flags": []
+  },
+  "receipt_status": "COMPLETE"
+}
