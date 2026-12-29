@@ -2,7 +2,7 @@
 
 - **Gerado em (UTC):** `2026-12-29T06:41:45.378112+00:00`
 - **Ciclos Reais Acumulados:** `4` (`8` bracos)
-- **Saude dos Receipts:** `COMPLETE=6` | `ENV_PARTIAL=2` | `INCOMPLETE=0` | `erros=2` | `warnings=8`
+- **Saude dos Receipts:** `COMPLETE=6` | `ENV_PARTIAL=2` | `INCOMPLETE=0` | `erros=6` | `warnings=8`
 
 ## Resumo Acumulado (`H_legacy` vs `H_native` — M5 Legado + M5 v2)
 
@@ -28,8 +28,8 @@
 | `SD-CYCLE-02` | `H2-NATIVE` | `COMPLETE` | 5466 | 2104 | 5084 | 5084 | N/A | N/A | N/A | N/A | 1 | N/A | 0 |
 | `SD-CYCLE-03` | `H3-LEGACY` | `COMPLETE` | 5466 | 2104 | 4496 | 4496 | N/A | N/A | N/A | N/A | 1 | N/A | 0 |
 | `SD-CYCLE-03` | `H3-NATIVE` | `COMPLETE` | 5466 | 2104 | 3944 | 3944 | N/A | N/A | N/A | N/A | 1 | N/A | 0 |
-| `SD-CYCLE-04` | `H4-LEGACY` | `COMPLETE` | 5466 | 2104 | 2907 | 2907 | N/A | N/A | N/A | +1218 / -0 | 2 | B:0/H:2/M:3/L:4 | 1 |
-| `SD-CYCLE-04` | `H4-NATIVE` | `COMPLETE` | 5466 | 2104 | 3016 | 3016 | N/A | N/A | N/A | +1421 / -0 | 2 | B:0/H:0/M:1/L:2 | 0 |
+| `SD-CYCLE-04` | `H4-LEGACY` | `COMPLETE` | 5466 | 2104 | 2907 | 2907 | N/A | N/A | N/A | +1218 / -0 | 2 | B:0/H:2/M:3/L:4 | 3 |
+| `SD-CYCLE-04` | `H4-NATIVE` | `COMPLETE` | 5466 | 2104 | 3016 | 3016 | N/A | N/A | N/A | +1421 / -0 | 2 | B:0/H:0/M:1/L:2 | 2 |
 
 ## Auditoria de Receipts (Divergencias & Avisos)
 
@@ -43,6 +43,10 @@
 - **[AVISO]** `SD-CYCLE-03` / `H3-LEGACY`: UNSPLIT_OBSERVED_REFS: receipt legado usa 'observed_refs' unico; separe em 'base_observed_refs' e 'head_observed_refs'.
 - **[AVISO]** `SD-CYCLE-03` / `H3-NATIVE`: UNSPLIT_OBSERVED_REFS: receipt legado usa 'observed_refs' unico; separe em 'base_observed_refs' e 'head_observed_refs'.
 - **[ERRO]** `SD-CYCLE-04` / `H4-LEGACY`: MISMATCH_CUSTOMIZATIONS_TOKENS: declarado=1367 vs drift_check=2104
+- **[ERRO]** `SD-CYCLE-04` / `H4-LEGACY`: INVALID_BASE_OBSERVED_REFS: 9 referencia(s) invalida(s) em a3415fcd
+- **[ERRO]** `SD-CYCLE-04` / `H4-LEGACY`: INVALID_HEAD_OBSERVED_REFS: 10 referencia(s) invalida(s) em e287a7be
+- **[ERRO]** `SD-CYCLE-04` / `H4-NATIVE`: INVALID_BASE_OBSERVED_REFS: 10 referencia(s) invalida(s) em a3415fcd
+- **[ERRO]** `SD-CYCLE-04` / `H4-NATIVE`: INVALID_HEAD_OBSERVED_REFS: 7 referencia(s) invalida(s) em 77659527c085af327e46bd1169bdf82cc644c721
 
 ## Corpus Held-Out `9/9` (`probe grill-parity`)
 

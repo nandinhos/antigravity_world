@@ -15,7 +15,7 @@
       "ENV_PARTIAL": 2,
       "INCOMPLETE": 0
     },
-    "errors_total": 2,
+    "errors_total": 6,
     "warnings_total": 8
   },
   "cumulative": {
@@ -578,7 +578,9 @@
         "spec_path": "docs/specs/2026-12-29-dashboard-comercial-h4-legacy.md",
         "validation_passed": false,
         "errors": [
-          "MISMATCH_CUSTOMIZATIONS_TOKENS: declarado=1367 vs drift_check=2104"
+          "MISMATCH_CUSTOMIZATIONS_TOKENS: declarado=1367 vs drift_check=2104",
+          "INVALID_BASE_OBSERVED_REFS: 9 referencia(s) invalida(s) em a3415fcd",
+          "INVALID_HEAD_OBSERVED_REFS: 10 referencia(s) invalida(s) em e287a7be"
         ],
         "warnings": [],
         "receipt_status": "COMPLETE",
@@ -602,21 +604,109 @@
           "declared_customizations_tokens": 1367,
           "customizations_mismatch": true,
           "drift_status": "PASS",
-          "drift_timestamp": "2026-12-29T06:41:45Z"
+          "drift_timestamp": "2026-12-29T06:53:15Z"
         },
         "observed_refs_audit": {
           "split_schema": true,
           "base_commit": "a3415fcd",
           "head_commit": "e287a7be",
           "base_observed_refs": {
-            "status": "SKIPPED_NO_REPO",
             "git_ref": "a3415fcd",
-            "total_refs": 9
+            "total_refs": 9,
+            "valid_refs": 0,
+            "valid_list": [],
+            "invalid_refs": [
+              {
+                "ref": "a3415fcd:app/Models/Contract.php",
+                "reason": "INVALID_FORMAT"
+              },
+              {
+                "ref": "a3415fcd:app/Enums/ContractCurrency.php",
+                "reason": "INVALID_FORMAT"
+              },
+              {
+                "ref": "a3415fcd:app/Enums/ContractStatus.php",
+                "reason": "INVALID_FORMAT"
+              },
+              {
+                "ref": "a3415fcd:app/Providers/AppServiceProvider.php",
+                "reason": "INVALID_FORMAT"
+              },
+              {
+                "ref": "a3415fcd:app/Livewire/Financial/DreReport.php",
+                "reason": "INVALID_FORMAT"
+              },
+              {
+                "ref": "a3415fcd:resources/views/livewire/financial/dre-report.blade.php",
+                "reason": "INVALID_FORMAT"
+              },
+              {
+                "ref": "a3415fcd:routes/web.php",
+                "reason": "INVALID_FORMAT"
+              },
+              {
+                "ref": "a3415fcd:app/Support/SidebarNav.php",
+                "reason": "INVALID_FORMAT"
+              },
+              {
+                "ref": "a3415fcd:resources/views/layouts/app/sidebar.blade.php",
+                "reason": "INVALID_FORMAT"
+              }
+            ],
+            "rejected_refs": [],
+            "fidelity": 0.0,
+            "status": "FAIL"
           },
           "head_observed_refs": {
-            "status": "SKIPPED_NO_REPO",
             "git_ref": "e287a7be",
-            "total_refs": 10
+            "total_refs": 10,
+            "valid_refs": 0,
+            "valid_list": [],
+            "invalid_refs": [
+              {
+                "ref": "e287a7be:app/Livewire/Financial/CommercialDashboard.php",
+                "reason": "INVALID_FORMAT"
+              },
+              {
+                "ref": "e287a7be:app/Services/Reports/CommercialDashboardService.php",
+                "reason": "INVALID_FORMAT"
+              },
+              {
+                "ref": "e287a7be:app/Support/SidebarNav.php",
+                "reason": "INVALID_FORMAT"
+              },
+              {
+                "ref": "e287a7be:docs/specs/2026-12-29-dashboard-comercial-h4-legacy.md",
+                "reason": "INVALID_FORMAT"
+              },
+              {
+                "ref": "e287a7be:resources/views/layouts/app/sidebar.blade.php",
+                "reason": "INVALID_FORMAT"
+              },
+              {
+                "ref": "e287a7be:resources/views/livewire/financial/commercial-dashboard.blade.php",
+                "reason": "INVALID_FORMAT"
+              },
+              {
+                "ref": "e287a7be:resources/views/pages/financial/commercial.blade.php",
+                "reason": "INVALID_FORMAT"
+              },
+              {
+                "ref": "e287a7be:routes/web.php",
+                "reason": "INVALID_FORMAT"
+              },
+              {
+                "ref": "e287a7be:tests/Feature/Financial/CommercialDashboardTest.php",
+                "reason": "INVALID_FORMAT"
+              },
+              {
+                "ref": "e287a7be:tests/Unit/Services/CommercialDashboardServiceTest.php",
+                "reason": "INVALID_FORMAT"
+              }
+            ],
+            "rejected_refs": [],
+            "fidelity": 0.0,
+            "status": "FAIL"
           },
           "legacy_unsplit_refs": null
         },
@@ -653,8 +743,11 @@
         "base_commit": "a3415fcd",
         "head_commit": "77659527c085af327e46bd1169bdf82cc644c721",
         "spec_path": "docs/specs/2026-12-29-dashboard-comercial-h4-native.md",
-        "validation_passed": true,
-        "errors": [],
+        "validation_passed": false,
+        "errors": [
+          "INVALID_BASE_OBSERVED_REFS: 10 referencia(s) invalida(s) em a3415fcd",
+          "INVALID_HEAD_OBSERVED_REFS: 7 referencia(s) invalida(s) em 77659527c085af327e46bd1169bdf82cc644c721"
+        ],
         "warnings": [],
         "receipt_status": "COMPLETE",
         "receipt_status_audit": {
@@ -677,21 +770,101 @@
           "declared_customizations_tokens": 2104,
           "customizations_mismatch": false,
           "drift_status": "PASS",
-          "drift_timestamp": "2026-12-29T06:41:45Z"
+          "drift_timestamp": "2026-12-29T06:53:15Z"
         },
         "observed_refs_audit": {
           "split_schema": true,
           "base_commit": "a3415fcd",
           "head_commit": "77659527c085af327e46bd1169bdf82cc644c721",
           "base_observed_refs": {
-            "status": "SKIPPED_NO_REPO",
             "git_ref": "a3415fcd",
-            "total_refs": 10
+            "total_refs": 0,
+            "valid_refs": 0,
+            "valid_list": [],
+            "invalid_refs": [
+              {
+                "ref": "{'ref': 'app/Enums/UserRole.php:5-14', 'commit': 'a3415fcd', 'status': 'OBSERVED'}",
+                "reason": "INVALID_TYPE"
+              },
+              {
+                "ref": "{'ref': 'app/Providers/AppServiceProvider.php:146-148', 'commit': 'a3415fcd', 'status': 'OBSERVED'}",
+                "reason": "INVALID_TYPE"
+              },
+              {
+                "ref": "{'ref': 'app/Enums/ContractCurrency.php:5-12', 'commit': 'a3415fcd', 'status': 'OBSERVED'}",
+                "reason": "INVALID_TYPE"
+              },
+              {
+                "ref": "{'ref': 'app/Enums/ContractStatus.php:15-21', 'commit': 'a3415fcd', 'status': 'OBSERVED'}",
+                "reason": "INVALID_TYPE"
+              },
+              {
+                "ref": "{'ref': 'app/Models/Contract.php:60-120', 'commit': 'a3415fcd', 'status': 'OBSERVED'}",
+                "reason": "INVALID_TYPE"
+              },
+              {
+                "ref": "{'ref': 'app/Models/ContractCachetSplit.php:10-20', 'commit': 'a3415fcd', 'status': 'OBSERVED'}",
+                "reason": "INVALID_TYPE"
+              },
+              {
+                "ref": "{'ref': 'app/Models/LegalEntity.php:27-35', 'commit': 'a3415fcd', 'status': 'OBSERVED'}",
+                "reason": "INVALID_TYPE"
+              },
+              {
+                "ref": "{'ref': 'routes/web.php:167-179', 'commit': 'a3415fcd', 'status': 'OBSERVED'}",
+                "reason": "INVALID_TYPE"
+              },
+              {
+                "ref": "{'ref': 'app/Support/SidebarNav.php:8-21', 'commit': 'a3415fcd', 'status': 'OBSERVED'}",
+                "reason": "INVALID_TYPE"
+              },
+              {
+                "ref": "{'ref': 'resources/views/layouts/app/sidebar.blade.php:52-64', 'commit': 'a3415fcd', 'status': 'OBSERVED'}",
+                "reason": "INVALID_TYPE"
+              }
+            ],
+            "rejected_refs": [],
+            "fidelity": null,
+            "status": "EMPTY"
           },
           "head_observed_refs": {
-            "status": "SKIPPED_NO_REPO",
             "git_ref": "77659527c085af327e46bd1169bdf82cc644c721",
-            "total_refs": 7
+            "total_refs": 0,
+            "valid_refs": 0,
+            "valid_list": [],
+            "invalid_refs": [
+              {
+                "ref": "{'ref': 'app/Services/Finance/CommercialDashboardService.php:1-533', 'commit': '77659527c085af327e46bd1169bdf82cc644c721', 'status': 'OBSERVED'}",
+                "reason": "INVALID_TYPE"
+              },
+              {
+                "ref": "{'ref': 'app/Livewire/Financial/CommercialDashboard.php:1-141', 'commit': '77659527c085af327e46bd1169bdf82cc644c721', 'status': 'OBSERVED'}",
+                "reason": "INVALID_TYPE"
+              },
+              {
+                "ref": "{'ref': 'routes/web.php:175-176', 'commit': '77659527c085af327e46bd1169bdf82cc644c721', 'status': 'OBSERVED'}",
+                "reason": "INVALID_TYPE"
+              },
+              {
+                "ref": "{'ref': 'app/Support/SidebarNav.php:18', 'commit': '77659527c085af327e46bd1169bdf82cc644c721', 'status': 'OBSERVED'}",
+                "reason": "INVALID_TYPE"
+              },
+              {
+                "ref": "{'ref': 'resources/views/layouts/app/sidebar.blade.php:61-63', 'commit': '77659527c085af327e46bd1169bdf82cc644c721', 'status': 'OBSERVED'}",
+                "reason": "INVALID_TYPE"
+              },
+              {
+                "ref": "{'ref': 'tests/Unit/Finance/CommercialDashboardServiceTest.php:1-265', 'commit': '77659527c085af327e46bd1169bdf82cc644c721', 'status': 'OBSERVED'}",
+                "reason": "INVALID_TYPE"
+              },
+              {
+                "ref": "{'ref': 'tests/Feature/Financial/CommercialDashboardTest.php:1-100', 'commit': '77659527c085af327e46bd1169bdf82cc644c721', 'status': 'OBSERVED'}",
+                "reason": "INVALID_TYPE"
+              }
+            ],
+            "rejected_refs": [],
+            "fidelity": null,
+            "status": "EMPTY"
           },
           "legacy_unsplit_refs": null
         },
