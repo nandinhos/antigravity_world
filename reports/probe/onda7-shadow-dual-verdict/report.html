@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SHADOW_DUAL — Relatório Consolidado SD-CYCLE-01..03 (Onda 7)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --info: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 32px;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    h2 { margin: 28px 0 12px; font-size: 18px; color: #e2e8f0; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .kpi .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+    .kpi .val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .kpi .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 18px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: #cbd5e1; font-weight: 600; background: rgba(15,23,42,.45); }
+    code { background: rgba(15,23,42,.65); padding: 1px 5px; border-radius: 4px; font-size: 12px; color: #7dd3fc; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-native { background: rgba(56,189,248,.18); color: #7dd3fc; }
+    .badge-legacy { background: rgba(148,163,184,.18); color: #cbd5e1; }
+    .badge-ok { background: rgba(16,185,129,.18); color: #6ee7b7; }
+    .badge-warn { background: rgba(245,158,11,.18); color: #fcd34d; }
+    .note { border-left: 3px solid var(--warn); background: rgba(245,158,11,.08); padding: 12px 14px; border-radius: 6px; font-size: 13px; }
+    .foot { color: var(--muted); font-size: 12px; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>SHADOW_DUAL — Relatório Consolidado `SD-CYCLE-01..03`</h1>
+    <div class="sub">
+      Torre de Controle <code>antigravity_world @ 006b340</code> · Projetos: <code>fluentia @ d9ea4a4</code> e <code>dev-memory-laravel @ 7530d6f</code> ·
+      Probe: <code>LAYER_1_DETERMINISTIC</code> (<code>campaign_evidence: SYNTHETIC_BUILTIN</code> — zero fixtures forjados) ·
+      Veredito global: <strong>HOLD_SHADOW_DUAL</strong>
+    </div>
+
+    <div class="grid">
+      <div class="kpi">
+        <div class="label">Gate grill-check (simétrico)</div>
+        <div class="val" style="color:var(--ok)">3/3 vs 1/3</div>
+        <div class="hint">NATIVE 100% SPEC_READY · LEGACY 33%</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Insertions totais (NATIVE vs LEGACY)</div>
+        <div class="val" style="color:var(--info)">-479 linhas</div>
+        <div class="hint">2671 − 3150 add (líq. −475 · bruto −483 · prod −125 add / −121 líq.)</div>
+      </div>
+      <div class="kpi">
+        <div class="label">M5 Agregado (planning_tokens)</div>
+        <div class="val" style="color:var(--warn)">0.9852x</div>
+        <div class="hint">12207 / 12390 tok (alvo &le; 0.90x)</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Aderência de escopo (M2)</div>
+        <div class="val" style="color:var(--ok)">100% (6/6)</div>
+        <div class="hint">0 arquivos fora da whitelist / 0 scope creep</div>
+      </div>
+    </div>
+
+    <h2>1. Comparativo Real dos 6 Braços (`OBSERVED`)</h2>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Ciclo</th><th>Braço / Commit</th><th>Escopo</th><th>Diff</th>
+            <th>Plan Tok</th><th>Rework</th><th>grill-check</th><th>Testes</th><th>Refs</th><th>Status Norm.</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td><strong>SD-CYCLE-01</strong></td>
+        <td><span class="badge badge-legacy">H1-LEGACY</span> <code>a5828bc</code></td>
+        <td>4/4</td>
+        <td>+1248 / -75</td>
+        <td>3473</td>
+        <td>0</td>
+        <td><span class="badge badge-warn">BLOQUEADA (64,3%)</span></td>
+        <td>8/8 node:test</td>
+        <td>15</td>
+        <td>ENV_PARTIAL (sem node_modules)</td>
+      </tr>
+      <tr>
+        <td><strong>SD-CYCLE-01</strong></td>
+        <td><span class="badge badge-native">H1-NATIVE</span> <code>8f5c890</code></td>
+        <td>4/4</td>
+        <td>+1155 / -67</td>
+        <td>3179</td>
+        <td>0</td>
+        <td><span class="badge badge-ok">SPEC_READY (77,3%)</span></td>
+        <td>14/14 node:test</td>
+        <td>20</td>
+        <td>ENV_PARTIAL (sem node_modules)</td>
+      </tr>
+      <tr>
+        <td><strong>SD-CYCLE-02</strong></td>
+        <td><span class="badge badge-legacy">H2-LEGACY</span> <code>9ad96bc</code></td>
+        <td>5/6</td>
+        <td>+1020 / -49</td>
+        <td>4421</td>
+        <td>1</td>
+        <td><span class="badge badge-warn">BLOQUEADA (60,2%)</span></td>
+        <td>17/17 + 15/15 phpunit</td>
+        <td>15</td>
+        <td>COMPLETE (always_on=6363*)</td>
+      </tr>
+      <tr>
+        <td><strong>SD-CYCLE-02</strong></td>
+        <td><span class="badge badge-native">H2-NATIVE</span> <code>bfe3285</code></td>
+        <td>5/6</td>
+        <td>+906 / -44</td>
+        <td>5084</td>
+        <td>1</td>
+        <td><span class="badge badge-ok">SPEC_READY (91,6%)</span></td>
+        <td>18/18 + 8/8 phpunit</td>
+        <td>10</td>
+        <td>COMPLETE</td>
+      </tr>
+      <tr>
+        <td><strong>SD-CYCLE-03</strong></td>
+        <td><span class="badge badge-legacy">H3-LEGACY</span> <code>7c2abf6</code></td>
+        <td>4/4</td>
+        <td>+882 / -44</td>
+        <td>4496</td>
+        <td>1</td>
+        <td><span class="badge badge-ok">SPEC_READY (91,3%)</span></td>
+        <td>23/23 phpunit</td>
+        <td>10</td>
+        <td>COMPLETE</td>
+      </tr>
+      <tr>
+        <td><strong>SD-CYCLE-03</strong></td>
+        <td><span class="badge badge-native">H3-NATIVE</span> <code>fec8bee</code></td>
+        <td>4/4</td>
+        <td>+610 / -53</td>
+        <td>3944</td>
+        <td>1</td>
+        <td><span class="badge badge-ok">SPEC_READY (95,9%)</span></td>
+        <td>20/20 phpunit</td>
+        <td>6</td>
+        <td>COMPLETE</td>
+      </tr></tbody>
+      </table>
+    </div>
+
+    <h2>2. Rácio de Tokens de Planejamento (`M5` — NATIVE / LEGACY)</h2>
+    <div class="card">
+      <svg viewBox="0 0 680 205" width="100%" role="img" aria-label="Comparação de planning tokens entre LEGACY e NATIVE">
+        
+      <text x="10" y="40" fill="#e2e8f0" font-size="12" font-weight="600">SD-CYCLE-01</text>
+      <rect x="115" y="26" width="218" height="14" rx="4" fill="#64748b"/>
+      <text x="340" y="37" fill="#cbd5e1" font-size="11">LEGACY 3473 tok</text>
+      <rect x="115" y="45" width="200" height="14" rx="4" fill="#38bdf8"/>
+      <text x="322" y="56" fill="#e0f2fe" font-size="11">NATIVE 3179 tok</text>
+      <text x="560" y="46" fill="#f59e0b" font-size="12" font-weight="700">M5: 0.9153x</text>
+    
+      <text x="10" y="98" fill="#e2e8f0" font-size="12" font-weight="600">SD-CYCLE-02</text>
+      <rect x="115" y="84" width="278" height="14" rx="4" fill="#64748b"/>
+      <text x="400" y="95" fill="#cbd5e1" font-size="11">LEGACY 4421 tok</text>
+      <rect x="115" y="103" width="320" height="14" rx="4" fill="#38bdf8"/>
+      <text x="442" y="114" fill="#e0f2fe" font-size="11">NATIVE 5084 tok</text>
+      <text x="560" y="104" fill="#f59e0b" font-size="12" font-weight="700">M5: 1.1500x</text>
+    
+      <text x="10" y="156" fill="#e2e8f0" font-size="12" font-weight="600">SD-CYCLE-03</text>
+      <rect x="115" y="142" width="282" height="14" rx="4" fill="#64748b"/>
+      <text x="404" y="153" fill="#cbd5e1" font-size="11">LEGACY 4496 tok</text>
+      <rect x="115" y="161" width="248" height="14" rx="4" fill="#38bdf8"/>
+      <text x="370" y="172" fill="#e0f2fe" font-size="11">NATIVE 3944 tok</text>
+      <text x="560" y="162" fill="#10b981" font-size="12" font-weight="700">M5: 0.8772x</text>
+    
+      </svg>
+      <div style="font-size:12px;color:#94a3b8;margin-top:6px;">
+        Apenas <code>SD-CYCLE-03</code> atingiu <code>M5 &le; 0.90</code> (<code>0.8772x</code>). Agregado real: <code>0.9852x</code> (<code>FAIL</code> no limiar estrito <code>0.90x</code>).
+      </div>
+    </div>
+
+    <h2>3. Veredito Granular por Ferramenta (`ADR-004` — Camada 4 `EXPERIENCE.md`)</h2>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Ferramenta</th><th>Probe M1–M6</th><th>Ciclos Reais</th><th>Veredito</th><th>Justificativa Objetiva</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td><code>brainstorming</code></td>
+        <td>6/6 (LAYER_1)</td>
+        <td>3 / &ge; 3</td>
+        <td><span class="badge badge-warn">HOLD_SHADOW_DUAL</span></td>
+        <td>3 ciclos reais; M5 agregado 0.9852 (&gt; 0.90) + campanha 9/9 live pendente.</td>
+      </tr>
+      <tr>
+        <td><code>scope-guard</code></td>
+        <td>6/6 (LAYER_1)</td>
+        <td>3 / &ge; 3</td>
+        <td><span class="badge badge-warn">HOLD_SHADOW_DUAL</span></td>
+        <td>3 ciclos reais; M2 100% (0 scope creep); M5 agregado 0.9852 + 9/9 live pendente.</td>
+      </tr>
+      <tr>
+        <td><code>bc-plan</code></td>
+        <td>6/6 (LAYER_1)</td>
+        <td>3 / &ge; 3</td>
+        <td><span class="badge badge-warn">HOLD_SHADOW_DUAL</span></td>
+        <td>3 ciclos reais; M5 agregado 0.9852 + ressalva CAND-LOOP-01 (PHASES.md/ralph-control).</td>
+      </tr>
+      <tr>
+        <td><code>ddd-deep-domain</code></td>
+        <td>6/6 (LAYER_1)</td>
+        <td>2 / &ge; 3</td>
+        <td><span class="badge badge-warn">HOLD_SHADOW_DUAL</span></td>
+        <td>2/3 ciclos HIGH aplicaveis (SD-CYCLE-02 e SD-CYCLE-03) + 9/9 live pendente.</td>
+      </tr></tbody>
+      </table>
+    </div>
+
+    <h2>4. Ressalvas & Dívidas Técnicas Descobertas</h2>
+    <div class="note">
+      <strong>Achado de segurança convergente (<code>HIGH #2</code> — <code>SD-CYCLE-03</code>):</strong> ambos os braços (<code>H3-LEGACY</code> e <code>H3-NATIVE</code>) identificaram via <code>ceh-reviewer</code> em Goldfish Isolation que <code>app/Mcp/MemoryMcpServer.php:1164-1194</code> (<code>toolProjectCoupleCheck()</code>, fora da Whitelist) checa apenas <code>status === 'mismatch'</code> e pode retornar <code>verified: true</code> para <code>'unlinked'</code>/<code>'invalid_header'</code>. Requer ciclo follow-up autorizado antes de merge em <code>dev-memory-laravel</code>.<br /><br />
+      <strong>Higiene de recibos:</strong> (1) Em <code>SD-CYCLE-01</code>, <code>fluentia</code> não possui <code>node_modules</code> — ambos os braços normalizados como <code>ENV_PARTIAL</code>. (2) Em <code>H2-LEGACY</code>, <code>always_on_bytes</code> registrou <code>6363</code> (<code>rules_block.bytes</code>) em vez de <code>5466</code> (<code>always_on_budget.total_bytes</code>). (3) Em <code>H2-NATIVE</code>, 2 de 10 <code>observed_refs</code> apontaram para ranges pós-edição em <code>bfe3285</code> (<code>10/10</code> válidos em <code>HEAD</code>, <code>8/10</code> na base <code>7530d6f</code>).
+    </div>
+
+    <div class="foot">
+      Gerado sem defaults sintéticos a partir dos 6 Evidence Receipts reais em <code>reports/probe/receipts/</code> e do <code>manifest.json</code> do Probe (<code>USD 0.0000</code>). Release Core <code>v2.5.0</code> permanece bloqueada até pós-<code>S5</code>; <code>graphify-mcp 0.9.130</code> mantido local.
+    </div>
+  </div>
+</body>
+</html>

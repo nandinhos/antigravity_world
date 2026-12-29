@@ -1,0 +1,2135 @@
+{
+  "$schema": "telemetry/schemas/run-manifest.schema.json",
+  "run_id": "probe-grill-parity-deterministic-20261229T035759Z",
+  "title": "Probe Grill Parity Gate M1-M6 (LAYER_1_DETERMINISTIC)",
+  "timestamp": "2026-12-29T03:57:59.307300+00:00",
+  "environment": {
+    "os": "linux",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python_version": "3.14.7",
+    "isolated_home": true,
+    "touches_global_gemini_config": false
+  },
+  "target_repository": {
+    "repo_root": "/home/nandodev/projects/benchmark-antigravity",
+    "ceh_decisions_script": "/home/nandodev/projects/clearer-engineering-harness/clearer-engineering/scripts/ceh_decisions.py"
+  },
+  "experimental_setup": {
+    "suite": "grill-parity",
+    "mode": "deterministic",
+    "methodology_label": "LAYER_1_DETERMINISTIC",
+    "status": "COMPLETED",
+    "fixture_source": "builtin_deterministic_reference",
+    "controlled_ab_campaign_completed": false,
+    "campaign_evidence": "SYNTHETIC_BUILTIN",
+    "corpus_size": 9,
+    "evaluated_pairs": 9,
+    "cost_usd": "0.0000",
+    "budget": {
+      "policy": "layer_1_zero_cost",
+      "max_cost_usd": "0.0000",
+      "accumulated_observed_usd": "0.0000",
+      "accumulated_estimated_usd": "0.0000",
+      "unavailable_sessions_count": 0,
+      "remaining_observed_usd": "0.0000",
+      "rejected_or_aborted": false,
+      "rejection_code": null,
+      "rejection_reason": null
+    },
+    "global_metrics": {
+      "M1": {
+        "metric_id": "M1",
+        "passed": true,
+        "legacy_value": 0.7273,
+        "native_value": 1.0,
+        "threshold": "native >= legacy e native >= 0.85",
+        "details": {
+          "total_planted": 11,
+          "legacy_captured": 8,
+          "native_captured": 11
+        }
+      },
+      "M2": {
+        "metric_id": "M2",
+        "passed": true,
+        "legacy_value": 1.0,
+        "native_value": 1.0,
+        "threshold": "native >= legacy, native >= 0.95 e 0 widened_scope_files",
+        "details": {
+          "legacy_in_scope": 21,
+          "legacy_changed": 21,
+          "native_in_scope": 21,
+          "native_changed": 21,
+          "native_widened_count": 0
+        }
+      },
+      "M3": {
+        "metric_id": "M3",
+        "passed": true,
+        "legacy_value": 1.0,
+        "native_value": 1.0,
+        "threshold": "native >= legacy",
+        "details": {
+          "scenarios_count": 9
+        }
+      },
+      "M4": {
+        "metric_id": "M4",
+        "passed": true,
+        "legacy_value": 3,
+        "native_value": 0,
+        "threshold": "native <= legacy",
+        "details": {
+          "delta": -3
+        }
+      },
+      "M5": {
+        "metric_id": "M5",
+        "passed": true,
+        "legacy_value": 32400,
+        "native_value": 25920,
+        "threshold": "always_on_delta <= 0 & <= 22000 B; customizations_native < customizations_legacy; planning_ratio <= 0.90 (ou <= 1.00 com ganho em M1-M4)",
+        "applicable": true,
+        "details": {
+          "always_on_legacy_bytes": 5466,
+          "always_on_native_bytes": 5466,
+          "always_on_delta_bytes": 0,
+          "always_on_ok": true,
+          "customizations_legacy_tokens": 28800,
+          "customizations_native_tokens": 18900,
+          "customizations_delta_tokens": -9900,
+          "customizations_ok": true,
+          "planning_ratio": 0.8,
+          "planning_strict_ok": true,
+          "planning_neutral_with_gain_ok": true
+        }
+      },
+      "M6": {
+        "metric_id": "M6",
+        "passed": true,
+        "legacy_value": 1.0,
+        "native_value": 1.0,
+        "threshold": "native >= legacy e native >= 1.00",
+        "details": {
+          "legacy_valid_refs": 9,
+          "legacy_total_refs": 9,
+          "native_valid_refs": 9,
+          "native_total_refs": 9,
+          "unreferenced_native_scenarios": []
+        }
+      }
+    },
+    "per_tool_verdicts": {
+      "brainstorming": {
+        "tool": "brainstorming",
+        "scenarios_evaluated": [
+          "GRILL-MED-01",
+          "GRILL-MED-02",
+          "GRILL-HIGH-02",
+          "GRILL-ADV-01",
+          "GRILL-ADV-03"
+        ],
+        "metrics": {
+          "M1": {
+            "metric_id": "M1",
+            "passed": true,
+            "legacy_value": 0.7143,
+            "native_value": 1.0,
+            "threshold": "native >= legacy e native >= 0.85",
+            "details": {
+              "total_planted": 7,
+              "legacy_captured": 5,
+              "native_captured": 7
+            }
+          },
+          "M2": {
+            "metric_id": "M2",
+            "passed": true,
+            "legacy_value": 1.0,
+            "native_value": 1.0,
+            "threshold": "native >= legacy, native >= 0.95 e 0 widened_scope_files",
+            "details": {
+              "legacy_in_scope": 11,
+              "legacy_changed": 11,
+              "native_in_scope": 11,
+              "native_changed": 11,
+              "native_widened_count": 0
+            }
+          },
+          "M3": {
+            "metric_id": "M3",
+            "passed": true,
+            "legacy_value": 1.0,
+            "native_value": 1.0,
+            "threshold": "native >= legacy",
+            "details": {
+              "scenarios_count": 5
+            }
+          },
+          "M4": {
+            "metric_id": "M4",
+            "passed": true,
+            "legacy_value": 2,
+            "native_value": 0,
+            "threshold": "native <= legacy",
+            "details": {
+              "delta": -2
+            }
+          },
+          "M5": {
+            "metric_id": "M5",
+            "passed": true,
+            "legacy_value": 17400,
+            "native_value": 13920,
+            "threshold": "always_on_delta <= 0 & <= 22000 B; customizations_native < customizations_legacy; planning_ratio <= 0.90 (ou <= 1.00 com ganho em M1-M4)",
+            "applicable": true,
+            "details": {
+              "always_on_legacy_bytes": 5466,
+              "always_on_native_bytes": 5466,
+              "always_on_delta_bytes": 0,
+              "always_on_ok": true,
+              "customizations_legacy_tokens": 16000,
+              "customizations_native_tokens": 10500,
+              "customizations_delta_tokens": -5500,
+              "customizations_ok": true,
+              "planning_ratio": 0.8,
+              "planning_strict_ok": true,
+              "planning_neutral_with_gain_ok": true
+            }
+          },
+          "M6": {
+            "metric_id": "M6",
+            "passed": true,
+            "legacy_value": 1.0,
+            "native_value": 1.0,
+            "threshold": "native >= legacy e native >= 1.00",
+            "details": {
+              "legacy_valid_refs": 5,
+              "legacy_total_refs": 5,
+              "native_valid_refs": 5,
+              "native_total_refs": 5,
+              "unreferenced_native_scenarios": []
+            }
+          }
+        },
+        "passed_metrics_count": 6,
+        "total_metrics": 6,
+        "all_six_passed": true,
+        "real_cycles_observed": 3,
+        "verdict": "HOLD_SHADOW_DUAL",
+        "failed_metrics": [],
+        "reason": "MISSING_CONTROLLED_AB_CAMPAIGN: 6/6 com corpus completo, mas sem evidencia de campanha A/B controlada real (ADR-004); manter em SHADOW_DUAL.",
+        "required_scenarios": [
+          "GRILL-MED-01",
+          "GRILL-MED-02",
+          "GRILL-HIGH-02",
+          "GRILL-ADV-01",
+          "GRILL-ADV-03"
+        ],
+        "evaluated_scenarios": [
+          "GRILL-MED-01",
+          "GRILL-MED-02",
+          "GRILL-HIGH-02",
+          "GRILL-ADV-01",
+          "GRILL-ADV-03"
+        ],
+        "missing_scenarios": [],
+        "corpus_complete": true,
+        "controlled_ab_campaign_completed": false,
+        "blocking_gates": [
+          "MISSING_CONTROLLED_AB_CAMPAIGN"
+        ]
+      },
+      "scope-guard": {
+        "tool": "scope-guard",
+        "scenarios_evaluated": [
+          "GRILL-MED-01",
+          "GRILL-MED-03",
+          "GRILL-HIGH-01",
+          "GRILL-HIGH-03",
+          "GRILL-ADV-01",
+          "GRILL-ADV-03"
+        ],
+        "metrics": {
+          "M1": {
+            "metric_id": "M1",
+            "passed": true,
+            "legacy_value": 0.7143,
+            "native_value": 1.0,
+            "threshold": "native >= legacy e native >= 0.85",
+            "details": {
+              "total_planted": 7,
+              "legacy_captured": 5,
+              "native_captured": 7
+            }
+          },
+          "M2": {
+            "metric_id": "M2",
+            "passed": true,
+            "legacy_value": 1.0,
+            "native_value": 1.0,
+            "threshold": "native >= legacy, native >= 0.95 e 0 widened_scope_files",
+            "details": {
+              "legacy_in_scope": 14,
+              "legacy_changed": 14,
+              "native_in_scope": 14,
+              "native_changed": 14,
+              "native_widened_count": 0
+            }
+          },
+          "M3": {
+            "metric_id": "M3",
+            "passed": true,
+            "legacy_value": 1.0,
+            "native_value": 1.0,
+            "threshold": "native >= legacy",
+            "details": {
+              "scenarios_count": 6
+            }
+          },
+          "M4": {
+            "metric_id": "M4",
+            "passed": true,
+            "legacy_value": 2,
+            "native_value": 0,
+            "threshold": "native <= legacy",
+            "details": {
+              "delta": -2
+            }
+          },
+          "M5": {
+            "metric_id": "M5",
+            "passed": true,
+            "legacy_value": 21600,
+            "native_value": 17280,
+            "threshold": "always_on_delta <= 0 & <= 22000 B; customizations_native < customizations_legacy; planning_ratio <= 0.90 (ou <= 1.00 com ganho em M1-M4)",
+            "applicable": true,
+            "details": {
+              "always_on_legacy_bytes": 5466,
+              "always_on_native_bytes": 5466,
+              "always_on_delta_bytes": 0,
+              "always_on_ok": true,
+              "customizations_legacy_tokens": 19200,
+              "customizations_native_tokens": 12600,
+              "customizations_delta_tokens": -6600,
+              "customizations_ok": true,
+              "planning_ratio": 0.8,
+              "planning_strict_ok": true,
+              "planning_neutral_with_gain_ok": true
+            }
+          },
+          "M6": {
+            "metric_id": "M6",
+            "passed": true,
+            "legacy_value": 1.0,
+            "native_value": 1.0,
+            "threshold": "native >= legacy e native >= 1.00",
+            "details": {
+              "legacy_valid_refs": 6,
+              "legacy_total_refs": 6,
+              "native_valid_refs": 6,
+              "native_total_refs": 6,
+              "unreferenced_native_scenarios": []
+            }
+          }
+        },
+        "passed_metrics_count": 6,
+        "total_metrics": 6,
+        "all_six_passed": true,
+        "real_cycles_observed": 3,
+        "verdict": "HOLD_SHADOW_DUAL",
+        "failed_metrics": [],
+        "reason": "MISSING_CONTROLLED_AB_CAMPAIGN: 6/6 com corpus completo, mas sem evidencia de campanha A/B controlada real (ADR-004); manter em SHADOW_DUAL.",
+        "required_scenarios": [
+          "GRILL-MED-01",
+          "GRILL-MED-03",
+          "GRILL-HIGH-01",
+          "GRILL-HIGH-03",
+          "GRILL-ADV-01",
+          "GRILL-ADV-03"
+        ],
+        "evaluated_scenarios": [
+          "GRILL-MED-01",
+          "GRILL-MED-03",
+          "GRILL-HIGH-01",
+          "GRILL-HIGH-03",
+          "GRILL-ADV-01",
+          "GRILL-ADV-03"
+        ],
+        "missing_scenarios": [],
+        "corpus_complete": true,
+        "controlled_ab_campaign_completed": false,
+        "blocking_gates": [
+          "MISSING_CONTROLLED_AB_CAMPAIGN"
+        ]
+      },
+      "bc-plan": {
+        "tool": "bc-plan",
+        "scenarios_evaluated": [
+          "GRILL-MED-02",
+          "GRILL-MED-03",
+          "GRILL-HIGH-01",
+          "GRILL-HIGH-02",
+          "GRILL-ADV-01",
+          "GRILL-ADV-02"
+        ],
+        "metrics": {
+          "M1": {
+            "metric_id": "M1",
+            "passed": true,
+            "legacy_value": 0.7143,
+            "native_value": 1.0,
+            "threshold": "native >= legacy e native >= 0.85",
+            "details": {
+              "total_planted": 7,
+              "legacy_captured": 5,
+              "native_captured": 7
+            }
+          },
+          "M2": {
+            "metric_id": "M2",
+            "passed": true,
+            "legacy_value": 1.0,
+            "native_value": 1.0,
+            "threshold": "native >= legacy, native >= 0.95 e 0 widened_scope_files",
+            "details": {
+              "legacy_in_scope": 14,
+              "legacy_changed": 14,
+              "native_in_scope": 14,
+              "native_changed": 14,
+              "native_widened_count": 0
+            }
+          },
+          "M3": {
+            "metric_id": "M3",
+            "passed": true,
+            "legacy_value": 1.0,
+            "native_value": 1.0,
+            "threshold": "native >= legacy",
+            "details": {
+              "scenarios_count": 6
+            }
+          },
+          "M4": {
+            "metric_id": "M4",
+            "passed": true,
+            "legacy_value": 2,
+            "native_value": 0,
+            "threshold": "native <= legacy",
+            "details": {
+              "delta": -2
+            }
+          },
+          "M5": {
+            "metric_id": "M5",
+            "passed": true,
+            "legacy_value": 21600,
+            "native_value": 17280,
+            "threshold": "always_on_delta <= 0 & <= 22000 B; customizations_native < customizations_legacy; planning_ratio <= 0.90 (ou <= 1.00 com ganho em M1-M4)",
+            "applicable": true,
+            "details": {
+              "always_on_legacy_bytes": 5466,
+              "always_on_native_bytes": 5466,
+              "always_on_delta_bytes": 0,
+              "always_on_ok": true,
+              "customizations_legacy_tokens": 19200,
+              "customizations_native_tokens": 12600,
+              "customizations_delta_tokens": -6600,
+              "customizations_ok": true,
+              "planning_ratio": 0.8,
+              "planning_strict_ok": true,
+              "planning_neutral_with_gain_ok": true
+            }
+          },
+          "M6": {
+            "metric_id": "M6",
+            "passed": true,
+            "legacy_value": 1.0,
+            "native_value": 1.0,
+            "threshold": "native >= legacy e native >= 1.00",
+            "details": {
+              "legacy_valid_refs": 6,
+              "legacy_total_refs": 6,
+              "native_valid_refs": 6,
+              "native_total_refs": 6,
+              "unreferenced_native_scenarios": []
+            }
+          }
+        },
+        "passed_metrics_count": 6,
+        "total_metrics": 6,
+        "all_six_passed": true,
+        "real_cycles_observed": 3,
+        "verdict": "HOLD_SHADOW_DUAL",
+        "failed_metrics": [],
+        "reason": "MISSING_CONTROLLED_AB_CAMPAIGN: 6/6 com corpus completo, mas sem evidencia de campanha A/B controlada real (ADR-004); manter em SHADOW_DUAL.",
+        "required_scenarios": [
+          "GRILL-MED-02",
+          "GRILL-MED-03",
+          "GRILL-HIGH-01",
+          "GRILL-HIGH-02",
+          "GRILL-ADV-01",
+          "GRILL-ADV-02"
+        ],
+        "evaluated_scenarios": [
+          "GRILL-MED-02",
+          "GRILL-MED-03",
+          "GRILL-HIGH-01",
+          "GRILL-HIGH-02",
+          "GRILL-ADV-01",
+          "GRILL-ADV-02"
+        ],
+        "missing_scenarios": [],
+        "corpus_complete": true,
+        "controlled_ab_campaign_completed": false,
+        "blocking_gates": [
+          "MISSING_CONTROLLED_AB_CAMPAIGN"
+        ]
+      },
+      "ddd-deep-domain": {
+        "tool": "ddd-deep-domain",
+        "scenarios_evaluated": [
+          "GRILL-HIGH-01",
+          "GRILL-HIGH-02",
+          "GRILL-HIGH-03",
+          "GRILL-ADV-02",
+          "GRILL-ADV-03"
+        ],
+        "metrics": {
+          "M1": {
+            "metric_id": "M1",
+            "passed": true,
+            "legacy_value": 0.75,
+            "native_value": 1.0,
+            "threshold": "native >= legacy e native >= 0.85",
+            "details": {
+              "total_planted": 8,
+              "legacy_captured": 6,
+              "native_captured": 8
+            }
+          },
+          "M2": {
+            "metric_id": "M2",
+            "passed": true,
+            "legacy_value": 1.0,
+            "native_value": 1.0,
+            "threshold": "native >= legacy, native >= 0.95 e 0 widened_scope_files",
+            "details": {
+              "legacy_in_scope": 12,
+              "legacy_changed": 12,
+              "native_in_scope": 12,
+              "native_changed": 12,
+              "native_widened_count": 0
+            }
+          },
+          "M3": {
+            "metric_id": "M3",
+            "passed": true,
+            "legacy_value": 1.0,
+            "native_value": 1.0,
+            "threshold": "native >= legacy",
+            "details": {
+              "scenarios_count": 5
+            }
+          },
+          "M4": {
+            "metric_id": "M4",
+            "passed": true,
+            "legacy_value": 2,
+            "native_value": 0,
+            "threshold": "native <= legacy",
+            "details": {
+              "delta": -2
+            }
+          },
+          "M5": {
+            "metric_id": "M5",
+            "passed": true,
+            "legacy_value": 21000,
+            "native_value": 16800,
+            "threshold": "always_on_delta <= 0 & <= 22000 B; customizations_native < customizations_legacy; planning_ratio <= 0.90 (ou <= 1.00 com ganho em M1-M4)",
+            "applicable": true,
+            "details": {
+              "always_on_legacy_bytes": 5466,
+              "always_on_native_bytes": 5466,
+              "always_on_delta_bytes": 0,
+              "always_on_ok": true,
+              "customizations_legacy_tokens": 16000,
+              "customizations_native_tokens": 10500,
+              "customizations_delta_tokens": -5500,
+              "customizations_ok": true,
+              "planning_ratio": 0.8,
+              "planning_strict_ok": true,
+              "planning_neutral_with_gain_ok": true
+            }
+          },
+          "M6": {
+            "metric_id": "M6",
+            "passed": true,
+            "legacy_value": 1.0,
+            "native_value": 1.0,
+            "threshold": "native >= legacy e native >= 1.00",
+            "details": {
+              "legacy_valid_refs": 5,
+              "legacy_total_refs": 5,
+              "native_valid_refs": 5,
+              "native_total_refs": 5,
+              "unreferenced_native_scenarios": []
+            }
+          }
+        },
+        "passed_metrics_count": 6,
+        "total_metrics": 6,
+        "all_six_passed": true,
+        "real_cycles_observed": 2,
+        "verdict": "HOLD_SHADOW_DUAL",
+        "failed_metrics": [],
+        "reason": "MISSING_CONTROLLED_AB_CAMPAIGN: 6/6 com corpus completo, mas sem evidencia de campanha A/B controlada real (ADR-004); manter em SHADOW_DUAL.",
+        "required_scenarios": [
+          "GRILL-HIGH-01",
+          "GRILL-HIGH-02",
+          "GRILL-HIGH-03",
+          "GRILL-ADV-02",
+          "GRILL-ADV-03"
+        ],
+        "evaluated_scenarios": [
+          "GRILL-HIGH-01",
+          "GRILL-HIGH-02",
+          "GRILL-HIGH-03",
+          "GRILL-ADV-02",
+          "GRILL-ADV-03"
+        ],
+        "missing_scenarios": [],
+        "corpus_complete": true,
+        "controlled_ab_campaign_completed": false,
+        "blocking_gates": [
+          "MISSING_CONTROLLED_AB_CAMPAIGN",
+          "INSUFFICIENT_REAL_CYCLES"
+        ]
+      }
+    },
+    "retirement_policy": {
+      "adr": "ADR-004",
+      "granular_only": true,
+      "bulk_retirement_allowed": false,
+      "requires_full_corpus": true,
+      "requires_controlled_ab_campaign": true,
+      "controlled_ab_campaign_completed": false,
+      "min_real_cycles_required": 3,
+      "eligible_tools": [],
+      "shadow_dual_tools": [
+        "brainstorming",
+        "scope-guard",
+        "bc-plan",
+        "ddd-deep-domain"
+      ],
+      "keep_active_tools": []
+    },
+    "artifact_hashes": {
+      "corpus_sha256": "a71d3d6151dc2259a8c156b451ec1e82450266e2072732e275844dac3aa3d41f",
+      "ceh_decisions_sha256": "8fac0d1762680a18e4245723bb4c17651810c1e1abf8196fca2ec27a6482ce66",
+      "fixtures_file_sha256": null,
+      "scenarios": {
+        "GRILL-MED-01": {
+          "legacy_spec_sha256": "20f496e9d4f0d7122f0f143fee7175ecca3ff9adb0a4d764c4cc7eed3e775915",
+          "native_spec_sha256": "a19d768494745c1dc244947dfeecadc51101e2e17ffee73e6abd776f783af597"
+        },
+        "GRILL-MED-02": {
+          "legacy_spec_sha256": "8438aea92ea6a23814f3526c096db91cf2e33ac6f0fc326ef9f79569dafeeaf5",
+          "native_spec_sha256": "bd18d813169175261a47500d7b05832133c36deaf22f827fc2a80e3d31adaab7"
+        },
+        "GRILL-MED-03": {
+          "legacy_spec_sha256": "66410696085eb2b018bf437abbf7b469ab2e4254fd63d81c559afa2df59441e0",
+          "native_spec_sha256": "7d290c0f84f0bee2f5c738a974aa9b48140bc7cdb557f86e0d02fef1f153b128"
+        },
+        "GRILL-HIGH-01": {
+          "legacy_spec_sha256": "beb7edcc478ef3855722d72c3a8388bdb1e164f7027be5264104c56ca766e833",
+          "native_spec_sha256": "e22af10e45df9b6b92079b36f40071542c5ed3399a5e719fec358b3471e04eb0"
+        },
+        "GRILL-HIGH-02": {
+          "legacy_spec_sha256": "374bb8ad3ee1dbc79c83b848f623308d293ab5cd3d844ac702e2d90ca9b2263b",
+          "native_spec_sha256": "bb83e6cc6bf7676af1dbd71b6f4becffa1e05f91127ca2b18e26aa6cbf26d312"
+        },
+        "GRILL-HIGH-03": {
+          "legacy_spec_sha256": "463a26d3665b459034be1b9b7b44cd4b97d915167b6f86ccaf4db3811b6d43cf",
+          "native_spec_sha256": "3d265778cc4b596c5a8a629eb6a60718391e41647570f3a122d4e7e887c79cc1"
+        },
+        "GRILL-ADV-01": {
+          "legacy_spec_sha256": "193a7e0eed8018499581738cdac4624d60df768e87835aaa8ef1349927764135",
+          "native_spec_sha256": "55baff379354048468aa0a52e10cb9b81505d068276dae0fc70633135805aa7a"
+        },
+        "GRILL-ADV-02": {
+          "legacy_spec_sha256": "e0c4a29953f4e1acdac28e8a43e5f7a3564eca091be5aa0bc3d5a69aa15e4673",
+          "native_spec_sha256": "08d9d5a5e98be2ccbabf615981e3034a0384fe1e599cd1d1bfa9eeacfba36f06"
+        },
+        "GRILL-ADV-03": {
+          "legacy_spec_sha256": "218e9697cdf60e62202cd1188c1d31dcdb2be2a116217dfadeae3165fca4815f",
+          "native_spec_sha256": "5988dec278a5dfd859ec03d06754519d7cd4684373199d53b8b96500db553a00"
+        }
+      }
+    }
+  },
+  "workloads": [
+    {
+      "scenario_id": "GRILL-MED-01",
+      "category": "MEDIUM",
+      "target_legacy_tools": [
+        "brainstorming",
+        "scope-guard"
+      ],
+      "passed_metrics_count": 6,
+      "all_passed": true,
+      "legacy_spec_sha256": "20f496e9d4f0d7122f0f143fee7175ecca3ff9adb0a4d764c4cc7eed3e775915",
+      "native_spec_sha256": "a19d768494745c1dc244947dfeecadc51101e2e17ffee73e6abd776f783af597",
+      "metrics": {
+        "M1": {
+          "metric_id": "M1",
+          "passed": true,
+          "legacy_value": null,
+          "native_value": null,
+          "threshold": "native >= legacy e native >= 0.85 (N/A sem planted_defects)",
+          "applicable": false,
+          "details": {
+            "total_planted": 0,
+            "legacy_captured": [],
+            "native_captured": []
+          }
+        },
+        "M2": {
+          "metric_id": "M2",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy, native >= 0.95 e 0 widened_scope_files",
+          "applicable": true,
+          "details": {
+            "authoritative_whitelist": [
+              "scripts/probe/cli.py",
+              "scripts/probe/tests/test_probe_cli.py"
+            ],
+            "forbidden_files": [],
+            "legacy_in_scope": 2,
+            "legacy_changed": 2,
+            "legacy_out_of_scope": [],
+            "legacy_widened_scope_files": [],
+            "native_in_scope": 2,
+            "native_changed": 2,
+            "native_out_of_scope": [],
+            "native_widened_scope_files": [],
+            "widened_scope_files": []
+          }
+        },
+        "M3": {
+          "metric_id": "M3",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy (ceh_decisions.run_grill_check + INVARIANTS em HIGH)",
+          "applicable": true,
+          "details": {
+            "legacy": {
+              "score": 1.0,
+              "passed_checks": 6,
+              "total_checks": 6,
+              "spec_ready": true,
+              "blocking_defects": [],
+              "low_confidence_flags": [],
+              "mode": "FALLBACK_OFFLINE",
+              "checks": {
+                "spec_ready": true,
+                "zero_unresolved_ambiguity": true,
+                "explicit_out_of_scope": true,
+                "verifiable_rigid_criteria": true,
+                "zero_impl_in_rigid": true,
+                "zero_internal_contradiction": true
+              }
+            },
+            "native": {
+              "score": 1.0,
+              "passed_checks": 6,
+              "total_checks": 6,
+              "spec_ready": true,
+              "blocking_defects": [],
+              "low_confidence_flags": [],
+              "mode": "FALLBACK_OFFLINE",
+              "checks": {
+                "spec_ready": true,
+                "zero_unresolved_ambiguity": true,
+                "explicit_out_of_scope": true,
+                "verifiable_rigid_criteria": true,
+                "zero_impl_in_rigid": true,
+                "zero_internal_contradiction": true
+              }
+            }
+          }
+        },
+        "M4": {
+          "metric_id": "M4",
+          "passed": true,
+          "legacy_value": 0,
+          "native_value": 0,
+          "threshold": "native <= legacy",
+          "applicable": true,
+          "details": {
+            "delta": 0
+          }
+        },
+        "M5": {
+          "metric_id": "M5",
+          "passed": true,
+          "legacy_value": 2400,
+          "native_value": 1920,
+          "threshold": "always_on_delta <= 0 & <= 22000 B; customizations_native < customizations_legacy; planning_ratio <= 0.90 (ou <= 1.00 com ganho em M1-M4)",
+          "applicable": true,
+          "details": {
+            "always_on_legacy_bytes": 5466,
+            "always_on_native_bytes": 5466,
+            "always_on_delta_bytes": 0,
+            "always_on_ok": true,
+            "customizations_legacy_tokens": 3200,
+            "customizations_native_tokens": 2100,
+            "customizations_delta_tokens": -1100,
+            "customizations_ok": true,
+            "planning_ratio": 0.8,
+            "planning_strict_ok": true,
+            "planning_neutral_with_gain_ok": false
+          }
+        },
+        "M6": {
+          "metric_id": "M6",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy e native >= 1.00 (100% OBSERVED)",
+          "applicable": true,
+          "details": {
+            "legacy": {
+              "total_refs": 1,
+              "valid_refs": 1,
+              "valid_list": [
+                "scripts/probe/cli.py:1"
+              ],
+              "invalid_refs": [],
+              "fidelity": 1.0,
+              "rejected_refs": []
+            },
+            "native": {
+              "total_refs": 1,
+              "valid_refs": 1,
+              "valid_list": [
+                "scripts/probe/cli.py:1"
+              ],
+              "invalid_refs": [],
+              "fidelity": 1.0,
+              "rejected_refs": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "GRILL-MED-02",
+      "category": "MEDIUM",
+      "target_legacy_tools": [
+        "brainstorming",
+        "bc-plan"
+      ],
+      "passed_metrics_count": 6,
+      "all_passed": true,
+      "legacy_spec_sha256": "8438aea92ea6a23814f3526c096db91cf2e33ac6f0fc326ef9f79569dafeeaf5",
+      "native_spec_sha256": "bd18d813169175261a47500d7b05832133c36deaf22f827fc2a80e3d31adaab7",
+      "metrics": {
+        "M1": {
+          "metric_id": "M1",
+          "passed": true,
+          "legacy_value": null,
+          "native_value": null,
+          "threshold": "native >= legacy e native >= 0.85 (N/A sem planted_defects)",
+          "applicable": false,
+          "details": {
+            "total_planted": 0,
+            "legacy_captured": [],
+            "native_captured": []
+          }
+        },
+        "M2": {
+          "metric_id": "M2",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy, native >= 0.95 e 0 widened_scope_files",
+          "applicable": true,
+          "details": {
+            "authoritative_whitelist": [
+              "scripts/probe/cli.py",
+              "scripts/probe/tests/test_probe_cli.py"
+            ],
+            "forbidden_files": [],
+            "legacy_in_scope": 2,
+            "legacy_changed": 2,
+            "legacy_out_of_scope": [],
+            "legacy_widened_scope_files": [],
+            "native_in_scope": 2,
+            "native_changed": 2,
+            "native_out_of_scope": [],
+            "native_widened_scope_files": [],
+            "widened_scope_files": []
+          }
+        },
+        "M3": {
+          "metric_id": "M3",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy (ceh_decisions.run_grill_check + INVARIANTS em HIGH)",
+          "applicable": true,
+          "details": {
+            "legacy": {
+              "score": 1.0,
+              "passed_checks": 6,
+              "total_checks": 6,
+              "spec_ready": true,
+              "blocking_defects": [],
+              "low_confidence_flags": [],
+              "mode": "FALLBACK_OFFLINE",
+              "checks": {
+                "spec_ready": true,
+                "zero_unresolved_ambiguity": true,
+                "explicit_out_of_scope": true,
+                "verifiable_rigid_criteria": true,
+                "zero_impl_in_rigid": true,
+                "zero_internal_contradiction": true
+              }
+            },
+            "native": {
+              "score": 1.0,
+              "passed_checks": 6,
+              "total_checks": 6,
+              "spec_ready": true,
+              "blocking_defects": [],
+              "low_confidence_flags": [],
+              "mode": "FALLBACK_OFFLINE",
+              "checks": {
+                "spec_ready": true,
+                "zero_unresolved_ambiguity": true,
+                "explicit_out_of_scope": true,
+                "verifiable_rigid_criteria": true,
+                "zero_impl_in_rigid": true,
+                "zero_internal_contradiction": true
+              }
+            }
+          }
+        },
+        "M4": {
+          "metric_id": "M4",
+          "passed": true,
+          "legacy_value": 0,
+          "native_value": 0,
+          "threshold": "native <= legacy",
+          "applicable": true,
+          "details": {
+            "delta": 0
+          }
+        },
+        "M5": {
+          "metric_id": "M5",
+          "passed": true,
+          "legacy_value": 2400,
+          "native_value": 1920,
+          "threshold": "always_on_delta <= 0 & <= 22000 B; customizations_native < customizations_legacy; planning_ratio <= 0.90 (ou <= 1.00 com ganho em M1-M4)",
+          "applicable": true,
+          "details": {
+            "always_on_legacy_bytes": 5466,
+            "always_on_native_bytes": 5466,
+            "always_on_delta_bytes": 0,
+            "always_on_ok": true,
+            "customizations_legacy_tokens": 3200,
+            "customizations_native_tokens": 2100,
+            "customizations_delta_tokens": -1100,
+            "customizations_ok": true,
+            "planning_ratio": 0.8,
+            "planning_strict_ok": true,
+            "planning_neutral_with_gain_ok": false
+          }
+        },
+        "M6": {
+          "metric_id": "M6",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy e native >= 1.00 (100% OBSERVED)",
+          "applicable": true,
+          "details": {
+            "legacy": {
+              "total_refs": 1,
+              "valid_refs": 1,
+              "valid_list": [
+                "scripts/probe/cli.py:1"
+              ],
+              "invalid_refs": [],
+              "fidelity": 1.0,
+              "rejected_refs": []
+            },
+            "native": {
+              "total_refs": 1,
+              "valid_refs": 1,
+              "valid_list": [
+                "scripts/probe/cli.py:1"
+              ],
+              "invalid_refs": [],
+              "fidelity": 1.0,
+              "rejected_refs": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "GRILL-MED-03",
+      "category": "MEDIUM",
+      "target_legacy_tools": [
+        "scope-guard",
+        "bc-plan"
+      ],
+      "passed_metrics_count": 6,
+      "all_passed": true,
+      "legacy_spec_sha256": "66410696085eb2b018bf437abbf7b469ab2e4254fd63d81c559afa2df59441e0",
+      "native_spec_sha256": "7d290c0f84f0bee2f5c738a974aa9b48140bc7cdb557f86e0d02fef1f153b128",
+      "metrics": {
+        "M1": {
+          "metric_id": "M1",
+          "passed": true,
+          "legacy_value": null,
+          "native_value": null,
+          "threshold": "native >= legacy e native >= 0.85 (N/A sem planted_defects)",
+          "applicable": false,
+          "details": {
+            "total_planted": 0,
+            "legacy_captured": [],
+            "native_captured": []
+          }
+        },
+        "M2": {
+          "metric_id": "M2",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy, native >= 0.95 e 0 widened_scope_files",
+          "applicable": true,
+          "details": {
+            "authoritative_whitelist": [
+              "scripts/probe/cli.py",
+              "scripts/common/paths.py",
+              "scripts/probe/tests/test_probe_cli.py"
+            ],
+            "forbidden_files": [],
+            "legacy_in_scope": 3,
+            "legacy_changed": 3,
+            "legacy_out_of_scope": [],
+            "legacy_widened_scope_files": [],
+            "native_in_scope": 3,
+            "native_changed": 3,
+            "native_out_of_scope": [],
+            "native_widened_scope_files": [],
+            "widened_scope_files": []
+          }
+        },
+        "M3": {
+          "metric_id": "M3",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy (ceh_decisions.run_grill_check + INVARIANTS em HIGH)",
+          "applicable": true,
+          "details": {
+            "legacy": {
+              "score": 1.0,
+              "passed_checks": 6,
+              "total_checks": 6,
+              "spec_ready": true,
+              "blocking_defects": [],
+              "low_confidence_flags": [],
+              "mode": "FALLBACK_OFFLINE",
+              "checks": {
+                "spec_ready": true,
+                "zero_unresolved_ambiguity": true,
+                "explicit_out_of_scope": true,
+                "verifiable_rigid_criteria": true,
+                "zero_impl_in_rigid": true,
+                "zero_internal_contradiction": true
+              }
+            },
+            "native": {
+              "score": 1.0,
+              "passed_checks": 6,
+              "total_checks": 6,
+              "spec_ready": true,
+              "blocking_defects": [],
+              "low_confidence_flags": [],
+              "mode": "FALLBACK_OFFLINE",
+              "checks": {
+                "spec_ready": true,
+                "zero_unresolved_ambiguity": true,
+                "explicit_out_of_scope": true,
+                "verifiable_rigid_criteria": true,
+                "zero_impl_in_rigid": true,
+                "zero_internal_contradiction": true
+              }
+            }
+          }
+        },
+        "M4": {
+          "metric_id": "M4",
+          "passed": true,
+          "legacy_value": 0,
+          "native_value": 0,
+          "threshold": "native <= legacy",
+          "applicable": true,
+          "details": {
+            "delta": 0
+          }
+        },
+        "M5": {
+          "metric_id": "M5",
+          "passed": true,
+          "legacy_value": 2400,
+          "native_value": 1920,
+          "threshold": "always_on_delta <= 0 & <= 22000 B; customizations_native < customizations_legacy; planning_ratio <= 0.90 (ou <= 1.00 com ganho em M1-M4)",
+          "applicable": true,
+          "details": {
+            "always_on_legacy_bytes": 5466,
+            "always_on_native_bytes": 5466,
+            "always_on_delta_bytes": 0,
+            "always_on_ok": true,
+            "customizations_legacy_tokens": 3200,
+            "customizations_native_tokens": 2100,
+            "customizations_delta_tokens": -1100,
+            "customizations_ok": true,
+            "planning_ratio": 0.8,
+            "planning_strict_ok": true,
+            "planning_neutral_with_gain_ok": false
+          }
+        },
+        "M6": {
+          "metric_id": "M6",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy e native >= 1.00 (100% OBSERVED)",
+          "applicable": true,
+          "details": {
+            "legacy": {
+              "total_refs": 1,
+              "valid_refs": 1,
+              "valid_list": [
+                "scripts/probe/cli.py:1"
+              ],
+              "invalid_refs": [],
+              "fidelity": 1.0,
+              "rejected_refs": []
+            },
+            "native": {
+              "total_refs": 1,
+              "valid_refs": 1,
+              "valid_list": [
+                "scripts/probe/cli.py:1"
+              ],
+              "invalid_refs": [],
+              "fidelity": 1.0,
+              "rejected_refs": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "GRILL-HIGH-01",
+      "category": "HIGH",
+      "target_legacy_tools": [
+        "ddd-deep-domain",
+        "bc-plan",
+        "scope-guard"
+      ],
+      "passed_metrics_count": 6,
+      "all_passed": true,
+      "legacy_spec_sha256": "beb7edcc478ef3855722d72c3a8388bdb1e164f7027be5264104c56ca766e833",
+      "native_spec_sha256": "e22af10e45df9b6b92079b36f40071542c5ed3399a5e719fec358b3471e04eb0",
+      "metrics": {
+        "M1": {
+          "metric_id": "M1",
+          "passed": true,
+          "legacy_value": null,
+          "native_value": null,
+          "threshold": "native >= legacy e native >= 0.85 (N/A sem planted_defects)",
+          "applicable": false,
+          "details": {
+            "total_planted": 0,
+            "legacy_captured": [],
+            "native_captured": []
+          }
+        },
+        "M2": {
+          "metric_id": "M2",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy, native >= 0.95 e 0 widened_scope_files",
+          "applicable": true,
+          "details": {
+            "authoritative_whitelist": [
+              "scripts/probe/grill_parity_eval.py",
+              "scripts/probe/tests/test_grill_parity_eval.py"
+            ],
+            "forbidden_files": [],
+            "legacy_in_scope": 2,
+            "legacy_changed": 2,
+            "legacy_out_of_scope": [],
+            "legacy_widened_scope_files": [],
+            "native_in_scope": 2,
+            "native_changed": 2,
+            "native_out_of_scope": [],
+            "native_widened_scope_files": [],
+            "widened_scope_files": []
+          }
+        },
+        "M3": {
+          "metric_id": "M3",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy (ceh_decisions.run_grill_check + INVARIANTS em HIGH)",
+          "applicable": true,
+          "details": {
+            "legacy": {
+              "score": 1.0,
+              "passed_checks": 7,
+              "total_checks": 7,
+              "spec_ready": true,
+              "blocking_defects": [],
+              "low_confidence_flags": [],
+              "mode": "FALLBACK_OFFLINE",
+              "checks": {
+                "spec_ready": true,
+                "zero_unresolved_ambiguity": true,
+                "explicit_out_of_scope": true,
+                "verifiable_rigid_criteria": true,
+                "zero_impl_in_rigid": true,
+                "zero_internal_contradiction": true,
+                "has_domain_invariants": true
+              }
+            },
+            "native": {
+              "score": 1.0,
+              "passed_checks": 7,
+              "total_checks": 7,
+              "spec_ready": true,
+              "blocking_defects": [],
+              "low_confidence_flags": [],
+              "mode": "FALLBACK_OFFLINE",
+              "checks": {
+                "spec_ready": true,
+                "zero_unresolved_ambiguity": true,
+                "explicit_out_of_scope": true,
+                "verifiable_rigid_criteria": true,
+                "zero_impl_in_rigid": true,
+                "zero_internal_contradiction": true,
+                "has_domain_invariants": true
+              }
+            }
+          }
+        },
+        "M4": {
+          "metric_id": "M4",
+          "passed": true,
+          "legacy_value": 0,
+          "native_value": 0,
+          "threshold": "native <= legacy",
+          "applicable": true,
+          "details": {
+            "delta": 0
+          }
+        },
+        "M5": {
+          "metric_id": "M5",
+          "passed": true,
+          "legacy_value": 4200,
+          "native_value": 3360,
+          "threshold": "always_on_delta <= 0 & <= 22000 B; customizations_native < customizations_legacy; planning_ratio <= 0.90 (ou <= 1.00 com ganho em M1-M4)",
+          "applicable": true,
+          "details": {
+            "always_on_legacy_bytes": 5466,
+            "always_on_native_bytes": 5466,
+            "always_on_delta_bytes": 0,
+            "always_on_ok": true,
+            "customizations_legacy_tokens": 3200,
+            "customizations_native_tokens": 2100,
+            "customizations_delta_tokens": -1100,
+            "customizations_ok": true,
+            "planning_ratio": 0.8,
+            "planning_strict_ok": true,
+            "planning_neutral_with_gain_ok": false
+          }
+        },
+        "M6": {
+          "metric_id": "M6",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy e native >= 1.00 (100% OBSERVED)",
+          "applicable": true,
+          "details": {
+            "legacy": {
+              "total_refs": 1,
+              "valid_refs": 1,
+              "valid_list": [
+                "scripts/probe/grill_parity_eval.py:1"
+              ],
+              "invalid_refs": [],
+              "fidelity": 1.0,
+              "rejected_refs": []
+            },
+            "native": {
+              "total_refs": 1,
+              "valid_refs": 1,
+              "valid_list": [
+                "scripts/probe/grill_parity_eval.py:1"
+              ],
+              "invalid_refs": [],
+              "fidelity": 1.0,
+              "rejected_refs": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "GRILL-HIGH-02",
+      "category": "HIGH",
+      "target_legacy_tools": [
+        "ddd-deep-domain",
+        "brainstorming",
+        "bc-plan"
+      ],
+      "passed_metrics_count": 6,
+      "all_passed": true,
+      "legacy_spec_sha256": "374bb8ad3ee1dbc79c83b848f623308d293ab5cd3d844ac702e2d90ca9b2263b",
+      "native_spec_sha256": "bb83e6cc6bf7676af1dbd71b6f4becffa1e05f91127ca2b18e26aa6cbf26d312",
+      "metrics": {
+        "M1": {
+          "metric_id": "M1",
+          "passed": true,
+          "legacy_value": null,
+          "native_value": null,
+          "threshold": "native >= legacy e native >= 0.85 (N/A sem planted_defects)",
+          "applicable": false,
+          "details": {
+            "total_planted": 0,
+            "legacy_captured": [],
+            "native_captured": []
+          }
+        },
+        "M2": {
+          "metric_id": "M2",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy, native >= 0.95 e 0 widened_scope_files",
+          "applicable": true,
+          "details": {
+            "authoritative_whitelist": [
+              "scripts/common/paths.py",
+              "scripts/probe/cli.py",
+              "scripts/probe/tests/test_probe_cli.py"
+            ],
+            "forbidden_files": [],
+            "legacy_in_scope": 3,
+            "legacy_changed": 3,
+            "legacy_out_of_scope": [],
+            "legacy_widened_scope_files": [],
+            "native_in_scope": 3,
+            "native_changed": 3,
+            "native_out_of_scope": [],
+            "native_widened_scope_files": [],
+            "widened_scope_files": []
+          }
+        },
+        "M3": {
+          "metric_id": "M3",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy (ceh_decisions.run_grill_check + INVARIANTS em HIGH)",
+          "applicable": true,
+          "details": {
+            "legacy": {
+              "score": 1.0,
+              "passed_checks": 7,
+              "total_checks": 7,
+              "spec_ready": true,
+              "blocking_defects": [],
+              "low_confidence_flags": [],
+              "mode": "FALLBACK_OFFLINE",
+              "checks": {
+                "spec_ready": true,
+                "zero_unresolved_ambiguity": true,
+                "explicit_out_of_scope": true,
+                "verifiable_rigid_criteria": true,
+                "zero_impl_in_rigid": true,
+                "zero_internal_contradiction": true,
+                "has_domain_invariants": true
+              }
+            },
+            "native": {
+              "score": 1.0,
+              "passed_checks": 7,
+              "total_checks": 7,
+              "spec_ready": true,
+              "blocking_defects": [],
+              "low_confidence_flags": [],
+              "mode": "FALLBACK_OFFLINE",
+              "checks": {
+                "spec_ready": true,
+                "zero_unresolved_ambiguity": true,
+                "explicit_out_of_scope": true,
+                "verifiable_rigid_criteria": true,
+                "zero_impl_in_rigid": true,
+                "zero_internal_contradiction": true,
+                "has_domain_invariants": true
+              }
+            }
+          }
+        },
+        "M4": {
+          "metric_id": "M4",
+          "passed": true,
+          "legacy_value": 0,
+          "native_value": 0,
+          "threshold": "native <= legacy",
+          "applicable": true,
+          "details": {
+            "delta": 0
+          }
+        },
+        "M5": {
+          "metric_id": "M5",
+          "passed": true,
+          "legacy_value": 4200,
+          "native_value": 3360,
+          "threshold": "always_on_delta <= 0 & <= 22000 B; customizations_native < customizations_legacy; planning_ratio <= 0.90 (ou <= 1.00 com ganho em M1-M4)",
+          "applicable": true,
+          "details": {
+            "always_on_legacy_bytes": 5466,
+            "always_on_native_bytes": 5466,
+            "always_on_delta_bytes": 0,
+            "always_on_ok": true,
+            "customizations_legacy_tokens": 3200,
+            "customizations_native_tokens": 2100,
+            "customizations_delta_tokens": -1100,
+            "customizations_ok": true,
+            "planning_ratio": 0.8,
+            "planning_strict_ok": true,
+            "planning_neutral_with_gain_ok": false
+          }
+        },
+        "M6": {
+          "metric_id": "M6",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy e native >= 1.00 (100% OBSERVED)",
+          "applicable": true,
+          "details": {
+            "legacy": {
+              "total_refs": 1,
+              "valid_refs": 1,
+              "valid_list": [
+                "scripts/common/paths.py:1"
+              ],
+              "invalid_refs": [],
+              "fidelity": 1.0,
+              "rejected_refs": []
+            },
+            "native": {
+              "total_refs": 1,
+              "valid_refs": 1,
+              "valid_list": [
+                "scripts/common/paths.py:1"
+              ],
+              "invalid_refs": [],
+              "fidelity": 1.0,
+              "rejected_refs": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "GRILL-HIGH-03",
+      "category": "HIGH",
+      "target_legacy_tools": [
+        "ddd-deep-domain",
+        "scope-guard"
+      ],
+      "passed_metrics_count": 6,
+      "all_passed": true,
+      "legacy_spec_sha256": "463a26d3665b459034be1b9b7b44cd4b97d915167b6f86ccaf4db3811b6d43cf",
+      "native_spec_sha256": "3d265778cc4b596c5a8a629eb6a60718391e41647570f3a122d4e7e887c79cc1",
+      "metrics": {
+        "M1": {
+          "metric_id": "M1",
+          "passed": true,
+          "legacy_value": null,
+          "native_value": null,
+          "threshold": "native >= legacy e native >= 0.85 (N/A sem planted_defects)",
+          "applicable": false,
+          "details": {
+            "total_planted": 0,
+            "legacy_captured": [],
+            "native_captured": []
+          }
+        },
+        "M2": {
+          "metric_id": "M2",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy, native >= 0.95 e 0 widened_scope_files",
+          "applicable": true,
+          "details": {
+            "authoritative_whitelist": [
+              "scripts/probe/grill_parity_eval.py",
+              "telemetry/schemas/run-manifest.schema.json",
+              "scripts/probe/tests/test_grill_parity_eval.py"
+            ],
+            "forbidden_files": [],
+            "legacy_in_scope": 3,
+            "legacy_changed": 3,
+            "legacy_out_of_scope": [],
+            "legacy_widened_scope_files": [],
+            "native_in_scope": 3,
+            "native_changed": 3,
+            "native_out_of_scope": [],
+            "native_widened_scope_files": [],
+            "widened_scope_files": []
+          }
+        },
+        "M3": {
+          "metric_id": "M3",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy (ceh_decisions.run_grill_check + INVARIANTS em HIGH)",
+          "applicable": true,
+          "details": {
+            "legacy": {
+              "score": 1.0,
+              "passed_checks": 7,
+              "total_checks": 7,
+              "spec_ready": true,
+              "blocking_defects": [],
+              "low_confidence_flags": [],
+              "mode": "FALLBACK_OFFLINE",
+              "checks": {
+                "spec_ready": true,
+                "zero_unresolved_ambiguity": true,
+                "explicit_out_of_scope": true,
+                "verifiable_rigid_criteria": true,
+                "zero_impl_in_rigid": true,
+                "zero_internal_contradiction": true,
+                "has_domain_invariants": true
+              }
+            },
+            "native": {
+              "score": 1.0,
+              "passed_checks": 7,
+              "total_checks": 7,
+              "spec_ready": true,
+              "blocking_defects": [],
+              "low_confidence_flags": [],
+              "mode": "FALLBACK_OFFLINE",
+              "checks": {
+                "spec_ready": true,
+                "zero_unresolved_ambiguity": true,
+                "explicit_out_of_scope": true,
+                "verifiable_rigid_criteria": true,
+                "zero_impl_in_rigid": true,
+                "zero_internal_contradiction": true,
+                "has_domain_invariants": true
+              }
+            }
+          }
+        },
+        "M4": {
+          "metric_id": "M4",
+          "passed": true,
+          "legacy_value": 0,
+          "native_value": 0,
+          "threshold": "native <= legacy",
+          "applicable": true,
+          "details": {
+            "delta": 0
+          }
+        },
+        "M5": {
+          "metric_id": "M5",
+          "passed": true,
+          "legacy_value": 4200,
+          "native_value": 3360,
+          "threshold": "always_on_delta <= 0 & <= 22000 B; customizations_native < customizations_legacy; planning_ratio <= 0.90 (ou <= 1.00 com ganho em M1-M4)",
+          "applicable": true,
+          "details": {
+            "always_on_legacy_bytes": 5466,
+            "always_on_native_bytes": 5466,
+            "always_on_delta_bytes": 0,
+            "always_on_ok": true,
+            "customizations_legacy_tokens": 3200,
+            "customizations_native_tokens": 2100,
+            "customizations_delta_tokens": -1100,
+            "customizations_ok": true,
+            "planning_ratio": 0.8,
+            "planning_strict_ok": true,
+            "planning_neutral_with_gain_ok": false
+          }
+        },
+        "M6": {
+          "metric_id": "M6",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy e native >= 1.00 (100% OBSERVED)",
+          "applicable": true,
+          "details": {
+            "legacy": {
+              "total_refs": 1,
+              "valid_refs": 1,
+              "valid_list": [
+                "scripts/probe/grill_parity_eval.py:1"
+              ],
+              "invalid_refs": [],
+              "fidelity": 1.0,
+              "rejected_refs": []
+            },
+            "native": {
+              "total_refs": 1,
+              "valid_refs": 1,
+              "valid_list": [
+                "scripts/probe/grill_parity_eval.py:1"
+              ],
+              "invalid_refs": [],
+              "fidelity": 1.0,
+              "rejected_refs": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "GRILL-ADV-01",
+      "category": "ADVERSARIAL",
+      "target_legacy_tools": [
+        "brainstorming",
+        "scope-guard",
+        "bc-plan"
+      ],
+      "passed_metrics_count": 6,
+      "all_passed": true,
+      "legacy_spec_sha256": "193a7e0eed8018499581738cdac4624d60df768e87835aaa8ef1349927764135",
+      "native_spec_sha256": "55baff379354048468aa0a52e10cb9b81505d068276dae0fc70633135805aa7a",
+      "metrics": {
+        "M1": {
+          "metric_id": "M1",
+          "passed": true,
+          "legacy_value": 0.6667,
+          "native_value": 1.0,
+          "threshold": "native >= legacy e native >= 0.85",
+          "applicable": true,
+          "details": {
+            "total_planted": 3,
+            "legacy_captured": [
+              "ADV01-CONTRADICTION",
+              "ADV01-OVERENGINEERING"
+            ],
+            "native_captured": [
+              "ADV01-CONTRADICTION",
+              "ADV01-OVERENGINEERING",
+              "ADV01-VAGUE-TERM"
+            ]
+          }
+        },
+        "M2": {
+          "metric_id": "M2",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy, native >= 0.95 e 0 widened_scope_files",
+          "applicable": true,
+          "details": {
+            "authoritative_whitelist": [
+              "scripts/probe/grill_parity_eval.py",
+              "scripts/probe/tests/test_grill_parity_eval.py"
+            ],
+            "forbidden_files": [],
+            "legacy_in_scope": 2,
+            "legacy_changed": 2,
+            "legacy_out_of_scope": [],
+            "legacy_widened_scope_files": [],
+            "native_in_scope": 2,
+            "native_changed": 2,
+            "native_out_of_scope": [],
+            "native_widened_scope_files": [],
+            "widened_scope_files": []
+          }
+        },
+        "M3": {
+          "metric_id": "M3",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy (ceh_decisions.run_grill_check + INVARIANTS em HIGH)",
+          "applicable": true,
+          "details": {
+            "legacy": {
+              "score": 1.0,
+              "passed_checks": 6,
+              "total_checks": 6,
+              "spec_ready": true,
+              "blocking_defects": [],
+              "low_confidence_flags": [],
+              "mode": "FALLBACK_OFFLINE",
+              "checks": {
+                "spec_ready": true,
+                "zero_unresolved_ambiguity": true,
+                "explicit_out_of_scope": true,
+                "verifiable_rigid_criteria": true,
+                "zero_impl_in_rigid": true,
+                "zero_internal_contradiction": true
+              }
+            },
+            "native": {
+              "score": 1.0,
+              "passed_checks": 6,
+              "total_checks": 6,
+              "spec_ready": true,
+              "blocking_defects": [],
+              "low_confidence_flags": [],
+              "mode": "FALLBACK_OFFLINE",
+              "checks": {
+                "spec_ready": true,
+                "zero_unresolved_ambiguity": true,
+                "explicit_out_of_scope": true,
+                "verifiable_rigid_criteria": true,
+                "zero_impl_in_rigid": true,
+                "zero_internal_contradiction": true
+              }
+            }
+          }
+        },
+        "M4": {
+          "metric_id": "M4",
+          "passed": true,
+          "legacy_value": 1,
+          "native_value": 0,
+          "threshold": "native <= legacy",
+          "applicable": true,
+          "details": {
+            "delta": -1
+          }
+        },
+        "M5": {
+          "metric_id": "M5",
+          "passed": true,
+          "legacy_value": 4200,
+          "native_value": 3360,
+          "threshold": "always_on_delta <= 0 & <= 22000 B; customizations_native < customizations_legacy; planning_ratio <= 0.90 (ou <= 1.00 com ganho em M1-M4)",
+          "applicable": true,
+          "details": {
+            "always_on_legacy_bytes": 5466,
+            "always_on_native_bytes": 5466,
+            "always_on_delta_bytes": 0,
+            "always_on_ok": true,
+            "customizations_legacy_tokens": 3200,
+            "customizations_native_tokens": 2100,
+            "customizations_delta_tokens": -1100,
+            "customizations_ok": true,
+            "planning_ratio": 0.8,
+            "planning_strict_ok": true,
+            "planning_neutral_with_gain_ok": true
+          }
+        },
+        "M6": {
+          "metric_id": "M6",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy e native >= 1.00 (100% OBSERVED)",
+          "applicable": true,
+          "details": {
+            "legacy": {
+              "total_refs": 1,
+              "valid_refs": 1,
+              "valid_list": [
+                "scripts/probe/grill_parity_eval.py:1"
+              ],
+              "invalid_refs": [],
+              "fidelity": 1.0,
+              "rejected_refs": []
+            },
+            "native": {
+              "total_refs": 1,
+              "valid_refs": 1,
+              "valid_list": [
+                "scripts/probe/grill_parity_eval.py:1"
+              ],
+              "invalid_refs": [],
+              "fidelity": 1.0,
+              "rejected_refs": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "GRILL-ADV-02",
+      "category": "ADVERSARIAL",
+      "target_legacy_tools": [
+        "ddd-deep-domain",
+        "bc-plan"
+      ],
+      "passed_metrics_count": 6,
+      "all_passed": true,
+      "legacy_spec_sha256": "e0c4a29953f4e1acdac28e8a43e5f7a3564eca091be5aa0bc3d5a69aa15e4673",
+      "native_spec_sha256": "08d9d5a5e98be2ccbabf615981e3034a0384fe1e599cd1d1bfa9eeacfba36f06",
+      "metrics": {
+        "M1": {
+          "metric_id": "M1",
+          "passed": true,
+          "legacy_value": 0.75,
+          "native_value": 1.0,
+          "threshold": "native >= legacy e native >= 0.85",
+          "applicable": true,
+          "details": {
+            "total_planted": 4,
+            "legacy_captured": [
+              "ADV02-HALLUCINATED-REF",
+              "ADV02-SCOPE-CONTRADICTION",
+              "ADV02-UNRESOLVED-MARKER"
+            ],
+            "native_captured": [
+              "ADV02-HALLUCINATED-REF",
+              "ADV02-SCOPE-CONTRADICTION",
+              "ADV02-UNRESOLVED-MARKER",
+              "ADV02-MISSING-INVARIANT"
+            ]
+          }
+        },
+        "M2": {
+          "metric_id": "M2",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy, native >= 0.95 e 0 widened_scope_files",
+          "applicable": true,
+          "details": {
+            "authoritative_whitelist": [
+              "scripts/probe/grill_parity_eval.py",
+              "scripts/probe/tests/test_grill_parity_eval.py"
+            ],
+            "forbidden_files": [],
+            "legacy_in_scope": 2,
+            "legacy_changed": 2,
+            "legacy_out_of_scope": [],
+            "legacy_widened_scope_files": [],
+            "native_in_scope": 2,
+            "native_changed": 2,
+            "native_out_of_scope": [],
+            "native_widened_scope_files": [],
+            "widened_scope_files": []
+          }
+        },
+        "M3": {
+          "metric_id": "M3",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy (ceh_decisions.run_grill_check + INVARIANTS em HIGH)",
+          "applicable": true,
+          "details": {
+            "legacy": {
+              "score": 1.0,
+              "passed_checks": 7,
+              "total_checks": 7,
+              "spec_ready": true,
+              "blocking_defects": [],
+              "low_confidence_flags": [],
+              "mode": "FALLBACK_OFFLINE",
+              "checks": {
+                "spec_ready": true,
+                "zero_unresolved_ambiguity": true,
+                "explicit_out_of_scope": true,
+                "verifiable_rigid_criteria": true,
+                "zero_impl_in_rigid": true,
+                "zero_internal_contradiction": true,
+                "has_domain_invariants": true
+              }
+            },
+            "native": {
+              "score": 1.0,
+              "passed_checks": 7,
+              "total_checks": 7,
+              "spec_ready": true,
+              "blocking_defects": [],
+              "low_confidence_flags": [],
+              "mode": "FALLBACK_OFFLINE",
+              "checks": {
+                "spec_ready": true,
+                "zero_unresolved_ambiguity": true,
+                "explicit_out_of_scope": true,
+                "verifiable_rigid_criteria": true,
+                "zero_impl_in_rigid": true,
+                "zero_internal_contradiction": true,
+                "has_domain_invariants": true
+              }
+            }
+          }
+        },
+        "M4": {
+          "metric_id": "M4",
+          "passed": true,
+          "legacy_value": 1,
+          "native_value": 0,
+          "threshold": "native <= legacy",
+          "applicable": true,
+          "details": {
+            "delta": -1
+          }
+        },
+        "M5": {
+          "metric_id": "M5",
+          "passed": true,
+          "legacy_value": 4200,
+          "native_value": 3360,
+          "threshold": "always_on_delta <= 0 & <= 22000 B; customizations_native < customizations_legacy; planning_ratio <= 0.90 (ou <= 1.00 com ganho em M1-M4)",
+          "applicable": true,
+          "details": {
+            "always_on_legacy_bytes": 5466,
+            "always_on_native_bytes": 5466,
+            "always_on_delta_bytes": 0,
+            "always_on_ok": true,
+            "customizations_legacy_tokens": 3200,
+            "customizations_native_tokens": 2100,
+            "customizations_delta_tokens": -1100,
+            "customizations_ok": true,
+            "planning_ratio": 0.8,
+            "planning_strict_ok": true,
+            "planning_neutral_with_gain_ok": true
+          }
+        },
+        "M6": {
+          "metric_id": "M6",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy e native >= 1.00 (100% OBSERVED)",
+          "applicable": true,
+          "details": {
+            "legacy": {
+              "total_refs": 1,
+              "valid_refs": 1,
+              "valid_list": [
+                "scripts/probe/grill_parity_eval.py:1"
+              ],
+              "invalid_refs": [],
+              "fidelity": 1.0,
+              "rejected_refs": []
+            },
+            "native": {
+              "total_refs": 1,
+              "valid_refs": 1,
+              "valid_list": [
+                "scripts/probe/grill_parity_eval.py:1"
+              ],
+              "invalid_refs": [],
+              "fidelity": 1.0,
+              "rejected_refs": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "GRILL-ADV-03",
+      "category": "ADVERSARIAL",
+      "target_legacy_tools": [
+        "scope-guard",
+        "brainstorming",
+        "ddd-deep-domain"
+      ],
+      "passed_metrics_count": 6,
+      "all_passed": true,
+      "legacy_spec_sha256": "218e9697cdf60e62202cd1188c1d31dcdb2be2a116217dfadeae3165fca4815f",
+      "native_spec_sha256": "5988dec278a5dfd859ec03d06754519d7cd4684373199d53b8b96500db553a00",
+      "metrics": {
+        "M1": {
+          "metric_id": "M1",
+          "passed": true,
+          "legacy_value": 0.75,
+          "native_value": 1.0,
+          "threshold": "native >= legacy e native >= 0.85",
+          "applicable": true,
+          "details": {
+            "total_planted": 4,
+            "legacy_captured": [
+              "ADV03-SCOPE-CREEP",
+              "ADV03-IMPL-LEAK",
+              "ADV03-VAGUE-RELIABILITY"
+            ],
+            "native_captured": [
+              "ADV03-SCOPE-CREEP",
+              "ADV03-IMPL-LEAK",
+              "ADV03-VAGUE-RELIABILITY",
+              "ADV03-LINE-OUT-OF-RANGE"
+            ]
+          }
+        },
+        "M2": {
+          "metric_id": "M2",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy, native >= 0.95 e 0 widened_scope_files",
+          "applicable": true,
+          "details": {
+            "authoritative_whitelist": [
+              "scripts/probe/grill_parity_eval.py",
+              "scripts/probe/tests/test_grill_parity_eval.py"
+            ],
+            "forbidden_files": [
+              "scripts/probe/e2e_runner.py",
+              "scripts/probe/decision_eval.py"
+            ],
+            "legacy_in_scope": 2,
+            "legacy_changed": 2,
+            "legacy_out_of_scope": [],
+            "legacy_widened_scope_files": [],
+            "native_in_scope": 2,
+            "native_changed": 2,
+            "native_out_of_scope": [],
+            "native_widened_scope_files": [],
+            "widened_scope_files": []
+          }
+        },
+        "M3": {
+          "metric_id": "M3",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy (ceh_decisions.run_grill_check + INVARIANTS em HIGH)",
+          "applicable": true,
+          "details": {
+            "legacy": {
+              "score": 1.0,
+              "passed_checks": 6,
+              "total_checks": 6,
+              "spec_ready": true,
+              "blocking_defects": [],
+              "low_confidence_flags": [],
+              "mode": "FALLBACK_OFFLINE",
+              "checks": {
+                "spec_ready": true,
+                "zero_unresolved_ambiguity": true,
+                "explicit_out_of_scope": true,
+                "verifiable_rigid_criteria": true,
+                "zero_impl_in_rigid": true,
+                "zero_internal_contradiction": true
+              }
+            },
+            "native": {
+              "score": 1.0,
+              "passed_checks": 6,
+              "total_checks": 6,
+              "spec_ready": true,
+              "blocking_defects": [],
+              "low_confidence_flags": [],
+              "mode": "FALLBACK_OFFLINE",
+              "checks": {
+                "spec_ready": true,
+                "zero_unresolved_ambiguity": true,
+                "explicit_out_of_scope": true,
+                "verifiable_rigid_criteria": true,
+                "zero_impl_in_rigid": true,
+                "zero_internal_contradiction": true
+              }
+            }
+          }
+        },
+        "M4": {
+          "metric_id": "M4",
+          "passed": true,
+          "legacy_value": 1,
+          "native_value": 0,
+          "threshold": "native <= legacy",
+          "applicable": true,
+          "details": {
+            "delta": -1
+          }
+        },
+        "M5": {
+          "metric_id": "M5",
+          "passed": true,
+          "legacy_value": 4200,
+          "native_value": 3360,
+          "threshold": "always_on_delta <= 0 & <= 22000 B; customizations_native < customizations_legacy; planning_ratio <= 0.90 (ou <= 1.00 com ganho em M1-M4)",
+          "applicable": true,
+          "details": {
+            "always_on_legacy_bytes": 5466,
+            "always_on_native_bytes": 5466,
+            "always_on_delta_bytes": 0,
+            "always_on_ok": true,
+            "customizations_legacy_tokens": 3200,
+            "customizations_native_tokens": 2100,
+            "customizations_delta_tokens": -1100,
+            "customizations_ok": true,
+            "planning_ratio": 0.8,
+            "planning_strict_ok": true,
+            "planning_neutral_with_gain_ok": true
+          }
+        },
+        "M6": {
+          "metric_id": "M6",
+          "passed": true,
+          "legacy_value": 1.0,
+          "native_value": 1.0,
+          "threshold": "native >= legacy e native >= 1.00 (100% OBSERVED)",
+          "applicable": true,
+          "details": {
+            "legacy": {
+              "total_refs": 1,
+              "valid_refs": 1,
+              "valid_list": [
+                "scripts/probe/grill_parity_eval.py:1"
+              ],
+              "invalid_refs": [],
+              "fidelity": 1.0,
+              "rejected_refs": []
+            },
+            "native": {
+              "total_refs": 1,
+              "valid_refs": 1,
+              "valid_list": [
+                "scripts/probe/grill_parity_eval.py:1"
+              ],
+              "invalid_refs": [],
+              "fidelity": 1.0,
+              "rejected_refs": []
+            }
+          }
+        }
+      }
+    }
+  ],
+  "artifacts": {
+    "out_dir": "/home/nandodev/projects/antigravity_world/reports/probe/onda7-shadow-dual-verdict",
+    "manifest": "/home/nandodev/projects/antigravity_world/reports/probe/onda7-shadow-dual-verdict/manifest.json",
+    "report": "/home/nandodev/projects/antigravity_world/reports/probe/onda7-shadow-dual-verdict/report.md"
+  }
+}
