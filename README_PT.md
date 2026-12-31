@@ -4,10 +4,10 @@
 
 **Hub central de governança, arquitetura, pesquisa oficial e evolução contínua do ecossistema Antigravity Harness.**
 
-![Backlog](https://img.shields.io/badge/Backlog-11%2F11%20%2B%20Onda%204%20(3%2F3)-10B981?style=flat-square)
-![Drift Check](https://img.shields.io/badge/Drift%20Check-6%2F6%20PASS-0EA5E9?style=flat-square)
+![Backlog](https://img.shields.io/badge/Backlog-Ondas%201--8%20%C2%B7%20Core%20v2.5.0-10B981?style=flat-square)
+![Drift Check](https://img.shields.io/badge/Drift%20Check-9%2F9%20PASS-0EA5E9?style=flat-square)
 ![CI](https://img.shields.io/badge/GitHub%20Actions-3%2F3%20Repos%20de%20C%C3%B3digo%20Green-22C55E?style=flat-square)
-![Context Budget](https://img.shields.io/badge/always__on-5.3%20KB%20%2F%2022%20KB-6366F1?style=flat-square)
+![Context Budget](https://img.shields.io/badge/always__on-5.787%20B%20%2F%2022%20KB-6366F1?style=flat-square)
 
 ---
 
@@ -20,7 +20,7 @@ O ecossistema é dividido em **camadas independentes por repositório**, garanti
 | Repositório | Papel | Branch Ativa | Contrato / Responsabilidade |
 | :--- | :--- | :--- | :--- |
 | [**`antigravity_world`**](https://github.com/nandinhos/antigravity_world) | **Governança & Radar** | `main` | ADRs, matriz de paridade, fontes oficiais e `drift-check.sh` |
-| [**`antigravity-clearer-engineering-harness`**](https://github.com/nandinhos/antigravity-clearer-engineering-harness) | **Core ($H_0$ / Compose)** | `main` | Núcleo autônomo: Safety Gate, `ceh_core.api v1.0`, rules e testes (`319/319`) |
+| [**`antigravity-clearer-engineering-harness`**](https://github.com/nandinhos/antigravity-clearer-engineering-harness) | **Core ($H_0$ / Compose)** | `main` (`v2.5.0`) / `dev` | Núcleo autônomo: Safety Gate, `SessionStart` snapshot, filtro Head-Tail, `ceh-bench`, `ceh_core.api v1.0`, rules e testes (`87/87` suítes) |
 | [**`antigravity-harness-enhancements`**](https://github.com/nandinhos/antigravity-harness-enhancements) | **3rd-Party (*Propose*)** | `main` *(código)* / `dev-security-opt-01-p01` *(telemetria)* | `hooks_dispatcher.py`, economia de tokens (RTK, `context-mode` v2), `EXPERIENCE.md` |
 | **`benchmark-antigravity`** *(privado)* | **Probe (Evals & A/B)** | `main` *(release)* / `dev` | `uv run probe compare`, `probe parity` e isolamento em HOME virtualizado |
 
@@ -89,9 +89,10 @@ Guia operacional completo de pesquisa e monitoramento contínuo em **[RESEARCH-S
 | **Paridade de Superfícies** | [PARITY-MATRIX.md](./PARITY-MATRIX.md) | Matriz `CLI` / `IDE` / `APP Desktop 2.0` + checklist manual do Desktop 2.0 |
 | **Guia Operacional** | [docs/OPERATIONAL-GUIDE.md](./docs/OPERATIONAL-GUIDE.md) | Política BYOK, compliance OAuth, matriz de modelos, `.agents/skills.json` e hábitos de contexto (`agy 1.6.4`) |
 | **Arquitetura & Diagnóstico** | [01-mapa](./01-mapa-componentes-e-dependencias.md) · [02-riscos](./02-diagnostico-riscos-e-evals.md) · [03-arquitetura](./03-arquitetura-alvo-e-pipeline.md) | Mapeamento *Harness²*, diagnóstico de *drift* e pipeline alvo |
-| **Backlog & Execução** | [04-backlog](./04-backlog-evolucao.md) · [05-onda1](./05-plano-cirurgico-swarm.md) · [06-onda2](./06-plano-cirurgico-onda2.md) · [07-onda3](./07-plano-cirurgico-onda3.md) · [08-alinhamento](./08-plano-alinhamento-harness.md) · [09-onda4](./09-plano-cirurgico-onda4.md) | Roadmap (`11/11` Ondas 1–3 + Onda 4) e planos cirúrgicos |
-| **Decisões (ADRs)** | [ADR-001](./ADRs/ADR-001-fronteira-evals-vs-benchmark.md) · [ADR-002](./ADRs/ADR-002-contrato-hooks-e-safety-gate.md) · [ADR-003](./ADRs/ADR-003-paridade-app-ide-cli.md) | Fronteira evals/benchmark, contrato Core ↔ 3rd-party e paridade APP/IDE/CLI |
-| **Automação** | [scripts/drift-check.sh](./scripts/drift-check.sh) | Verificação somente leitura `6/6` do ecossistema (saída humana e `--json`) |
+| **Backlog & Execução** | [04-backlog](./04-backlog-evolucao.md) · [05-onda1](./05-plano-cirurgico-swarm.md) · [06-onda2](./06-plano-cirurgico-onda2.md) · [07-onda3](./07-plano-cirurgico-onda3.md) · [08-alinhamento](./08-plano-alinhamento-harness.md) · [09-onda4](./09-plano-cirurgico-onda4.md) · [10-onda5](./10-plano-cirurgico-onda5.md) · [11-clearer-grill](./11-plano-integracao-clearer-grill.md) · [12-shadow-dual](./12-contrato-ciclos-shadow-dual.md) · [13-shadow-dual-v2](./13-protocolo-shadow-dual-v2-long-horizon.md) | Roadmap (Ondas 1–8, Core `v2.5.0`, `W7-05` `HOLD_SHADOW_DUAL`) e planos cirúrgicos |
+| **Decisões (ADRs)** | [ADR-001](./ADRs/ADR-001-fronteira-evals-vs-benchmark.md) · [ADR-002](./ADRs/ADR-002-contrato-hooks-e-safety-gate.md) · [ADR-003](./ADRs/ADR-003-paridade-app-ide-cli.md) · [ADR-004](./ADRs/ADR-004-native-replacement-parity-gate.md) | Fronteira evals/benchmark, contrato Core ↔ 3rd-party, paridade APP/IDE/CLI e gate de substituição nativa |
+| **Handoffs & Releases** | [reports/handoffs/](./reports/handoffs/) · [Onda 8 / `v2.5.0`](./reports/handoffs/2026-12-30-handoff-onda8-release-v2.5.0.md) · [Longitudinal](./reports/probe/longitudinal/report.md) | Handoffs multi-LLM e relatórios consolidados `SHADOW_DUAL` |
+| **Automação** | [scripts/drift-check.sh](./scripts/drift-check.sh) | Verificação somente leitura `9/9` do ecossistema (saída humana e `--json`) |
 | **Visualizador Interativo** | [studio/index.html](./studio/index.html) · [presets](./studio/projects/) | Simulação animada da Plataforma CEH / Fábrica de Software com dados trocáveis em JSON |
 | **Dashboard Operacional CEH** | [dashboard/server.py](./dashboard/server.py) · [UI](./dashboard/index.html) | Painel em tempo real de features no Harness CEH (`python3 dashboard/server.py`) |
 | **Radar Check (Read-Only)** | [scripts/radar-check.py](./scripts/radar-check.py) · [relatórios](./reports/radar/index.html) | Auditoria manual read-only Google-First com relatórios HTML datados em `reports/radar/` |
@@ -151,3 +152,5 @@ bash -n ~/.bashrc && source ~/.bashrc
 | `ceh-branches` | Executa o script de configuração de branches do CEH (`setup-branches.sh`). |
 | `gemini-env` | Carrega `GEMINI_API_KEY` de `~/.config/antigravity/gemini.env` na sessão atual. |
 | `radar-d2` | Carrega `gemini.env` e executa `radar-check.py --with-decision2` (aceita flags extras, ex.: `radar-d2 --no-html`). |
+
+> **Nota (`v2.5.0`):** o alias `ceh-bench` (análise e comparação offline read-only de `transcript*.jsonl`) já é fornecido diretamente por `config/aliases.sh` do Core `clearer-engineering-harness` (recarga com `source ~/.bashrc` ou `source ~/.zshrc`).
