@@ -14,11 +14,14 @@
 
 | Componente | Caminho Canônico | `CLI` (`agy 1.6.0`) | `IDE` (Antigravity IDE / Workspace) | `APP Desktop 2.0` (`hub-2.42.0`) | Evidência / Observação |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `rules/*.md` | `clearer-engineering/rules/*.md` | `OBSERVED` | `OBSERVED` | `OBSERVED` | `AGENTS.md` enxugado (`4.478 B`, `always_on`) + 6 `*policy.md` em `trigger: model_decision` (`4.071 B`); orçamento `always_on` total em `5.466 / 22.000 B` (`drift-check.sh [3/6]`). |
+| `rules/*.md` | `clearer-engineering/rules/*.md` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Core **`v2.5.0`**: `AGENTS.md` (`4.799 B`, `+321 B`, `always_on`) + 6 `*policy.md` em `trigger: model_decision`; orçamento `always_on` total em `5.787 / 22.000 B` (`drift-check.sh [3/9]`, `2026-12-31`). |
 | `safety-gate.py` | `clearer-engineering/scripts/safety-gate.py` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Executável (`-rwxr-xr-x`); validado ao vivo via `hooks_dispatcher.py` (bloqueios reais de `PRODUCTION LOCK`, `FAIL-CLOSED` e `G9/AL1`; revalidado em `hub-2.42.0`). |
-| `ceh_core.api` | `clearer-engineering/scripts/ceh_core/api.py` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Contrato público importado sem erros pelo `hooks_dispatcher.py` e verificado em `drift-check.sh [6/6]` (`hub-2.42.0`). |
-| `ceh-doctor.sh` | `clearer-engineering/scripts/ceh-doctor.sh` | `OBSERVED` | `OBSERVED` | `OBSERVED (terminal)` | Executável presente (`-rwxr-xr-x`); acessível via terminal integrado (sem painel dedicado na UI; `hub-2.42.0`). |
-| `ceh-stop-guard.py` | `clearer-engineering/scripts/ceh-stop-guard.py` | `OBSERVED` | `OBSERVED` | `DISABLED (config)` | Explicitamente `"enabled": false` em `~/.gemini/config/hooks.json` (hooks `Stop` ativos: `ralph-stop-guard` e `antigravity-windows-sync`). |
+| `ceh_core.api` | `clearer-engineering/scripts/ceh_core/api.py` | `OBSERVED` | `OBSERVED` | `OBSERVED` | Contrato público importado sem erros pelo `hooks_dispatcher.py` e verificado em `drift-check.sh [6/9]` (`2026-12-31`). |
+| `ceh-doctor.sh` | `clearer-engineering/scripts/ceh-doctor.sh` | `OBSERVED` | `OBSERVED` | `OBSERVED (terminal)` | Executável presente (`-rwxr-xr-x`); `--verify` conferiu `151/151` arquivos byte a byte (`OBSERVED`, `2026-12-31`). Inclui `[WARN]` não-bloqueante para rules `>24.000 B` (`v2.5.0`). |
+| `ceh-session-snapshot.py` | `clearer-engineering/scripts/ceh-session-snapshot.py` | `UNKNOWN` | `UNKNOWN` | `OBSERVED` | Novo hook `SessionStart` (`timeout: 5s`, `<= 1.500 B`, `v2.5.0`) em `hooks.json`; injeção ao vivo `[CEH startup snapshot]` observada nesta sessão (`2026-12-31`). |
+| `ceh_output_filter.py` | `clearer-engineering/scripts/ceh_output_filter.py` | `UNKNOWN` | `UNKNOWN` | `UNKNOWN` | Presente no pacote `v2.5.0` (`ceh-doctor.sh --verify 151/151`); truncamento Head-Tail e spill `0600` validados na release (`test_output_filter.py` / `test-runner.sh`), sem smoke direto nesta sessão do hub. |
+| `ceh_bench.py` (`ceh-bench`) | `clearer-engineering/scripts/ceh_bench.py` | `UNKNOWN` | `UNKNOWN` | `UNKNOWN` | Presente no pacote `v2.5.0` (`ceh-doctor.sh --verify 151/151`); cobre `antigravity`, `antigravity-ide` e `antigravity-cli` (`test_ceh_bench.py` na release), sem execução direta nesta sessão do hub. |
+| `ceh-stop-guard.py` | `clearer-engineering/scripts/ceh-stop-guard.py` | `OBSERVED` | `OBSERVED` | `DISABLED (config)` | Explicitamente `"enabled": false` em `~/.gemini/config/hooks.json` (no `hooks.json` do plugin `v2.5.0` consta `"enabled": true`; revalidação de precedência pendente). |
 
 ### 1.2 Enhancements (`antigravity-harness-enhancements`)
 
@@ -78,6 +81,12 @@
 1. **Rollout `App v2.42.0` & Badge *"Needs review"* (`PASS`):** cliente ativo em `ANTIGRAVITY_LS_VERSION=hub-2.42.0`; plugin `clearer-engineering` e `hooks_dispatcher.py` permanecem ativos sem bloqueio de pausa por hooks locais, com `always_on = 5.466 / 22.000 B` (`drift-check.sh 6/6 PASS`) e `probe parity PASS`.
 2. **Hardening MCP & Workspace Trust (`PASS`):** `~/.gemini/config/mcp_config.json` e `~/.gemini/antigravity/mcp_config.json` em `0600` (`stat 600`); `context-mode`, `dev-memory` e `graphify-mcp 0.9.130` carregados normalmente.
 3. **Plugin Parceiro Graphify (`YAGNI`):** avaliado `antigravity-plugins-partners/plugin/graphify` no Marketplace; descartado por redundância com `graphify-mcp 0.9.130` + skill `/graphify` já provisionados via `bootstrap-workstation.sh`.
+
+### 1.8 Onda 8 & Release Core `v2.5.0` (`2026-12-30..31`)
+
+1. **Core `clearer-engineering v2.5.0` (`OBSERVED`, `2026-12-31`):** `tag v2.5.0` (`34d1a3ed0522c84aaf031f73314598846b72a870`) → `main` (`38db54b2a6b2543d8d3c3f88c0528446760d9c8d`), `staging` (`2ea3d27554bead737a298dc9c0a72775c3e681fd`) e `dev` (`06f78c0c38c15d43030531cc878f837b2152dd6b`). Consolida Ondas 7 e 8 + 4 correções P2 e refinamento `err_matched` do Codex Review (PRs `#51`, `#52`, `#53`, `#54`, `#55`, `#56`). Registro completo: [2026-12-30-handoff-onda8-release-v2.5.0.md](./reports/handoffs/2026-12-30-handoff-onda8-release-v2.5.0.md).
+2. **Pacote instalado & hook `SessionStart` (`OBSERVED`, `2026-12-31`):** `plugin.json` em `"version": "2.5.0"`; `ceh-doctor.sh --verify` → `SUCESSO (151/151 arquivos conferem byte-a-byte)`; `hooks.json` do plugin registra `ceh-safety-gate` (`PreToolUse`), `ceh-stop-guard` (`Stop`) e `ceh-session-snapshot` (`SessionStart`, `enabled: true`, `timeout: 5`). Disparo ao vivo confirmado na abertura desta sessão (`[CEH startup snapshot] ws=antigravity_world env=PROD branch=main status: clean`).
+3. **Saúde do Ecossistema & CLI (`OBSERVED`, `2026-12-31`):** `drift-check.sh` **`PASS 9/9 (exit 0)`** com `always_on = 5.787 / 22.000 B` (`AGENTS.md = 4.799 B` + `guardrails-safety.md = 988 B`), `rules_block = 6.684 B (~1.671 / 20.000 tok, 3 arq)` e `customizations_block = 8.413 B (~2.104 / 20.000 tok)`. CLI local atualizado para **`agy 1.6.7`** (UI Desktop mantida como `hub-2.43.0` no cabeçalho até nova verificação visual conforme ADR-003).
 
 ---
 
