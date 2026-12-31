@@ -1,4 +1,4 @@
-# Antigravity World
+# <img src="./docs/img/Antigravity-World.svg" width="36" height="36" alt="Antigravity World" align="absmiddle" /> Antigravity World
 
 > **Language / Idioma:** 🇺🇸 **English** | [🇧🇷 Português (BR)](./README_PT.md)
 
